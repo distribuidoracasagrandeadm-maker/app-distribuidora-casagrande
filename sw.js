@@ -1,4 +1,4 @@
-const CACHE_NAME = 'casagrande-app-nativo-v33';
+const CACHE_NAME = 'casagrande-app-nativo-v34';
 const ASSETS = [
   './',
   './index.html',
@@ -23,14 +23,24 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 // Estratégia Network-First: Sempre busca a versão mais nova da nuvem e atualiza todos os celulares instalados automaticamente!
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const isSameOrigin = new URL(event.request.url).origin === self.location.origin;
+  const fetchReq = isSameOrigin ? fetch(event.request, { cache: 'no-cache' }) : fetch(event.request);
   event.respondWith(
-    fetch(event.request)
+    fetchReq
       .then((networkResponse) => {
-        const clone = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (networkResponse && networkResponse.ok) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
         return networkResponse;
       })
       .catch(() => caches.match(event.request))

@@ -293,11 +293,11 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p>Versão 29</p>
+          <p id="app-version-label">Versão 34</p>
         </div>
-        <button onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
+        <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-          <span class="font-bold">Atualizar</span>
+          <span id="btn-check-updates-text" class="font-bold">Atualizar</span>
         </button>
       </div>
 
@@ -1723,13 +1723,29 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    function checkForUpdates() {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(regs => {
-          regs.forEach(r => r.update());
-        });
-      }
-      window.location.reload(true);
+    const APP_VERSION = '34';
+
+    async function checkForUpdates() {
+      const btnText = document.getElementById('btn-check-updates-text');
+      if (btnText) btnText.textContent = 'Atualizando...';
+      try {
+        if ('caches' in window) {
+          const cacheKeys = await caches.keys();
+          await Promise.all(cacheKeys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) {
+            await r.update();
+            if (r.waiting) {
+              r.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+          }
+        }
+      } catch (e) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', APP_VERSION + '_' + Date.now());
+      window.location.replace(url.toString());
     }
 
     
@@ -4361,8 +4377,18 @@
       }
     }
 
+    const verEl = document.getElementById('app-version-label');
+    if (verEl) verEl.textContent = 'Versão ' + APP_VERSION;
+
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('sw.js').then((reg) => {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
         // Verifica atualizações sempre que o app é aberto
         reg.update();
       }).catch(() => {});
