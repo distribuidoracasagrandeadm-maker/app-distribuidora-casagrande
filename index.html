@@ -307,7 +307,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 36</p>
+          <p id="app-version-label">Versão 38</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -1230,6 +1230,93 @@
         </div>
       </div>
 
+      <!-- 3.5 HISTÓRICO DE ACESSOS AO SISTEMA (SUPABASE - ÚLTIMOS 30 DIAS) -->
+      <div class="card p-5 border-l-4 border-l-blue-600 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-black text-cg_dark uppercase">🛡️ Histórico de Acessos ao Sistema (Supabase)</h3>
+              <span id="sb-conn-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800">🟡 Configurar Chave Anon</span>
+            </div>
+            <p class="text-xs text-stone-500 mt-0.5">Registro automático de data, horário (Brasília), usuário e dispositivo a cada login no aplicativo.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="toggleSupabaseConfigBox()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-cg_dark font-bold text-xs transition">
+              ⚙️ Config. Supabase
+            </button>
+            <button onclick="loadSupabaseAccessLogs()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
+              🔄 Atualizar Logs
+            </button>
+            <button onclick="exportAccessLogsCSV()" class="px-3 py-1.5 rounded-lg bg-cg_dark hover:bg-stone-800 text-white font-bold text-xs shadow-sm transition">
+              📥 Exportar CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Caixa de Configuração Rápida Supabase -->
+        <div id="sb-config-box" class="hidden p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2.5 text-xs">
+          <p class="font-bold text-blue-950">Conexão com o Projeto Supabase (<code class="bg-white px-1.5 py-0.5 rounded border border-blue-200">app_access_logs</code>):</p>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+            <div class="md:col-span-5">
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Project URL</label>
+              <input type="text" id="sb-cfg-url" placeholder="https://seu-projeto.supabase.co" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-mono bg-white" />
+            </div>
+            <div class="md:col-span-5">
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Anon Public Key (Project Settings → API)</label>
+              <input type="password" id="sb-cfg-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-mono bg-white" />
+            </div>
+            <div class="md:col-span-2 flex items-end">
+              <button onclick="saveSupabaseConfig()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black rounded-lg px-3 py-2 text-xs transition">
+                Salvar &amp; Testar
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-blue-900">💡 <strong>Dica para múltiplos celulares:</strong> Após testar aqui, cole a mesma <code>anon key</code> na constante <code>SUPABASE_DEFAULT_ANON_KEY</code> do <code>index.html</code> antes de subir o ZIP no tiiny.site para que os acessos de todos os vendedores sejam gravados automaticamente.</p>
+        </div>
+
+        <!-- Filtros e KPIs de Acesso -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sb-log-days" onchange="loadSupabaseAccessLogs()" class="border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white text-cg_dark">
+              <option value="7">Últimos 7 dias</option>
+              <option value="30" selected>Últimos 30 dias</option>
+              <option value="90">Últimos 90 dias</option>
+              <option value="ALL">Todo o histórico</option>
+            </select>
+            <select id="sb-log-user" onchange="renderAccessLogsTable()" class="border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white text-cg_dark">
+              <option value="TODOS">Todos os Usuários</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-stone-100 font-bold text-cg_dark">Total: <strong id="sb-kpi-total">0</strong> acessos</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 font-bold text-cg_green">Usuários ativos: <strong id="sb-kpi-users">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 font-bold text-blue-800">Último: <strong id="sb-kpi-last">—</strong></span>
+          </div>
+        </div>
+
+        <!-- Resumo por Usuário -->
+        <div id="sb-user-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+        <!-- Tabela Detalhada Data & Horário -->
+        <div class="overflow-x-auto max-h-80 border border-stone-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="sticky top-0 bg-stone-100 text-stone-700 uppercase font-extrabold text-[10px] shadow-sm">
+              <tr>
+                <th class="p-2.5">Data</th>
+                <th class="p-2.5">Horário (Brasília)</th>
+                <th class="p-2.5">Usuário</th>
+                <th class="p-2.5">Nome / Perfil</th>
+                <th class="p-2.5">Dispositivo</th>
+                <th class="p-2.5 text-center">Versão</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-sb-access-logs" class="divide-y divide-stone-100 bg-white">
+              <tr><td colspan="6" class="p-5 text-center text-stone-400 font-semibold">Configure a chave anon do Supabase ou clique em "Atualizar Logs" para carregar os acessos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- 4. GESTÃO DE LOGINS, SENHAS E PEDIDOS SALVOS -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="card p-4">
@@ -1293,23 +1380,38 @@
             </select>
           </div>
 
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Mês de Foco</label>
-            <select id="pos-filter-mes" onchange="renderPositivacao()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white text-cg_dark focus:outline-none focus:border-emerald-600">
-              <option value="TODOS">Todos os Meses (Anual)</option>
-              <option value="01">Janeiro</option>
-              <option value="02">Fevereiro</option>
-              <option value="03">Março</option>
-              <option value="04">Abril</option>
-              <option value="05">Maio</option>
-              <option value="06">Junho</option>
-              <option value="07">Julho</option>
-              <option value="08">Agosto</option>
-              <option value="09">Setembro</option>
-              <option value="10">Outubro</option>
-              <option value="11">Novembro</option>
-              <option value="12">Dezembro</option>
-            </select>
+          <div class="relative">
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Meses de Foco (Multi)</label>
+            <details id="pos-mes-dropdown" class="group relative">
+              <summary class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white text-cg_dark hover:border-emerald-600 transition-colors cursor-pointer list-none flex justify-between items-center">
+                <span id="pos-lbl-meses" class="truncate">Todos os Meses (Anual)</span>
+                <span class="ml-1 text-[10px] text-stone-500">▼</span>
+              </summary>
+              <div class="absolute top-full left-0 mt-1 w-56 bg-white border border-stone-200 rounded-xl shadow-xl z-40 p-2 max-h-72 overflow-y-auto flex flex-col gap-1 text-xs font-semibold">
+                <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer font-bold text-cg_dark">
+                  <input type="checkbox" value="TODOS" checked onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Todos os Meses (Anual)
+                </label>
+                <div class="grid grid-cols-2 gap-1 pt-1 border-t border-stone-100">
+                  <button type="button" onclick="selectPosQuarter(['01','02','03'])" class="px-2 py-1 rounded bg-stone-100 hover:bg-emerald-100 text-[10px] font-black text-cg_dark">1º Tri (Jan–Mar)</button>
+                  <button type="button" onclick="selectPosQuarter(['04','05','06'])" class="px-2 py-1 rounded bg-stone-100 hover:bg-emerald-100 text-[10px] font-black text-cg_dark">2º Tri (Abr–Jun)</button>
+                  <button type="button" onclick="selectPosQuarter(['07','08','09'])" class="px-2 py-1 rounded bg-stone-100 hover:bg-emerald-100 text-[10px] font-black text-cg_dark">3º Tri (Jul–Set)</button>
+                  <button type="button" onclick="selectPosQuarter(['10','11','12'])" class="px-2 py-1 rounded bg-stone-100 hover:bg-emerald-100 text-[10px] font-black text-cg_dark">4º Tri (Out–Dez)</button>
+                </div>
+                <hr class="border-stone-100 my-0.5">
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="01" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Janeiro</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="02" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Fevereiro</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="03" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Março</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="04" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Abril</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="05" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Maio</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="06" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Junho</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="07" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Julho</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="08" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Agosto</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="09" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Setembro</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="10" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Outubro</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="11" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Novembro</label>
+                <label class="flex items-center gap-2 p-1.5 hover:bg-stone-50 rounded cursor-pointer"><input type="checkbox" value="12" onchange="updatePosMeses(this)" class="pos-mes-checkbox accent-emerald-600" /> Dezembro</label>
+              </div>
+            </details>
           </div>
 
           <div>
@@ -1963,6 +2065,7 @@
       }
       document.getElementById('login-error').classList.add('hidden');
       currentUser = found;
+      recordUserAccessLog(found);
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('badge-role').textContent = found.role === 'gerencia' ? 'Gerência / Admin' : 'Vendedor';
       document.getElementById('header-subtitle').textContent = `${found.nome} • Meta R$ 175.100`;
@@ -2067,7 +2170,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '36';
+    const APP_VERSION = '38';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -3692,7 +3795,11 @@
         const ov = clientDrillState.overrideFilter;
         if (ov) {
           if (ov.ano && ov.ano !== 'TODOS' && mObj.ano !== ov.ano) continue;
-          if (ov.mes && ov.mes !== 'TODOS' && mObj.mes !== ov.mes) continue;
+          if (Array.isArray(ov.meses) && ov.meses.length > 0 && !ov.meses.includes('TODOS')) {
+            if (!ov.meses.includes(mObj.mes)) continue;
+          } else if (ov.mes && ov.mes !== 'TODOS' && mObj.mes !== ov.mes) {
+            continue;
+          }
         } else {
           if (dashFilters.ano !== 'TODOS' && mObj.ano !== dashFilters.ano) continue;
           if (!dashFilters.meses.includes('TODOS') && !dashFilters.meses.includes(mObj.mes)) continue;
@@ -4717,6 +4824,9 @@
               </div>
             </div>
           `).join('');
+
+      syncSupabaseConfigInputs();
+      loadSupabaseAccessLogs();
     }
 
     function checkAppEnvironment() {
@@ -4756,7 +4866,7 @@
     // =========================================================================
     // MÓDULO DE POSITIVAÇÃO DE VENDAS (CLIENTES × MÊS E MUNICÍPIOS × MÊS)
     // =========================================================================
-    const CLIENT_VENDEDOR_MAP = {"0": "RAUL MARCOVICH ABDALA", "1": "RAUL MARCOVICH ABDALA", "2": "RAUL MARCOVICH ABDALA", "3": "ROTA VENDEDOR 2", "4": "NÃO INFORMADO", "5": "NÃO INFORMADO", "6": "NÃO INFORMADO", "7": "RAUL MARCOVICH ABDALA", "8": "ROTA VENDEDOR 2", "9": "NÃO INFORMADO", "10": "ROTA VENDEDOR 2", "11": "RAUL MARCOVICH ABDALA", "12": "RAUL MARCOVICH ABDALA", "13": "ROTA VENDEDOR 2", "14": "RAUL MARCOVICH ABDALA", "15": "RAUL MARCOVICH ABDALA", "16": "RAUL MARCOVICH ABDALA", "17": "RAUL MARCOVICH ABDALA", "18": "RAUL MARCOVICH ABDALA", "19": "RAUL MARCOVICH ABDALA", "20": "RAUL MARCOVICH ABDALA", "21": "RAUL MARCOVICH ABDALA", "22": "RAUL MARCOVICH ABDALA", "23": "RAUL MARCOVICH ABDALA", "24": "ROTA VENDEDOR 2", "25": "RAUL MARCOVICH ABDALA", "26": "RAUL MARCOVICH ABDALA", "27": "ROTA VENDEDOR 2", "28": "ROTA VENDEDOR 2", "29": "RAUL MARCOVICH ABDALA", "30": "RAUL MARCOVICH ABDALA", "31": "ROTA VENDEDOR 2", "32": "RAUL MARCOVICH ABDALA", "33": "RAUL MARCOVICH ABDALA", "34": "RAUL MARCOVICH ABDALA", "35": "RAUL MARCOVICH ABDALA", "36": "RAUL MARCOVICH ABDALA", "37": "RAUL MARCOVICH ABDALA", "38": "ROTA VENDEDOR 2", "39": "ROTA VENDEDOR 2", "40": "ROTA VENDEDOR 2", "41": "ROTA VENDEDOR 2", "42": "RAUL MARCOVICH ABDALA", "43": "ROTA VENDEDOR 2", "44": "RAUL MARCOVICH ABDALA", "45": "ROTA VENDEDOR 2", "46": "RAUL MARCOVICH ABDALA", "47": "ROTA VENDEDOR 2", "48": "RAUL MARCOVICH ABDALA", "49": "RAUL MARCOVICH ABDALA", "50": "RAUL MARCOVICH ABDALA", "51": "RAUL MARCOVICH ABDALA", "52": "RAUL MARCOVICH ABDALA", "53": "RAUL MARCOVICH ABDALA", "54": "RAUL MARCOVICH ABDALA", "55": "RAUL MARCOVICH ABDALA", "56": "RAUL MARCOVICH ABDALA", "57": "ROTA VENDEDOR 2", "58": "RAUL MARCOVICH ABDALA", "59": "ROTA VENDEDOR 2", "60": "RAUL MARCOVICH ABDALA", "61": "RAUL MARCOVICH ABDALA", "62": "ROTA VENDEDOR 2", "63": "RAUL MARCOVICH ABDALA", "64": "RAUL MARCOVICH ABDALA", "65": "ROTA VENDEDOR 2", "66": "RAUL MARCOVICH ABDALA", "67": "RAUL MARCOVICH ABDALA", "68": "RAUL MARCOVICH ABDALA", "69": "RAUL MARCOVICH ABDALA", "70": "RAUL MARCOVICH ABDALA", "71": "RAUL MARCOVICH ABDALA", "72": "RAUL MARCOVICH ABDALA", "73": "RAUL MARCOVICH ABDALA", "74": "RAUL MARCOVICH ABDALA", "75": "RAUL MARCOVICH ABDALA", "76": "RAUL MARCOVICH ABDALA", "77": "RAUL MARCOVICH ABDALA", "78": "RAUL MARCOVICH ABDALA", "79": "RAUL MARCOVICH ABDALA", "80": "RAUL MARCOVICH ABDALA", "81": "ROTA VENDEDOR 2", "82": "ROTA VENDEDOR 2", "83": "RAUL MARCOVICH ABDALA", "84": "RAUL MARCOVICH ABDALA", "85": "RAUL MARCOVICH ABDALA", "86": "RAUL MARCOVICH ABDALA", "87": "ROTA VENDEDOR 2", "88": "RAUL MARCOVICH ABDALA", "89": "ROTA VENDEDOR 2", "90": "ROTA VENDEDOR 2", "91": "RAUL MARCOVICH ABDALA", "92": "RAUL MARCOVICH ABDALA", "93": "RAUL MARCOVICH ABDALA", "94": "ROTA VENDEDOR 2", "95": "ROTA VENDEDOR 2", "96": "RAUL MARCOVICH ABDALA", "97": "RAUL MARCOVICH ABDALA", "98": "RAUL MARCOVICH ABDALA", "99": "RAUL MARCOVICH ABDALA", "100": "RAUL MARCOVICH ABDALA", "101": "RAUL MARCOVICH ABDALA", "102": "RAUL MARCOVICH ABDALA", "103": "ROTA VENDEDOR 2", "104": "RAUL MARCOVICH ABDALA", "105": "ROTA VENDEDOR 2", "106": "RAUL MARCOVICH ABDALA", "107": "RAUL MARCOVICH ABDALA", "108": "RAUL MARCOVICH ABDALA", "109": "RAUL MARCOVICH ABDALA", "110": "RAUL MARCOVICH ABDALA", "111": "RAUL MARCOVICH ABDALA", "112": "ROTA VENDEDOR 2", "113": "ROTA VENDEDOR 2", "114": "RAUL MARCOVICH ABDALA", "115": "RAUL MARCOVICH ABDALA", "116": "ROTA VENDEDOR 2", "117": "ROTA VENDEDOR 2", "118": "ROTA VENDEDOR 2", "119": "RAUL MARCOVICH ABDALA", "120": "ROTA VENDEDOR 2", "121": "RAUL MARCOVICH ABDALA", "122": "RAUL MARCOVICH ABDALA", "123": "RAUL MARCOVICH ABDALA", "124": "ROTA VENDEDOR 2", "125": "RAUL MARCOVICH ABDALA", "126": "RAUL MARCOVICH ABDALA", "127": "RAUL MARCOVICH ABDALA", "128": "RAUL MARCOVICH ABDALA", "129": "RAUL MARCOVICH ABDALA", "130": "RAUL MARCOVICH ABDALA", "131": "ROTA VENDEDOR 2", "132": "RAUL MARCOVICH ABDALA", "133": "ROTA VENDEDOR 2", "134": "ROTA VENDEDOR 2", "135": "ROTA VENDEDOR 2", "136": "RAUL MARCOVICH ABDALA", "137": "ROTA VENDEDOR 2", "138": "RAUL MARCOVICH ABDALA", "139": "NÃO INFORMADO", "140": "RAUL MARCOVICH ABDALA", "141": "ROTA VENDEDOR 2", "142": "RAUL MARCOVICH ABDALA", "143": "RAUL MARCOVICH ABDALA", "144": "RAUL MARCOVICH ABDALA", "145": "ROTA VENDEDOR 2", "146": "RAUL MARCOVICH ABDALA", "147": "ROTA VENDEDOR 2", "148": "RAUL MARCOVICH ABDALA", "149": "RAUL MARCOVICH ABDALA", "150": "RAUL MARCOVICH ABDALA", "151": "RAUL MARCOVICH ABDALA", "152": "ROTA VENDEDOR 2", "153": "RAUL MARCOVICH ABDALA", "154": "RAUL MARCOVICH ABDALA", "155": "RAUL MARCOVICH ABDALA", "156": "ROTA VENDEDOR 2", "157": "ROTA VENDEDOR 2", "158": "RAUL MARCOVICH ABDALA", "159": "RAUL MARCOVICH ABDALA", "160": "ROTA VENDEDOR 2", "161": "ROTA VENDEDOR 2", "162": "RAUL MARCOVICH ABDALA", "163": "RAUL MARCOVICH ABDALA", "164": "RAUL MARCOVICH ABDALA", "165": "RAUL MARCOVICH ABDALA", "166": "RAUL MARCOVICH ABDALA", "167": "RAUL MARCOVICH ABDALA", "168": "RAUL MARCOVICH ABDALA", "169": "ROTA VENDEDOR 2", "170": "ROTA VENDEDOR 2", "171": "RAUL MARCOVICH ABDALA", "172": "ROTA VENDEDOR 2", "173": "ROTA VENDEDOR 2", "174": "RAUL MARCOVICH ABDALA", "175": "RAUL MARCOVICH ABDALA", "176": "ROTA VENDEDOR 2", "177": "RAUL MARCOVICH ABDALA", "178": "ROTA VENDEDOR 2", "179": "RAUL MARCOVICH ABDALA", "180": "RAUL MARCOVICH ABDALA", "181": "RAUL MARCOVICH ABDALA", "182": "RAUL MARCOVICH ABDALA", "183": "RAUL MARCOVICH ABDALA", "184": "RAUL MARCOVICH ABDALA", "185": "RAUL MARCOVICH ABDALA", "186": "RAUL MARCOVICH ABDALA", "187": "RAUL MARCOVICH ABDALA", "188": "ROTA VENDEDOR 2", "189": "RAUL MARCOVICH ABDALA", "190": "RAUL MARCOVICH ABDALA", "191": "ROTA VENDEDOR 2", "192": "RAUL MARCOVICH ABDALA", "193": "ROTA VENDEDOR 2", "194": "RAUL MARCOVICH ABDALA", "195": "ROTA VENDEDOR 2", "196": "RAUL MARCOVICH ABDALA", "197": "ROTA VENDEDOR 2", "198": "RAUL MARCOVICH ABDALA", "199": "RAUL MARCOVICH ABDALA", "200": "ROTA VENDEDOR 2", "201": "RAUL MARCOVICH ABDALA", "202": "RAUL MARCOVICH ABDALA", "203": "ROTA VENDEDOR 2", "204": "RAUL MARCOVICH ABDALA", "205": "ROTA VENDEDOR 2", "206": "RAUL MARCOVICH ABDALA", "207": "RAUL MARCOVICH ABDALA", "208": "RAUL MARCOVICH ABDALA", "209": "ROTA VENDEDOR 2", "210": "RAUL MARCOVICH ABDALA", "211": "RAUL MARCOVICH ABDALA"};
+    const CLIENT_VENDEDOR_MAP = {"0": "RAUL MARCOVICH ABDALA", "1": "RAUL MARCOVICH ABDALA", "2": "RAUL MARCOVICH ABDALA", "3": "RAUL MARCOVICH ABDALA", "4": "RAUL MARCOVICH ABDALA", "5": "RAUL MARCOVICH ABDALA", "6": "RAUL MARCOVICH ABDALA", "7": "RAUL MARCOVICH ABDALA", "8": "RAUL MARCOVICH ABDALA", "9": "RAUL MARCOVICH ABDALA", "10": "RAUL MARCOVICH ABDALA", "11": "RAUL MARCOVICH ABDALA", "12": "RAUL MARCOVICH ABDALA", "13": "RAUL MARCOVICH ABDALA", "14": "RAUL MARCOVICH ABDALA", "15": "RAUL MARCOVICH ABDALA", "16": "RAUL MARCOVICH ABDALA", "17": "RAUL MARCOVICH ABDALA", "18": "RAUL MARCOVICH ABDALA", "19": "RAUL MARCOVICH ABDALA", "20": "RAUL MARCOVICH ABDALA", "21": "RAUL MARCOVICH ABDALA", "22": "RAUL MARCOVICH ABDALA", "23": "RAUL MARCOVICH ABDALA", "24": "RAUL MARCOVICH ABDALA", "25": "RAUL MARCOVICH ABDALA", "26": "RAUL MARCOVICH ABDALA", "27": "RAUL MARCOVICH ABDALA", "28": "RAUL MARCOVICH ABDALA", "29": "RAUL MARCOVICH ABDALA", "30": "RAUL MARCOVICH ABDALA", "31": "RAUL MARCOVICH ABDALA", "32": "RAUL MARCOVICH ABDALA", "33": "RAUL MARCOVICH ABDALA", "34": "RAUL MARCOVICH ABDALA", "35": "RAUL MARCOVICH ABDALA", "36": "RAUL MARCOVICH ABDALA", "37": "RAUL MARCOVICH ABDALA", "38": "RAUL MARCOVICH ABDALA", "39": "RAUL MARCOVICH ABDALA", "40": "RAUL MARCOVICH ABDALA", "41": "RAUL MARCOVICH ABDALA", "42": "RAUL MARCOVICH ABDALA", "43": "RAUL MARCOVICH ABDALA", "44": "RAUL MARCOVICH ABDALA", "45": "RAUL MARCOVICH ABDALA", "46": "RAUL MARCOVICH ABDALA", "47": "RAUL MARCOVICH ABDALA", "48": "RAUL MARCOVICH ABDALA", "49": "RAUL MARCOVICH ABDALA", "50": "RAUL MARCOVICH ABDALA", "51": "RAUL MARCOVICH ABDALA", "52": "RAUL MARCOVICH ABDALA", "53": "RAUL MARCOVICH ABDALA", "54": "RAUL MARCOVICH ABDALA", "55": "RAUL MARCOVICH ABDALA", "56": "RAUL MARCOVICH ABDALA", "57": "RAUL MARCOVICH ABDALA", "58": "RAUL MARCOVICH ABDALA", "59": "RAUL MARCOVICH ABDALA", "60": "RAUL MARCOVICH ABDALA", "61": "RAUL MARCOVICH ABDALA", "62": "RAUL MARCOVICH ABDALA", "63": "RAUL MARCOVICH ABDALA", "64": "RAUL MARCOVICH ABDALA", "65": "RAUL MARCOVICH ABDALA", "66": "RAUL MARCOVICH ABDALA", "67": "RAUL MARCOVICH ABDALA", "68": "RAUL MARCOVICH ABDALA", "69": "RAUL MARCOVICH ABDALA", "70": "RAUL MARCOVICH ABDALA", "71": "RAUL MARCOVICH ABDALA", "72": "RAUL MARCOVICH ABDALA", "73": "RAUL MARCOVICH ABDALA", "74": "RAUL MARCOVICH ABDALA", "75": "RAUL MARCOVICH ABDALA", "76": "RAUL MARCOVICH ABDALA", "77": "RAUL MARCOVICH ABDALA", "78": "RAUL MARCOVICH ABDALA", "79": "RAUL MARCOVICH ABDALA", "80": "RAUL MARCOVICH ABDALA", "81": "RAUL MARCOVICH ABDALA", "82": "RAUL MARCOVICH ABDALA", "83": "RAUL MARCOVICH ABDALA", "84": "RAUL MARCOVICH ABDALA", "85": "RAUL MARCOVICH ABDALA", "86": "RAUL MARCOVICH ABDALA", "87": "RAUL MARCOVICH ABDALA", "88": "RAUL MARCOVICH ABDALA", "89": "RAUL MARCOVICH ABDALA", "90": "RAUL MARCOVICH ABDALA", "91": "RAUL MARCOVICH ABDALA", "92": "RAUL MARCOVICH ABDALA", "93": "RAUL MARCOVICH ABDALA", "94": "RAUL MARCOVICH ABDALA", "95": "RAUL MARCOVICH ABDALA", "96": "RAUL MARCOVICH ABDALA", "97": "RAUL MARCOVICH ABDALA", "98": "RAUL MARCOVICH ABDALA", "99": "RAUL MARCOVICH ABDALA", "100": "RAUL MARCOVICH ABDALA", "101": "RAUL MARCOVICH ABDALA", "102": "RAUL MARCOVICH ABDALA", "103": "RAUL MARCOVICH ABDALA", "104": "RAUL MARCOVICH ABDALA", "105": "RAUL MARCOVICH ABDALA", "106": "RAUL MARCOVICH ABDALA", "107": "RAUL MARCOVICH ABDALA", "108": "RAUL MARCOVICH ABDALA", "109": "RAUL MARCOVICH ABDALA", "110": "RAUL MARCOVICH ABDALA", "111": "RAUL MARCOVICH ABDALA", "112": "RAUL MARCOVICH ABDALA", "113": "RAUL MARCOVICH ABDALA", "114": "RAUL MARCOVICH ABDALA", "115": "RAUL MARCOVICH ABDALA", "116": "RAUL MARCOVICH ABDALA", "117": "RAUL MARCOVICH ABDALA", "118": "RAUL MARCOVICH ABDALA", "119": "RAUL MARCOVICH ABDALA", "120": "RAUL MARCOVICH ABDALA", "121": "RAUL MARCOVICH ABDALA", "122": "RAUL MARCOVICH ABDALA", "123": "RAUL MARCOVICH ABDALA", "124": "RAUL MARCOVICH ABDALA", "125": "RAUL MARCOVICH ABDALA", "126": "RAUL MARCOVICH ABDALA", "127": "RAUL MARCOVICH ABDALA", "128": "RAUL MARCOVICH ABDALA", "129": "RAUL MARCOVICH ABDALA", "130": "RAUL MARCOVICH ABDALA", "131": "RAUL MARCOVICH ABDALA", "132": "RAUL MARCOVICH ABDALA", "133": "RAUL MARCOVICH ABDALA", "134": "RAUL MARCOVICH ABDALA", "135": "RAUL MARCOVICH ABDALA", "136": "RAUL MARCOVICH ABDALA", "137": "RAUL MARCOVICH ABDALA", "138": "RAUL MARCOVICH ABDALA", "139": "RAUL MARCOVICH ABDALA", "140": "RAUL MARCOVICH ABDALA", "141": "RAUL MARCOVICH ABDALA", "142": "RAUL MARCOVICH ABDALA", "143": "RAUL MARCOVICH ABDALA", "144": "RAUL MARCOVICH ABDALA", "145": "RAUL MARCOVICH ABDALA", "146": "RAUL MARCOVICH ABDALA", "147": "RAUL MARCOVICH ABDALA", "148": "RAUL MARCOVICH ABDALA", "149": "RAUL MARCOVICH ABDALA", "150": "RAUL MARCOVICH ABDALA", "151": "RAUL MARCOVICH ABDALA", "152": "RAUL MARCOVICH ABDALA", "153": "RAUL MARCOVICH ABDALA", "154": "RAUL MARCOVICH ABDALA", "155": "RAUL MARCOVICH ABDALA", "156": "RAUL MARCOVICH ABDALA", "157": "RAUL MARCOVICH ABDALA", "158": "RAUL MARCOVICH ABDALA", "159": "RAUL MARCOVICH ABDALA", "160": "RAUL MARCOVICH ABDALA", "161": "RAUL MARCOVICH ABDALA", "162": "RAUL MARCOVICH ABDALA", "163": "RAUL MARCOVICH ABDALA", "164": "RAUL MARCOVICH ABDALA", "165": "RAUL MARCOVICH ABDALA", "166": "RAUL MARCOVICH ABDALA", "167": "RAUL MARCOVICH ABDALA", "168": "RAUL MARCOVICH ABDALA", "169": "RAUL MARCOVICH ABDALA", "170": "RAUL MARCOVICH ABDALA", "171": "RAUL MARCOVICH ABDALA", "172": "RAUL MARCOVICH ABDALA", "173": "RAUL MARCOVICH ABDALA", "174": "RAUL MARCOVICH ABDALA", "175": "RAUL MARCOVICH ABDALA", "176": "RAUL MARCOVICH ABDALA", "177": "RAUL MARCOVICH ABDALA", "178": "RAUL MARCOVICH ABDALA", "179": "RAUL MARCOVICH ABDALA", "180": "RAUL MARCOVICH ABDALA", "181": "RAUL MARCOVICH ABDALA", "182": "RAUL MARCOVICH ABDALA", "183": "RAUL MARCOVICH ABDALA", "184": "RAUL MARCOVICH ABDALA", "185": "RAUL MARCOVICH ABDALA", "186": "RAUL MARCOVICH ABDALA", "187": "RAUL MARCOVICH ABDALA", "188": "RAUL MARCOVICH ABDALA", "189": "RAUL MARCOVICH ABDALA", "190": "RAUL MARCOVICH ABDALA", "191": "RAUL MARCOVICH ABDALA", "192": "RAUL MARCOVICH ABDALA", "193": "RAUL MARCOVICH ABDALA", "194": "RAUL MARCOVICH ABDALA", "195": "RAUL MARCOVICH ABDALA", "196": "RAUL MARCOVICH ABDALA", "197": "RAUL MARCOVICH ABDALA", "198": "RAUL MARCOVICH ABDALA", "199": "RAUL MARCOVICH ABDALA", "200": "RAUL MARCOVICH ABDALA", "201": "RAUL MARCOVICH ABDALA", "202": "RAUL MARCOVICH ABDALA", "203": "RAUL MARCOVICH ABDALA", "204": "RAUL MARCOVICH ABDALA", "205": "RAUL MARCOVICH ABDALA", "206": "RAUL MARCOVICH ABDALA", "207": "RAUL MARCOVICH ABDALA", "208": "RAUL MARCOVICH ABDALA", "209": "RAUL MARCOVICH ABDALA", "210": "RAUL MARCOVICH ABDALA", "211": "RAUL MARCOVICH ABDALA"};
 
     const POS_MONTHS = [
       { num: '01', short: 'Jan', full: 'Janeiro' },
@@ -4775,9 +4885,10 @@
 
     let posInitialized = false;
     let currentPosView = 'CLIENTES';
+    let posSelectedMeses = ['TODOS']; // ['TODOS'] ou array de códigos '01'..'12'
     let posSliceState = {
       ano: '2026',
-      mes: 'TODOS',
+      meses: ['TODOS'],
       municipio: 'TODOS',
       tab: 'ORDERS',
       orders: [],
@@ -4785,7 +4896,75 @@
     };
 
     function getClientVendedor(cliIdx) {
-      return CLIENT_VENDEDOR_MAP[String(cliIdx)] || 'NÃO INFORMADO';
+      return CLIENT_VENDEDOR_MAP[String(cliIdx)] || 'RAUL MARCOVICH ABDALA';
+    }
+
+    function formatPosMesesLabel(mesesArr) {
+      if (!mesesArr || mesesArr.includes('TODOS') || mesesArr.length === 0) {
+        return 'Todos os Meses';
+      }
+      const ordered = POS_MONTHS.filter(m => mesesArr.includes(m.num));
+      if (ordered.length === 1) return ordered[0].full;
+      if (ordered.length <= 4) return ordered.map(m => m.short).join(', ');
+      return `${ordered.length} meses (${ordered[0].short}…${ordered[ordered.length - 1].short})`;
+    }
+
+    function syncPosMesCheckboxesUI() {
+      const isAll = posSelectedMeses.includes('TODOS');
+      document.querySelectorAll('.pos-mes-checkbox').forEach(cb => {
+        if (cb.value === 'TODOS') {
+          cb.checked = isAll;
+        } else {
+          cb.checked = !isAll && posSelectedMeses.includes(cb.value);
+        }
+      });
+      const lbl = document.getElementById('pos-lbl-meses');
+      if (lbl) {
+        lbl.textContent = isAll ? 'Todos os Meses (Anual)' : formatPosMesesLabel(posSelectedMeses);
+      }
+    }
+
+    function updatePosMeses(checkbox) {
+      const val = checkbox.value;
+      if (val === 'TODOS') {
+        if (checkbox.checked) {
+          posSelectedMeses = ['TODOS'];
+        } else {
+          checkbox.checked = true;
+          return;
+        }
+      } else {
+        if (checkbox.checked) {
+          posSelectedMeses = posSelectedMeses.filter(m => m !== 'TODOS');
+          if (!posSelectedMeses.includes(val)) posSelectedMeses.push(val);
+          if (posSelectedMeses.length === 12) posSelectedMeses = ['TODOS'];
+        } else {
+          posSelectedMeses = posSelectedMeses.filter(m => m !== val);
+          if (posSelectedMeses.length === 0) posSelectedMeses = ['TODOS'];
+        }
+      }
+      syncPosMesCheckboxesUI();
+      renderPositivacao();
+    }
+
+    function selectPosQuarter(monthsList) {
+      posSelectedMeses = [...monthsList];
+      syncPosMesCheckboxesUI();
+      renderPositivacao();
+    }
+
+    function togglePosMonthFromStrip(mesNum) {
+      if (posSelectedMeses.includes('TODOS')) {
+        posSelectedMeses = [mesNum];
+      } else if (posSelectedMeses.includes(mesNum)) {
+        posSelectedMeses = posSelectedMeses.filter(m => m !== mesNum);
+        if (posSelectedMeses.length === 0) posSelectedMeses = ['TODOS'];
+      } else {
+        posSelectedMeses.push(mesNum);
+        if (posSelectedMeses.length === 12) posSelectedMeses = ['TODOS'];
+      }
+      syncPosMesCheckboxesUI();
+      renderPositivacao();
     }
 
     function initPositivacao() {
@@ -4807,11 +4986,20 @@
           sortedMuns.map(([m, cnt]) => `<option value="${m}">${m} (${cnt})</option>`).join('');
 
         const sortedVens = Array.from(venCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-        venSel.innerHTML = '<option value="TODOS">Todos os Vendedores (' + sortedVens.length + ')</option>' +
+        venSel.innerHTML = (sortedVens.length > 1 ? '<option value="TODOS">Todos os Vendedores (' + sortedVens.length + ')</option>' : '') +
           sortedVens.map(([v, cnt]) => `<option value="${v}">${v} (${cnt})</option>`).join('');
+
+        // Fecha dropdown de meses ao clicar fora
+        document.addEventListener('click', (e) => {
+          const dd = document.getElementById('pos-mes-dropdown');
+          if (dd && dd.open && !dd.contains(e.target)) {
+            dd.open = false;
+          }
+        });
 
         posInitialized = true;
       }
+      syncPosMesCheckboxesUI();
       renderPositivacao();
     }
 
@@ -4843,10 +5031,11 @@
 
     function resetPosFilters() {
       document.getElementById('pos-filter-ano').value = '2026';
-      document.getElementById('pos-filter-mes').value = 'TODOS';
+      posSelectedMeses = ['TODOS'];
+      syncPosMesCheckboxesUI();
       document.getElementById('pos-filter-status').value = 'TODOS';
       document.getElementById('pos-filter-mun').value = 'TODOS';
-      document.getElementById('pos-filter-ven').value = 'TODOS';
+      document.getElementById('pos-filter-ven').selectedIndex = 0;
       document.getElementById('pos-filter-curva').value = 'TODAS';
       document.getElementById('pos-filter-search').value = '';
       document.getElementById('pos-sort-by').value = 'FAT_DESC';
@@ -4855,7 +5044,7 @@
 
     function renderPositivacao() {
       const fAno = document.getElementById('pos-filter-ano').value;
-      const fMes = document.getElementById('pos-filter-mes').value;
+      const isAllMeses = posSelectedMeses.includes('TODOS');
       const fStatus = document.getElementById('pos-filter-status').value;
       const fMun = document.getElementById('pos-filter-mun').value;
       const fVen = document.getElementById('pos-filter-ven').value;
@@ -4863,18 +5052,24 @@
       const fSearch = document.getElementById('pos-filter-search').value.trim().toLowerCase();
       const sortBy = document.getElementById('pos-sort-by').value;
 
-      // Meses disponíveis no ano filtrado para calcular o denominador de positividade
+      // Meses disponíveis no ano filtrado (ou meses selecionados no multi-filtro)
       const availMonthsSet = new Set();
       MONTHLY_RECORDS.forEach(m => {
-        if (fAno === 'TODOS' || m.ano === fAno) availMonthsSet.add(m.mes);
+        if (fAno !== 'TODOS' && m.ano !== fAno) return;
+        if (!isAllMeses && !posSelectedMeses.includes(m.mes)) return;
+        availMonthsSet.add(m.mes);
       });
-      const activeMonthsCount = Math.max(1, availMonthsSet.size);
+      const focusMonthsList = isAllMeses
+        ? POS_MONTHS.map(p => p.num)
+        : POS_MONTHS.filter(p => posSelectedMeses.includes(p.num)).map(p => p.num);
+
+      const activeMonthsCount = Math.max(1, isAllMeses ? availMonthsSet.size : focusMonthsList.length);
+      const focusLabel = formatPosMesesLabel(posSelectedMeses);
 
       const anoLabel = fAno === 'TODOS' ? '2025 + 2026' : `Ano ${fAno}`;
-      const mesObjSel = POS_MONTHS.find(x => x.num === fMes);
-      document.getElementById('pos-period-badge').textContent = fMes === 'TODOS'
+      document.getElementById('pos-period-badge').textContent = isAllMeses
         ? `${anoLabel} • ${activeMonthsCount} meses com movimento`
-        : `${anoLabel} • Foco: ${mesObjSel ? mesObjSel.full : fMes}`;
+        : `${anoLabel} • Meses filtrados: ${focusLabel} (${focusMonthsList.length} ${focusMonthsList.length === 1 ? 'mês' : 'meses'})`;
 
       // 1. Filtrar base de clientes por Município, Vendedor, Curva e Busca
       const baseClients = CLIENTS_DB.filter(c => {
@@ -4938,24 +5133,32 @@
         monthlyTotals[mesNum].pedSet.add(numVenda);
       }
 
-      // 3. Calcular positividade individual e aplicar filtro de Status (Positivado vs Não Positivado)
+      // 3. Calcular positividade e faturamento dentro do conjunto de meses selecionados
       let allRows = Array.from(baseClientMap.values()).map(r => {
-        let activeMonths = 0;
-        POS_MONTHS.forEach(pm => {
-          if (r.months[pm.num].fat > 0) activeMonths++;
+        let activeMonthsInFocus = 0;
+        let targetFat = 0;
+        const targetPedSet = new Set();
+
+        focusMonthsList.forEach(mNum => {
+          const mf = r.months[mNum].fat;
+          if (mf > 0) {
+            activeMonthsInFocus++;
+            targetFat += mf;
+            r.months[mNum].pedSet.forEach(p => targetPedSet.add(p));
+          }
         });
-        const targetFat = fMes === 'TODOS' ? r.totalFat : r.months[fMes].fat;
-        const targetPeds = fMes === 'TODOS' ? r.pedSet.size : r.months[fMes].pedSet.size;
+
         const isPositivado = targetFat > 0;
-        const posPct = (activeMonths / activeMonthsCount) * 100;
-        const mediaMensal = r.totalFat / activeMonthsCount;
+        const posPct = (activeMonthsInFocus / activeMonthsCount) * 100;
+        const mediaMensal = targetFat / activeMonthsCount;
         return {
           ...r,
-          activeMonths,
+          activeMonths: activeMonthsInFocus,
           posPct,
           mediaMensal,
           targetFat,
-          targetPeds,
+          targetPedSet,
+          targetPeds: targetPedSet.size,
           isPositivado
         };
       });
@@ -4970,9 +5173,9 @@
         allRows = allRows.filter(r => !r.isPositivado);
       }
 
-      // Ordenação
+      // Ordenação pelo recorte de meses selecionado
       if (sortBy === 'POS_DESC') {
-        allRows.sort((a, b) => b.activeMonths - a.activeMonths || b.targetFat - a.targetFat);
+        allRows.sort((a, b) => b.activeMonths - a.activeMonths || b.targetFat - a.targetFat || a.cliente.localeCompare(b.cliente));
       } else if (sortBy === 'POS_ASC') {
         allRows.sort((a, b) => a.activeMonths - b.activeMonths || a.targetFat - b.targetFat || a.cliente.localeCompare(b.cliente));
       } else if (sortBy === 'NAME_ASC') {
@@ -4984,34 +5187,26 @@
       // 4. Atualizar KPIs superiores
       const scopeFat = allRows.reduce((s, r) => s + r.targetFat, 0);
       const scopePedSet = new Set();
-      allRows.forEach(r => {
-        if (fMes === 'TODOS') {
-          r.pedSet.forEach(p => scopePedSet.add(p));
-        } else {
-          r.months[fMes].pedSet.forEach(p => scopePedSet.add(p));
-        }
-      });
+      allRows.forEach(r => r.targetPedSet.forEach(p => scopePedSet.add(p)));
       const scopePeds = scopePedSet.size;
       const posPctGlobal = totalBaseCount > 0 ? (positivadosCount / totalBaseCount * 100) : 0;
 
       document.getElementById('pos-kpi-base').textContent = `${totalBaseCount} ${totalBaseCount === 1 ? 'cliente' : 'clientes'}`;
-      document.getElementById('pos-kpi-base-sub').textContent = fMun !== 'TODOS' ? fMun : (fVen !== 'TODOS' ? fVen : 'Todos os municípios');
+      document.getElementById('pos-kpi-base-sub').textContent = fMun !== 'TODOS' ? fMun : fVen;
 
       document.getElementById('pos-kpi-pos').textContent = `${positivadosCount} ${positivadosCount === 1 ? 'cliente' : 'clientes'}`;
-      document.getElementById('pos-kpi-pos-pct').textContent = `${fmtPct(posPctGlobal)} positivados ${fMes === 'TODOS' ? 'no período' : 'no mês'}`;
+      document.getElementById('pos-kpi-pos-pct').textContent = `${fmtPct(posPctGlobal)} positivados (${isAllMeses ? 'no ano' : focusLabel})`;
 
       document.getElementById('pos-kpi-neg').textContent = `${naoPositivadosCount} ${naoPositivadosCount === 1 ? 'cliente' : 'clientes'}`;
-      document.getElementById('pos-kpi-neg-sub').textContent = fStatus === 'NAO_POSITIVADOS' ? 'Filtro ativo (clique p/ limpar)' : 'Sem compra (clique p/ ver)';
+      document.getElementById('pos-kpi-neg-sub').textContent = fStatus === 'NAO_POSITIVADOS' ? 'Filtro ativo (clique p/ limpar)' : 'Sem compra no recorte (clique p/ ver)';
 
       document.getElementById('pos-kpi-fat').textContent = fmtBRL(scopeFat);
-      document.getElementById('pos-kpi-fat-med').textContent = fMes === 'TODOS'
-        ? `Média mensal: ${fmtBRL(scopeFat / activeMonthsCount)}`
-        : `${mesObjSel ? mesObjSel.full : ''} / ${fAno === 'TODOS' ? '25-26' : fAno}`;
+      document.getElementById('pos-kpi-fat-med').textContent = `Média/mês (${activeMonthsCount}m): ${fmtBRL(scopeFat / activeMonthsCount)}`;
 
       document.getElementById('pos-kpi-ped').textContent = `${scopePeds} ${scopePeds === 1 ? 'pedido' : 'pedidos'}`;
       document.getElementById('pos-kpi-tkt').textContent = `Ticket médio: ${fmtBRL(scopePeds > 0 ? scopeFat / scopePeds : 0)}`;
 
-      // 5. Renderizar faixa de 12 cards mensais
+      // 5. Renderizar faixa de 12 cards mensais (permite selecionar/alternar meses direto ou abrir pedidos)
       const stripEl = document.getElementById('pos-monthly-strip');
       stripEl.innerHTML = POS_MONTHS.map(pm => {
         const mInfo = monthlyTotals[pm.num];
@@ -5019,18 +5214,27 @@
         const pedCnt = mInfo.pedSet.size;
         const pctBase = totalBaseCount > 0 ? (cliCnt / totalBaseCount * 100) : 0;
         const hasSales = mInfo.fat > 0;
-        const isFocused = fMes === pm.num;
-        const borderCls = isFocused
-          ? 'border-2 border-emerald-600 bg-emerald-50/70 shadow-sm'
-          : (hasSales ? 'border border-stone-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/30' : 'border border-stone-200 bg-stone-50 opacity-75');
+        const isSelected = !isAllMeses && posSelectedMeses.includes(pm.num);
+        const isDimmed = !isAllMeses && !isSelected;
+
+        const borderCls = isSelected
+          ? 'border-2 border-emerald-600 bg-emerald-50/80 shadow-sm ring-1 ring-emerald-300'
+          : (hasSales
+              ? `border border-stone-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/30 ${isDimmed ? 'opacity-50' : ''}`
+              : `border border-stone-200 bg-stone-50 ${isDimmed ? 'opacity-40' : 'opacity-75'}`);
 
         return `
-          <div onclick="openPosSliceModal('${fAno}', '${pm.num}', 'TODOS')" class="${borderCls} rounded-xl p-2.5 cursor-pointer transition group">
-            <div class="flex items-center justify-between">
+          <div onclick="openPosSliceModal('${fAno}', ['${pm.num}'], 'TODOS')" class="${borderCls} rounded-xl p-2.5 cursor-pointer transition group relative">
+            <div class="flex items-center justify-between gap-1">
               <span class="text-[11px] font-black uppercase text-cg_dark group-hover:text-emerald-700">${pm.full}</span>
-              <span class="text-[9px] font-black px-1.5 py-0.5 rounded ${hasSales ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${fmtPct(pctBase)}</span>
+              <button type="button" onclick="event.stopPropagation(); togglePosMonthFromStrip('${pm.num}')" title="${isSelected ? 'Remover mês do filtro' : 'Incluir mês no filtro'}" class="px-1.5 py-0.5 rounded text-[9px] font-black transition ${isSelected ? 'bg-emerald-600 text-white' : 'bg-stone-100 hover:bg-emerald-200 text-stone-700'}">
+                ${isSelected ? '✓ Filtro' : '+ Filtrar'}
+              </button>
             </div>
-            <p class="text-xs font-black ${hasSales ? 'text-cg_green' : 'text-red-500'} mt-1">${hasSales ? fmtBRL(mInfo.fat) : 'R$ -'}</p>
+            <div class="flex items-baseline justify-between mt-1">
+              <p class="text-xs font-black ${hasSales ? 'text-cg_green' : 'text-red-500'}">${hasSales ? fmtBRL(mInfo.fat) : 'R$ -'}</p>
+              <span class="text-[9px] font-black px-1.5 py-0.2 rounded ${hasSales ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${fmtPct(pctBase)}</span>
+            </div>
             <div class="flex items-center justify-between text-[10px] text-stone-500 font-semibold mt-1 pt-1 border-t border-stone-100">
               <span>${cliCnt} ${cliCnt === 1 ? 'cliente' : 'clientes'}</span>
               <span>${pedCnt} ped</span>
@@ -5040,7 +5244,7 @@
       }).join('');
 
       // 6. Renderizar Matriz Por Cliente × Mês
-      document.getElementById('pos-cli-table-badge').textContent = `${allRows.length} ${allRows.length === 1 ? 'cliente' : 'clientes'}`;
+      document.getElementById('pos-cli-table-badge').textContent = `${allRows.length} ${allRows.length === 1 ? 'cliente' : 'clientes'} • ${focusLabel}`;
       const cliTbody = document.getElementById('pos-cli-tbody');
       const cliTfoot = document.getElementById('pos-cli-tfoot');
 
@@ -5050,13 +5254,13 @@
       } else {
         const colMonthSums = {};
         POS_MONTHS.forEach(pm => colMonthSums[pm.num] = 0);
-        let grandTotalFat = 0;
+        let grandScopeFat = 0;
 
         cliTbody.innerHTML = allRows.map((r, idx) => {
-          grandTotalFat += r.totalFat;
+          grandScopeFat += r.targetFat;
           const statusDot = r.isPositivado
-            ? '<span class="inline-block w-2 h-2 rounded-full bg-cg_green mr-1" title="Positivado"></span>'
-            : '<span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1" title="Sem compra no período"></span>';
+            ? '<span class="inline-block w-2 h-2 rounded-full bg-cg_green mr-1" title="Positivado no recorte"></span>'
+            : '<span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1" title="Sem compra no recorte"></span>';
 
           const barColor = r.posPct >= 75 ? 'bg-cg_green' : (r.posPct >= 40 ? 'bg-cg_gold' : (r.posPct > 0 ? 'bg-amber-500' : 'bg-red-400'));
 
@@ -5064,34 +5268,40 @@
             const mVal = r.months[pm.num].fat;
             const mPeds = r.months[pm.num].pedSet.size;
             colMonthSums[pm.num] += mVal;
-            const highlightCol = (fMes === pm.num) ? 'ring-1 ring-inset ring-emerald-400 ' : '';
+            const isFocusedCol = !isAllMeses && posSelectedMeses.includes(pm.num);
+            const isDimmedCol = !isAllMeses && !isFocusedCol;
+            const colStateCls = isFocusedCol ? 'ring-1 ring-inset ring-emerald-500 ' : (isDimmedCol ? 'opacity-45 ' : '');
 
             if (mVal > 0) {
-              const ovJson = JSON.stringify({ ano: fAno, mes: pm.num, label: `${pm.full}/${fAno === 'TODOS' ? '25-26' : fAno.slice(-2)}` }).replace(/"/g, '&quot;');
+              const ovJson = JSON.stringify({ ano: fAno, meses: [pm.num], label: `${pm.full}/${fAno === 'TODOS' ? '25-26' : fAno.slice(-2)}` }).replace(/"/g, '&quot;');
               const pedTag = mPeds > 1 ? `<span class="block text-[9px] text-emerald-700 font-semibold">${mPeds} ped</span>` : '';
-              return `<td onclick="event.stopPropagation(); openClientDrillDown('${r.cnpj}', ${ovJson})" title="Clique para ver ${mPeds} pedido(s) de ${r.cliente} em ${pm.full}" class="${highlightCol}p-2 text-right bg-emerald-50/60 hover:bg-emerald-100 cursor-pointer font-black text-cg_green whitespace-nowrap transition">${fmtBRL(mVal)}${pedTag}</td>`;
+              return `<td onclick="event.stopPropagation(); openClientDrillDown('${r.cnpj}', ${ovJson})" title="Clique para ver ${mPeds} pedido(s) de ${r.cliente} em ${pm.full}" class="${colStateCls}p-2 text-right bg-emerald-50/60 hover:bg-emerald-100 cursor-pointer font-black text-cg_green whitespace-nowrap transition">${fmtBRL(mVal)}${pedTag}</td>`;
             } else {
-              return `<td class="${highlightCol}p-2 text-right text-red-500 font-bold whitespace-nowrap">R$ -</td>`;
+              return `<td class="${colStateCls}p-2 text-right text-red-500 font-bold whitespace-nowrap">R$ -</td>`;
             }
           }).join('');
 
-          const yrOvJson = JSON.stringify({ ano: fAno, mes: 'TODOS', label: fAno === 'TODOS' ? '2025 + 2026' : `Ano ${fAno}` }).replace(/"/g, '&quot;');
+          const scopeOvJson = JSON.stringify({
+            ano: fAno,
+            meses: [...posSelectedMeses],
+            label: `${focusLabel} (${fAno === 'TODOS' ? '2025 + 2026' : fAno})`
+          }).replace(/"/g, '&quot;');
 
           return `
-            <tr onclick="openClientDrillDown('${r.cnpj}', ${yrOvJson})" class="hover:bg-amber-50/50 cursor-pointer transition-colors">
+            <tr onclick="openClientDrillDown('${r.cnpj}', ${scopeOvJson})" class="hover:bg-amber-50/50 cursor-pointer transition-colors">
               <td class="p-2 sticky left-0 z-10 bg-white border-r border-stone-200 font-bold text-stone-400">${idx + 1}</td>
               <td class="p-2 sticky left-[34px] z-10 bg-white border-r border-stone-200">
                 <p class="font-black text-cg_dark leading-tight">${statusDot}${r.cliente}</p>
                 <p class="text-[9px] text-stone-400 font-semibold mt-0.5">${r.municipio} • ${r.curva} • ${r.vendedor.split(' ')[0]}</p>
               </td>
-              <td class="p-2 text-right font-black text-cg_dark border-r border-stone-200 whitespace-nowrap">${r.totalFat > 0 ? fmtBRL(r.totalFat) : 'R$ -'}</td>
+              <td class="p-2 text-right font-black ${r.targetFat > 0 ? 'text-cg_dark' : 'text-red-500'} border-r border-stone-200 whitespace-nowrap">${r.targetFat > 0 ? fmtBRL(r.targetFat) : 'R$ -'}</td>
               <td class="p-2 text-right font-semibold text-stone-600 border-r border-stone-200 whitespace-nowrap">${r.mediaMensal > 0 ? fmtBRL(r.mediaMensal) : 'R$ -'}</td>
               <td class="p-2 text-center border-r border-stone-200 whitespace-nowrap">
                 <span class="font-black text-[10px] ${r.activeMonths > 0 ? 'text-cg_dark' : 'text-red-500'}">${r.activeMonths}/${activeMonthsCount} m (${Math.round(r.posPct)}%)</span>
                 <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden mt-0.5">
                   <div class="h-full ${barColor}" style="width: ${Math.min(100, r.posPct)}%"></div>
                 </div>
-                <span class="block text-[9px] text-stone-400 font-semibold">${r.pedSet.size} ped</span>
+                <span class="block text-[9px] text-stone-400 font-semibold">${r.targetPeds} ped</span>
               </td>
               ${monthCells}
             </tr>
@@ -5100,15 +5310,16 @@
 
         const footCells = POS_MONTHS.map(pm => {
           const v = colMonthSums[pm.num];
-          return `<td onclick="openPosSliceModal('${fAno}', '${pm.num}', 'TODOS')" title="Ver todos os pedidos de ${pm.full}" class="p-2 text-right cursor-pointer hover:bg-stone-200 whitespace-nowrap ${v > 0 ? 'text-cg_dark' : 'text-red-500'}">${v > 0 ? fmtBRL(v) : 'R$ -'}</td>`;
+          const isFocusedCol = !isAllMeses && posSelectedMeses.includes(pm.num);
+          return `<td onclick="openPosSliceModal('${fAno}', ['${pm.num}'], 'TODOS')" title="Ver todos os pedidos de ${pm.full}" class="p-2 text-right cursor-pointer hover:bg-stone-200 whitespace-nowrap ${isFocusedCol ? 'bg-emerald-100/70 ' : ''}${v > 0 ? 'text-cg_dark' : 'text-red-500'}">${v > 0 ? fmtBRL(v) : 'R$ -'}</td>`;
         }).join('');
 
         cliTfoot.innerHTML = `
           <tr>
             <td class="p-2 sticky left-0 z-30 bg-stone-100 border-r border-stone-200">Σ</td>
-            <td class="p-2 sticky left-[34px] z-30 bg-stone-100 border-r border-stone-200">TOTAL GERAL (${allRows.length} clientes)</td>
-            <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(grandTotalFat)}</td>
-            <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(grandTotalFat / activeMonthsCount)}</td>
+            <td class="p-2 sticky left-[34px] z-30 bg-stone-100 border-r border-stone-200">TOTAL RECORTE (${allRows.length} clientes)</td>
+            <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(grandScopeFat)}</td>
+            <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(grandScopeFat / activeMonthsCount)}</td>
             <td class="p-2 text-center border-r border-stone-200 whitespace-nowrap">${positivadosCount}/${totalBaseCount}</td>
             ${footCells}
           </tr>
@@ -5127,8 +5338,8 @@
             baseClients: 0,
             posClientsSet: new Set(),
             months: mObj,
-            totalFat: 0,
-            pedSet: new Set()
+            targetFat: 0,
+            targetPedSet: new Set()
           });
         }
         munMap.get(mName).baseClients++;
@@ -5138,8 +5349,8 @@
         const mEntry = munMap.get(r.municipio);
         if (!mEntry) return;
         if (r.isPositivado) mEntry.posClientsSet.add(r.idx);
-        mEntry.totalFat += r.totalFat;
-        r.pedSet.forEach(p => mEntry.pedSet.add(p));
+        mEntry.targetFat += r.targetFat;
+        r.targetPedSet.forEach(p => mEntry.targetPedSet.add(p));
         POS_MONTHS.forEach(pm => {
           const mv = r.months[pm.num].fat;
           if (mv > 0) {
@@ -5152,9 +5363,9 @@
 
       const munRows = Array.from(munMap.values())
         .filter(m => m.baseClients > 0)
-        .sort((a, b) => b.totalFat - a.totalFat || b.baseClients - a.baseClients || a.municipio.localeCompare(b.municipio));
+        .sort((a, b) => b.targetFat - a.targetFat || b.baseClients - a.baseClients || a.municipio.localeCompare(b.municipio));
 
-      document.getElementById('pos-mun-table-badge').textContent = `${munRows.length} ${munRows.length === 1 ? 'município' : 'municípios'}`;
+      document.getElementById('pos-mun-table-badge').textContent = `${munRows.length} ${munRows.length === 1 ? 'município' : 'municípios'} • ${focusLabel}`;
       const munTbody = document.getElementById('pos-mun-tbody');
       const munTfoot = document.getElementById('pos-mun-tfoot');
 
@@ -5167,33 +5378,36 @@
         let munGrandTotal = 0;
 
         munTbody.innerHTML = munRows.map((m, idx) => {
-          munGrandTotal += m.totalFat;
+          munGrandTotal += m.targetFat;
           const posCnt = m.posClientsSet.size;
           const posPct = m.baseClients > 0 ? (posCnt / m.baseClients * 100) : 0;
           const escMun = m.municipio.replace(/'/g, "\\'");
+          const scopeMesesJson = JSON.stringify(posSelectedMeses).replace(/"/g, '&quot;');
 
           const mCells = POS_MONTHS.map(pm => {
             const cell = m.months[pm.num];
             munMonthSums[pm.num] += cell.fat;
-            const highlightCol = (fMes === pm.num) ? 'ring-1 ring-inset ring-emerald-400 ' : '';
+            const isFocusedCol = !isAllMeses && posSelectedMeses.includes(pm.num);
+            const isDimmedCol = !isAllMeses && !isFocusedCol;
+            const colStateCls = isFocusedCol ? 'ring-1 ring-inset ring-emerald-500 ' : (isDimmedCol ? 'opacity-45 ' : '');
 
             if (cell.fat > 0) {
-              return `<td onclick="event.stopPropagation(); openPosSliceModal('${fAno}', '${pm.num}', '${escMun}')" title="Clique para ver ${cell.pedSet.size} pedido(s) em ${m.municipio} (${pm.full})" class="${highlightCol}p-2 text-right bg-emerald-50/60 hover:bg-emerald-100 cursor-pointer font-black text-cg_green whitespace-nowrap transition">${fmtBRL(cell.fat)}<span class="block text-[9px] text-emerald-700 font-semibold">${cell.cliSet.size} cli • ${cell.pedSet.size} ped</span></td>`;
+              return `<td onclick="event.stopPropagation(); openPosSliceModal('${fAno}', ['${pm.num}'], '${escMun}')" title="Clique para ver ${cell.pedSet.size} pedido(s) em ${m.municipio} (${pm.full})" class="${colStateCls}p-2 text-right bg-emerald-50/60 hover:bg-emerald-100 cursor-pointer font-black text-cg_green whitespace-nowrap transition">${fmtBRL(cell.fat)}<span class="block text-[9px] text-emerald-700 font-semibold">${cell.cliSet.size} cli • ${cell.pedSet.size} ped</span></td>`;
             } else {
-              return `<td onclick="event.stopPropagation(); openPosSliceModal('${fAno}', '${pm.num}', '${escMun}')" title="Sem vendas em ${m.municipio} (${pm.full}) — clique para ver clientes da cidade" class="${highlightCol}p-2 text-right text-red-500 hover:bg-red-50 cursor-pointer font-bold whitespace-nowrap">R$ -</td>`;
+              return `<td onclick="event.stopPropagation(); openPosSliceModal('${fAno}', ['${pm.num}'], '${escMun}')" title="Sem vendas em ${m.municipio} (${pm.full}) — clique para ver clientes da cidade" class="${colStateCls}p-2 text-right text-red-500 hover:bg-red-50 cursor-pointer font-bold whitespace-nowrap">R$ -</td>`;
             }
           }).join('');
 
           return `
-            <tr onclick="openPosSliceModal('${fAno}', '${fMes}', '${escMun}')" class="hover:bg-amber-50/50 cursor-pointer transition-colors">
+            <tr onclick="openPosSliceModal('${fAno}', ${scopeMesesJson}, '${escMun}')" class="hover:bg-amber-50/50 cursor-pointer transition-colors">
               <td class="p-2 sticky left-0 z-10 bg-white border-r border-stone-200 font-bold text-stone-400">${idx + 1}</td>
               <td class="p-2 sticky left-[34px] z-10 bg-white border-r border-stone-200 font-black text-cg_dark whitespace-nowrap">${m.municipio}</td>
               <td class="p-2 text-center border-r border-stone-200 whitespace-nowrap">
                 <span class="font-black text-[10px] ${posCnt > 0 ? 'text-cg_green' : 'text-red-500'}">${posCnt}/${m.baseClients} cli (${Math.round(posPct)}%)</span>
-                <span class="block text-[9px] text-stone-400 font-semibold">${m.pedSet.size} ped</span>
+                <span class="block text-[9px] text-stone-400 font-semibold">${m.targetPedSet.size} ped</span>
               </td>
-              <td class="p-2 text-right font-black text-cg_dark border-r border-stone-200 whitespace-nowrap">${m.totalFat > 0 ? fmtBRL(m.totalFat) : 'R$ -'}</td>
-              <td class="p-2 text-right font-semibold text-stone-600 border-r border-stone-200 whitespace-nowrap">${m.totalFat > 0 ? fmtBRL(m.totalFat / activeMonthsCount) : 'R$ -'}</td>
+              <td class="p-2 text-right font-black ${m.targetFat > 0 ? 'text-cg_dark' : 'text-red-500'} border-r border-stone-200 whitespace-nowrap">${m.targetFat > 0 ? fmtBRL(m.targetFat) : 'R$ -'}</td>
+              <td class="p-2 text-right font-semibold text-stone-600 border-r border-stone-200 whitespace-nowrap">${m.targetFat > 0 ? fmtBRL(m.targetFat / activeMonthsCount) : 'R$ -'}</td>
               ${mCells}
             </tr>
           `;
@@ -5201,13 +5415,14 @@
 
         const munFootCells = POS_MONTHS.map(pm => {
           const v = munMonthSums[pm.num];
-          return `<td onclick="openPosSliceModal('${fAno}', '${pm.num}', 'TODOS')" title="Ver todos os pedidos de ${pm.full}" class="p-2 text-right cursor-pointer hover:bg-stone-200 whitespace-nowrap ${v > 0 ? 'text-cg_dark' : 'text-red-500'}">${v > 0 ? fmtBRL(v) : 'R$ -'}</td>`;
+          const isFocusedCol = !isAllMeses && posSelectedMeses.includes(pm.num);
+          return `<td onclick="openPosSliceModal('${fAno}', ['${pm.num}'], 'TODOS')" title="Ver todos os pedidos de ${pm.full}" class="p-2 text-right cursor-pointer hover:bg-stone-200 whitespace-nowrap ${isFocusedCol ? 'bg-emerald-100/70 ' : ''}${v > 0 ? 'text-cg_dark' : 'text-red-500'}">${v > 0 ? fmtBRL(v) : 'R$ -'}</td>`;
         }).join('');
 
         munTfoot.innerHTML = `
           <tr>
             <td class="p-2 sticky left-0 z-30 bg-stone-100 border-r border-stone-200">Σ</td>
-            <td class="p-2 sticky left-[34px] z-30 bg-stone-100 border-r border-stone-200">TOTAL GERAL (${munRows.length} cidades)</td>
+            <td class="p-2 sticky left-[34px] z-30 bg-stone-100 border-r border-stone-200">TOTAL RECORTE (${munRows.length} cidades)</td>
             <td class="p-2 text-center border-r border-stone-200 whitespace-nowrap">${positivadosCount}/${totalBaseCount}</td>
             <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(munGrandTotal)}</td>
             <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(munGrandTotal / activeMonthsCount)}</td>
@@ -5220,14 +5435,18 @@
     // =========================================================================
     // MODAL REATIVO: PEDIDO A PEDIDO POR MUNICÍPIO / MÊS (POSITIVAÇÃO)
     // =========================================================================
-    function openPosSliceModal(ano, mes, municipio) {
+    function openPosSliceModal(ano, mesesInput, municipio) {
       const fVen = document.getElementById('pos-filter-ven').value;
       const fCurva = document.getElementById('pos-filter-curva').value;
       const fMunGlobal = document.getElementById('pos-filter-mun').value;
       const targetMun = (municipio && municipio !== 'TODOS') ? municipio : fMunGlobal;
 
-      const mObjInfo = POS_MONTHS.find(x => x.num === mes);
-      const mesTitle = (mes && mes !== 'TODOS' && mObjInfo) ? mObjInfo.full : 'Todos os Meses';
+      const mesesArr = Array.isArray(mesesInput)
+        ? mesesInput
+        : (!mesesInput || mesesInput === 'TODOS' ? ['TODOS'] : [mesesInput]);
+      const isAllM = mesesArr.includes('TODOS');
+
+      const mesTitle = formatPosMesesLabel(mesesArr);
       const anoTitle = (ano === 'TODOS') ? '2025 + 2026' : ano;
       const munTitle = (targetMun && targetMun !== 'TODOS') ? targetMun : 'Todos os Municípios';
 
@@ -5273,7 +5492,7 @@
         if (!eligibleSet.has(cliIdx)) continue;
         const mObj = MONTHLY_RECORDS[mIdx];
         if (ano !== 'TODOS' && mObj.ano !== ano) continue;
-        if (mes && mes !== 'TODOS' && mObj.mes !== mes) continue;
+        if (!isAllM && !mesesArr.includes(mObj.mes)) continue;
 
         const cliObj = CLIENTS_DB[cliIdx];
         const skuObj = ALL_PRODUCTS_STATS[skuIdx];
@@ -5335,7 +5554,7 @@
 
       posSliceState = {
         ano,
-        mes,
+        meses: mesesArr,
         municipio: targetMun,
         tab: orders.length > 0 ? 'ORDERS' : 'CLIENTS',
         orders,
@@ -5387,7 +5606,7 @@
         tbody.innerHTML = filteredOrders.map(o => {
           const isNeg = o.lucro < 0;
           const mbCls = isNeg ? 'text-red-700 font-black' : (o.mb < 15 ? 'text-amber-700 font-black' : 'text-cg_green font-black');
-          const ovJson = JSON.stringify({ ano: posSliceState.ano, mes: posSliceState.mes, label: document.getElementById('pos-slice-period-tag').textContent }).replace(/"/g, '&quot;');
+          const ovJson = JSON.stringify({ ano: posSliceState.ano, meses: posSliceState.meses, label: document.getElementById('pos-slice-period-tag').textContent }).replace(/"/g, '&quot;');
           return `
             <tr onclick="openClientDrillDown('${o.cnpj}', ${ovJson}, ${o.numVenda})" class="${isNeg ? 'bg-red-50/70' : 'hover:bg-amber-50/60'} cursor-pointer transition-colors">
               <td class="p-2.5 font-black text-cg_dark whitespace-nowrap">
@@ -5420,7 +5639,7 @@
           const badge = c.positivado
             ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black text-[9px] uppercase">✅ Comprou</span>'
             : '<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-black text-[9px] uppercase">⚠️ Sem Compra</span>';
-          const ovJson = JSON.stringify({ ano: posSliceState.ano, mes: 'TODOS', label: posSliceState.ano === 'TODOS' ? '2025 + 2026' : `Ano ${posSliceState.ano}` }).replace(/"/g, '&quot;');
+          const ovJson = JSON.stringify({ ano: posSliceState.ano, meses: posSliceState.meses, label: document.getElementById('pos-slice-period-tag').textContent }).replace(/"/g, '&quot;');
           return `
             <tr onclick="openClientDrillDown('${c.cnpj}', ${ovJson})" class="${c.positivado ? 'hover:bg-emerald-50/40' : 'bg-red-50/30 hover:bg-red-50/70'} cursor-pointer transition-colors">
               <td class="p-2.5 whitespace-nowrap">${badge}</td>
@@ -5439,6 +5658,305 @@
           `;
         }).join('');
       }
+    }
+
+    // =========================================================================
+    // AUDITORIA & REGISTRO DE ACESSOS POR USUÁRIO (SUPABASE)
+    // =========================================================================
+    const SUPABASE_DEFAULT_URL = 'https://uklpasmvaxjjhcjrxpoh.supabase.co';
+    const SUPABASE_DEFAULT_ANON_KEY = ''; // Cole sua chave anon public aqui antes de publicar no tiiny.site
+
+    let cachedAccessLogs = [];
+
+    function getSupabaseConfig() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem('cg_supabase_cfg_v1') || '{}');
+      } catch (e) {}
+      const url = (saved.url || SUPABASE_DEFAULT_URL || '').trim().replace(/\/+$/, '');
+      const anonKey = (saved.anonKey || SUPABASE_DEFAULT_ANON_KEY || '').trim();
+      return { url, anonKey };
+    }
+
+    function syncSupabaseConfigInputs() {
+      const cfg = getSupabaseConfig();
+      const urlEl = document.getElementById('sb-cfg-url');
+      const keyEl = document.getElementById('sb-cfg-key');
+      if (urlEl && !urlEl.value) urlEl.value = cfg.url;
+      if (keyEl && !keyEl.value && cfg.anonKey) keyEl.value = cfg.anonKey;
+
+      const badge = document.getElementById('sb-conn-badge');
+      const box = document.getElementById('sb-config-box');
+      if (badge) {
+        if (cfg.url && cfg.anonKey) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800';
+          badge.textContent = '🟢 Supabase Conectado';
+        } else {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800';
+          badge.textContent = '🟡 Configurar Chave Anon';
+          if (box) box.classList.remove('hidden');
+        }
+      }
+    }
+
+    function toggleSupabaseConfigBox() {
+      const box = document.getElementById('sb-config-box');
+      if (box) box.classList.toggle('hidden');
+      syncSupabaseConfigInputs();
+    }
+
+    async function saveSupabaseConfig() {
+      const url = (document.getElementById('sb-cfg-url').value || '').trim().replace(/\/+$/, '');
+      const anonKey = (document.getElementById('sb-cfg-key').value || '').trim();
+      if (!url || !anonKey) {
+        alert('Preencha a Project URL e a Anon Public Key do Supabase.');
+        return;
+      }
+      localStorage.setItem('cg_supabase_cfg_v1', JSON.stringify({ url, anonKey }));
+      syncSupabaseConfigInputs();
+      await flushPendingAccessLogs();
+      await loadSupabaseAccessLogs();
+    }
+
+    function detectDeviceLabel() {
+      const ua = navigator.userAgent || '';
+      let os = 'Desktop';
+      if (/Android/i.test(ua)) os = 'Android';
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+      else if (/Windows/i.test(ua)) os = 'Windows';
+      else if (/Mac OS/i.test(ua)) os = 'Mac';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      let browser = 'Navegador';
+      if (/Edg\//i.test(ua)) browser = 'Edge';
+      else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = 'Chrome';
+      else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+      else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+
+      return `${os} • ${browser}`;
+    }
+
+    function getBrasiliaDateTimeParts(dateObj = new Date()) {
+      const data_br = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }).format(dateObj);
+
+      const hora_br = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(dateObj);
+
+      return { data_br, hora_br, created_at: dateObj.toISOString() };
+    }
+
+    async function postAccessLogPayload(cfg, payload) {
+      const res = await fetch(`${cfg.url}/rest/v1/app_access_logs`, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    }
+
+    async function flushPendingAccessLogs() {
+      const cfg = getSupabaseConfig();
+      if (!cfg.url || !cfg.anonKey) return;
+      let queue = [];
+      try {
+        queue = JSON.parse(localStorage.getItem('cg_pending_access_logs_v1') || '[]');
+      } catch (e) {}
+      if (!queue.length) return;
+
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          const ok = await postAccessLogPayload(cfg, item);
+          if (!ok) remaining.push(item);
+        } catch (e) {
+          remaining.push(item);
+        }
+      }
+      localStorage.setItem('cg_pending_access_logs_v1', JSON.stringify(remaining));
+    }
+
+    async function recordUserAccessLog(userObj) {
+      const dt = getBrasiliaDateTimeParts(new Date());
+      const payload = {
+        usuario: String(userObj.user || '').toLowerCase(),
+        nome: String(userObj.nome || userObj.user || ''),
+        perfil: String(userObj.role || 'vendedor'),
+        data_br: dt.data_br,
+        hora_br: dt.hora_br,
+        dispositivo: detectDeviceLabel(),
+        versao_app: 'v' + APP_VERSION,
+        created_at: dt.created_at
+      };
+
+      // Guarda cópia local de backup/fila caso esteja offline
+      let queue = [];
+      try {
+        queue = JSON.parse(localStorage.getItem('cg_pending_access_logs_v1') || '[]');
+      } catch (e) {}
+      queue.push(payload);
+      if (queue.length > 100) queue = queue.slice(-100);
+      localStorage.setItem('cg_pending_access_logs_v1', JSON.stringify(queue));
+
+      await flushPendingAccessLogs();
+    }
+
+    async function loadSupabaseAccessLogs() {
+      const cfg = getSupabaseConfig();
+      const tbody = document.getElementById('tbody-sb-access-logs');
+      if (!tbody) return;
+
+      if (!cfg.url || !cfg.anonKey) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-5 text-center text-amber-800 bg-amber-50/50 font-bold">⚠️ Cole sua <code>anon key</code> do Supabase acima e clique em <strong>Salvar &amp; Testar</strong> para visualizar os registros.</td></tr>';
+        return;
+      }
+
+      await flushPendingAccessLogs();
+
+      const daysVal = document.getElementById('sb-log-days')?.value || '30';
+      let endpoint = `${cfg.url}/rest/v1/app_access_logs?select=*&order=created_at.desc&limit=500`;
+      if (daysVal !== 'ALL') {
+        const cutoff = new Date(Date.now() - Number(daysVal) * 24 * 60 * 60 * 1000).toISOString();
+        endpoint += `&created_at=gte.${encodeURIComponent(cutoff)}`;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="6" class="p-5 text-center text-stone-400 font-bold">⏳ Buscando registros no Supabase...</td></tr>';
+
+      try {
+        const res = await fetch(endpoint, {
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`
+          }
+        });
+
+        if (!res.ok) {
+          const errTxt = await res.text();
+          tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-700 bg-red-50 font-bold">Erro ao consultar Supabase (HTTP ${res.status}): verifique se a tabela <code>app_access_logs</code> e as políticas RLS foram criadas.<br><span class="text-[10px] font-mono font-normal">${errTxt.slice(0, 180)}</span></td></tr>`;
+          return;
+        }
+
+        cachedAccessLogs = await res.json();
+
+        // Popula filtro de usuários mantendo seleção atual se possível
+        const userSel = document.getElementById('sb-log-user');
+        const prevUser = userSel ? userSel.value : 'TODOS';
+        const distinctUsers = Array.from(new Set(cachedAccessLogs.map(r => r.usuario))).sort();
+        if (userSel) {
+          userSel.innerHTML = '<option value="TODOS">Todos os Usuários (' + distinctUsers.length + ')</option>' +
+            distinctUsers.map(u => `<option value="${u}">${u}</option>`).join('');
+          if (distinctUsers.includes(prevUser)) userSel.value = prevUser;
+        }
+
+        renderAccessLogsTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-700 bg-red-50 font-bold">Falha de conexão com o Supabase: ${err.message}</td></tr>`;
+      }
+    }
+
+    function renderAccessLogsTable() {
+      const userFilter = document.getElementById('sb-log-user')?.value || 'TODOS';
+      const rows = cachedAccessLogs.filter(r => userFilter === 'TODOS' || r.usuario === userFilter);
+
+      const distinctActive = new Set(rows.map(r => r.usuario)).size;
+      document.getElementById('sb-kpi-total').textContent = rows.length;
+      document.getElementById('sb-kpi-users').textContent = distinctActive;
+      document.getElementById('sb-kpi-last').textContent = rows.length > 0
+        ? `${rows[0].usuario} (${rows[0].data_br} ${rows[0].hora_br.slice(0, 5)})`
+        : '—';
+
+      // Cards de resumo por usuário
+      const summaryMap = new Map();
+      cachedAccessLogs.forEach(r => {
+        if (!summaryMap.has(r.usuario)) {
+          summaryMap.set(r.usuario, {
+            usuario: r.usuario,
+            nome: r.nome,
+            perfil: r.perfil,
+            count: 0,
+            lastData: r.data_br,
+            lastHora: r.hora_br
+          });
+        }
+        summaryMap.get(r.usuario).count++;
+      });
+
+      const cardsWrap = document.getElementById('sb-user-summary-cards');
+      if (cardsWrap) {
+        const summaries = Array.from(summaryMap.values()).sort((a, b) => b.count - a.count);
+        cardsWrap.innerHTML = summaries.map(s => `
+          <div onclick="document.getElementById('sb-log-user').value='${s.usuario}'; renderAccessLogsTable();" class="p-3 rounded-xl bg-stone-50 hover:bg-blue-50/60 border border-stone-200 cursor-pointer transition">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-xs text-cg_dark">👤 ${s.usuario}</span>
+              <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-black text-[10px]">${s.count}x</span>
+            </div>
+            <p class="text-[11px] text-stone-600 font-semibold mt-0.5">${s.nome}</p>
+            <p class="text-[10px] text-stone-400 mt-1">Último: <strong class="text-cg_dark">${s.lastData} às ${s.lastHora}</strong></p>
+          </div>
+        `).join('');
+      }
+
+      const tbody = document.getElementById('tbody-sb-access-logs');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-5 text-center text-stone-400 font-semibold">Nenhum acesso registrado neste período.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const badgePerfil = r.perfil === 'gerencia'
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-black text-[9px] uppercase">Gerência</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black text-[9px] uppercase">Vendedor</span>';
+        return `
+          <tr class="hover:bg-stone-50">
+            <td class="p-2.5 font-black text-cg_dark whitespace-nowrap">📅 ${r.data_br}</td>
+            <td class="p-2.5 font-mono font-bold text-blue-700 whitespace-nowrap">🕒 ${r.hora_br}</td>
+            <td class="p-2.5 font-black text-cg_dark whitespace-nowrap">${r.usuario}</td>
+            <td class="p-2.5 text-stone-600">${r.nome} ${badgePerfil}</td>
+            <td class="p-2.5 text-stone-500 whitespace-nowrap">${r.dispositivo || '—'}</td>
+            <td class="p-2.5 text-center font-mono text-[10px] text-stone-400">${r.versao_app || '—'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportAccessLogsCSV() {
+      const userFilter = document.getElementById('sb-log-user')?.value || 'TODOS';
+      const rows = cachedAccessLogs.filter(r => userFilter === 'TODOS' || r.usuario === userFilter);
+      if (!rows.length) {
+        alert('Não há registros carregados para exportar.');
+        return;
+      }
+      const header = ['Data', 'Horario_Brasilia', 'Usuario', 'Nome', 'Perfil', 'Dispositivo', 'Versao'];
+      const lines = [header.join(';')].concat(rows.map(r => [
+        r.data_br,
+        r.hora_br,
+        r.usuario,
+        `"${String(r.nome || '').replace(/"/g, '""')}"`,
+        r.perfil,
+        `"${String(r.dispositivo || '').replace(/"/g, '""')}"`,
+        r.versao_app || ''
+      ].join(';')));
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Acessos_Casagrande_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
     }
 
     window.onload = () => {
