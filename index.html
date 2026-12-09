@@ -370,7 +370,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 39</p>
+          <p id="app-version-label">Versão 40</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -1594,18 +1594,7 @@
                 <th class="p-2 text-right pos-freeze-3 z-30 bg-stone-100 border-b border-r border-stone-200">Total Geral</th>
                 <th class="p-2 text-right pos-freeze-4 z-30 bg-stone-100 border-b border-r border-stone-200">Média/Mês</th>
                 <th class="p-2 text-center pos-freeze-5 z-30 bg-stone-100 border-b border-r-2 border-stone-300">Positivação</th>
-                <th class="p-2 text-right min-w-[82px]">Jan</th>
-                <th class="p-2 text-right min-w-[82px]">Fev</th>
-                <th class="p-2 text-right min-w-[82px]">Mar</th>
-                <th class="p-2 text-right min-w-[82px]">Abr</th>
-                <th class="p-2 text-right min-w-[82px]">Mai</th>
-                <th class="p-2 text-right min-w-[82px]">Jun</th>
-                <th class="p-2 text-right min-w-[82px]">Jul</th>
-                <th class="p-2 text-right min-w-[82px]">Ago</th>
-                <th class="p-2 text-right min-w-[82px]">Set</th>
-                <th class="p-2 text-right min-w-[82px]">Out</th>
-                <th class="p-2 text-right min-w-[82px]">Nov</th>
-                <th class="p-2 text-right min-w-[82px]">Dez</th>
+                <!-- Colunas de meses renderizadas dinamicamente (apenas meses filtrados) -->
               </tr>
             </thead>
             <tbody id="pos-cli-tbody" class="divide-y divide-stone-100 bg-white"></tbody>
@@ -1633,18 +1622,7 @@
                 <th class="p-2 text-right pos-freeze-3 z-30 bg-stone-100 border-b border-r border-stone-200">Total Geral</th>
                 <th class="p-2 text-right pos-freeze-4 z-30 bg-stone-100 border-b border-r border-stone-200">Média/Mês</th>
                 <th class="p-2 text-center pos-freeze-5 z-30 bg-stone-100 border-b border-r-2 border-stone-300">Positivação</th>
-                <th class="p-2 text-right min-w-[86px]">Jan</th>
-                <th class="p-2 text-right min-w-[86px]">Fev</th>
-                <th class="p-2 text-right min-w-[86px]">Mar</th>
-                <th class="p-2 text-right min-w-[86px]">Abr</th>
-                <th class="p-2 text-right min-w-[86px]">Mai</th>
-                <th class="p-2 text-right min-w-[86px]">Jun</th>
-                <th class="p-2 text-right min-w-[86px]">Jul</th>
-                <th class="p-2 text-right min-w-[86px]">Ago</th>
-                <th class="p-2 text-right min-w-[86px]">Set</th>
-                <th class="p-2 text-right min-w-[86px]">Out</th>
-                <th class="p-2 text-right min-w-[86px]">Nov</th>
-                <th class="p-2 text-right min-w-[86px]">Dez</th>
+                <!-- Colunas de meses renderizadas dinamicamente (apenas meses filtrados) -->
               </tr>
             </thead>
             <tbody id="pos-mun-tbody" class="divide-y divide-stone-100 bg-white"></tbody>
@@ -2233,7 +2211,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '39';
+    const APP_VERSION = '40';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -5306,17 +5284,43 @@
         `;
       }).join('');
 
+      // Meses exibidos nas tabelas: quando há filtro de meses, mostra apenas os meses filtrados
+      const displayedMonths = isAllMeses
+        ? POS_MONTHS
+        : POS_MONTHS.filter(pm => posSelectedMeses.includes(pm.num));
+
+      const frozenThHtml = `
+        <th class="p-2 pos-freeze-1 z-30 bg-stone-100 border-b border-r border-stone-200">#</th>
+        <th class="p-2 pos-freeze-2 z-30 bg-stone-100 border-b border-r border-stone-200">__ENTITY_LABEL__</th>
+        <th class="p-2 text-right pos-freeze-3 z-30 bg-stone-100 border-b border-r border-stone-200">Total Geral</th>
+        <th class="p-2 text-right pos-freeze-4 z-30 bg-stone-100 border-b border-r border-stone-200">Média/Mês</th>
+        <th class="p-2 text-center pos-freeze-5 z-30 bg-stone-100 border-b border-r-2 border-stone-300">Positivação</th>
+      `;
+
+      const dynamicMonthThHtml = (minWClass) => displayedMonths.map(pm => {
+        if (!isAllMeses) {
+          return `<th class="p-2 text-right ${minWClass} bg-emerald-700 text-white border-b border-r border-emerald-800 whitespace-nowrap">${pm.short}</th>`;
+        }
+        return `<th class="p-2 text-right ${minWClass} bg-stone-100 text-stone-700 border-b border-r border-stone-200 whitespace-nowrap">${pm.short}</th>`;
+      }).join('');
+
       // 6. Renderizar Matriz Por Cliente × Mês
+      const cliTheadRow = document.querySelector('#pos-view-clientes thead tr');
+      if (cliTheadRow) {
+        cliTheadRow.innerHTML = frozenThHtml.replace('__ENTITY_LABEL__', 'Cliente / Município') + dynamicMonthThHtml('min-w-[96px]');
+      }
+
       document.getElementById('pos-cli-table-badge').textContent = `${allRows.length} ${allRows.length === 1 ? 'cliente' : 'clientes'} • ${focusLabel}`;
       const cliTbody = document.getElementById('pos-cli-tbody');
       const cliTfoot = document.getElementById('pos-cli-tfoot');
+      const totalColsCli = 5 + displayedMonths.length;
 
       if (allRows.length === 0) {
-        cliTbody.innerHTML = '<tr><td colspan="17" class="p-6 text-center font-bold text-stone-400">Nenhum cliente encontrado com os filtros selecionados.</td></tr>';
+        cliTbody.innerHTML = `<tr><td colspan="${totalColsCli}" class="p-6 text-center font-bold text-stone-400">Nenhum cliente encontrado com os filtros selecionados.</td></tr>`;
         cliTfoot.innerHTML = '';
       } else {
         const colMonthSums = {};
-        POS_MONTHS.forEach(pm => colMonthSums[pm.num] = 0);
+        displayedMonths.forEach(pm => colMonthSums[pm.num] = 0);
         let grandScopeFat = 0;
 
         cliTbody.innerHTML = allRows.map((r, idx) => {
@@ -5327,20 +5331,23 @@
 
           const barColor = r.posPct >= 75 ? 'bg-cg_green' : (r.posPct >= 40 ? 'bg-cg_gold' : (r.posPct > 0 ? 'bg-amber-500' : 'bg-red-400'));
 
-          const monthCells = POS_MONTHS.map(pm => {
+          const monthCells = displayedMonths.map(pm => {
             const mVal = r.months[pm.num].fat;
             const mPeds = r.months[pm.num].pedSet.size;
             colMonthSums[pm.num] += mVal;
-            const isFocusedCol = !isAllMeses && posSelectedMeses.includes(pm.num);
-            const isDimmedCol = !isAllMeses && !isFocusedCol;
-            const colStateCls = isFocusedCol ? 'ring-1 ring-inset ring-emerald-500 ' : (isDimmedCol ? 'opacity-45 ' : '');
 
             if (mVal > 0) {
               const ovJson = JSON.stringify({ ano: fAno, meses: [pm.num], label: `${pm.full}/${fAno === 'TODOS' ? '25-26' : fAno.slice(-2)}` }).replace(/"/g, '&quot;');
-              const pedTag = mPeds > 1 ? `<span class="block text-[9px] text-emerald-700 font-semibold">${mPeds} ped</span>` : '';
-              return `<td onclick="event.stopPropagation(); openClientDrillDown('${r.cnpj}', ${ovJson})" title="Clique para ver ${mPeds} pedido(s) de ${r.cliente} em ${pm.full}" class="${colStateCls}p-2 text-right bg-emerald-50/60 hover:bg-emerald-100 cursor-pointer font-black text-cg_green whitespace-nowrap transition">${fmtBRL(mVal)}${pedTag}</td>`;
+              const pedTag = mPeds > 1 ? `<span class="block text-[9px] ${!isAllMeses ? 'text-emerald-900 font-bold' : 'text-emerald-700 font-semibold'}">${mPeds} ped</span>` : '';
+              const cellStyle = !isAllMeses
+                ? 'bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-950 border-emerald-200/90'
+                : 'bg-emerald-50/60 hover:bg-emerald-100 text-cg_green border-stone-100';
+              return `<td onclick="event.stopPropagation(); openClientDrillDown('${r.cnpj}', ${ovJson})" title="Clique para ver ${mPeds} pedido(s) de ${r.cliente} em ${pm.full}" class="p-2 text-right border-b border-r ${cellStyle} cursor-pointer font-black whitespace-nowrap transition">${fmtBRL(mVal)}${pedTag}</td>`;
             } else {
-              return `<td class="${colStateCls}p-2 text-right text-red-500 font-bold whitespace-nowrap">R$ -</td>`;
+              const emptyStyle = !isAllMeses
+                ? 'bg-red-50/40 text-red-600 border-emerald-100'
+                : 'text-red-500 border-stone-100';
+              return `<td class="p-2 text-right border-b border-r ${emptyStyle} font-bold whitespace-nowrap">R$ -</td>`;
             }
           }).join('');
 
@@ -5371,10 +5378,12 @@
           `;
         }).join('');
 
-        const footCells = POS_MONTHS.map(pm => {
+        const footCells = displayedMonths.map(pm => {
           const v = colMonthSums[pm.num];
-          const isFocusedCol = !isAllMeses && posSelectedMeses.includes(pm.num);
-          return `<td onclick="openPosSliceModal('${fAno}', ['${pm.num}'], 'TODOS')" title="Ver todos os pedidos de ${pm.full}" class="p-2 text-right cursor-pointer hover:bg-stone-200 whitespace-nowrap ${isFocusedCol ? 'bg-emerald-100/70 ' : ''}${v > 0 ? 'text-cg_dark' : 'text-red-500'}">${v > 0 ? fmtBRL(v) : 'R$ -'}</td>`;
+          const footCls = !isAllMeses
+            ? 'bg-emerald-100/90 text-emerald-950 font-black border-r border-emerald-200'
+            : 'bg-stone-100 border-r border-stone-200 ' + (v > 0 ? 'text-cg_dark' : 'text-red-500');
+          return `<td onclick="openPosSliceModal('${fAno}', ['${pm.num}'], 'TODOS')" title="Ver todos os pedidos de ${pm.full}" class="p-2 text-right cursor-pointer hover:bg-emerald-200/80 whitespace-nowrap ${footCls}">${v > 0 ? fmtBRL(v) : 'R$ -'}</td>`;
         }).join('');
 
         cliTfoot.innerHTML = `
@@ -5390,6 +5399,11 @@
       }
 
       // 7. Renderizar Matriz Por Município × Mês
+      const munTheadRow = document.querySelector('#pos-view-municipios thead tr');
+      if (munTheadRow) {
+        munTheadRow.innerHTML = frozenThHtml.replace('__ENTITY_LABEL__', 'Município') + dynamicMonthThHtml('min-w-[100px]');
+      }
+
       const munMap = new Map();
       baseClients.forEach(c => {
         const mName = (c.municipio || 'NÃO INFORMADO').trim().toUpperCase();
@@ -5431,13 +5445,14 @@
       document.getElementById('pos-mun-table-badge').textContent = `${munRows.length} ${munRows.length === 1 ? 'município' : 'municípios'} • ${focusLabel}`;
       const munTbody = document.getElementById('pos-mun-tbody');
       const munTfoot = document.getElementById('pos-mun-tfoot');
+      const totalColsMun = 5 + displayedMonths.length;
 
       if (munRows.length === 0) {
-        munTbody.innerHTML = '<tr><td colspan="17" class="p-6 text-center font-bold text-stone-400">Nenhum município encontrado com os filtros selecionados.</td></tr>';
+        munTbody.innerHTML = `<tr><td colspan="${totalColsMun}" class="p-6 text-center font-bold text-stone-400">Nenhum município encontrado com os filtros selecionados.</td></tr>`;
         munTfoot.innerHTML = '';
       } else {
         const munMonthSums = {};
-        POS_MONTHS.forEach(pm => munMonthSums[pm.num] = 0);
+        displayedMonths.forEach(pm => munMonthSums[pm.num] = 0);
         let munGrandTotal = 0;
 
         munTbody.innerHTML = munRows.map((m, idx) => {
@@ -5447,17 +5462,21 @@
           const escMun = m.municipio.replace(/'/g, "\\'");
           const scopeMesesJson = JSON.stringify(posSelectedMeses).replace(/"/g, '&quot;');
 
-          const mCells = POS_MONTHS.map(pm => {
+          const mCells = displayedMonths.map(pm => {
             const cell = m.months[pm.num];
             munMonthSums[pm.num] += cell.fat;
-            const isFocusedCol = !isAllMeses && posSelectedMeses.includes(pm.num);
-            const isDimmedCol = !isAllMeses && !isFocusedCol;
-            const colStateCls = isFocusedCol ? 'ring-1 ring-inset ring-emerald-500 ' : (isDimmedCol ? 'opacity-45 ' : '');
 
             if (cell.fat > 0) {
-              return `<td onclick="event.stopPropagation(); openPosSliceModal('${fAno}', ['${pm.num}'], '${escMun}')" title="Clique para ver ${cell.pedSet.size} pedido(s) em ${m.municipio} (${pm.full})" class="${colStateCls}p-2 text-right bg-emerald-50/60 hover:bg-emerald-100 cursor-pointer font-black text-cg_green whitespace-nowrap transition">${fmtBRL(cell.fat)}<span class="block text-[9px] text-emerald-700 font-semibold">${cell.cliSet.size} cli • ${cell.pedSet.size} ped</span></td>`;
+              const cellStyle = !isAllMeses
+                ? 'bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-950 border-emerald-200/90'
+                : 'bg-emerald-50/60 hover:bg-emerald-100 text-cg_green border-stone-100';
+              const subStyle = !isAllMeses ? 'text-emerald-900 font-bold' : 'text-emerald-700 font-semibold';
+              return `<td onclick="event.stopPropagation(); openPosSliceModal('${fAno}', ['${pm.num}'], '${escMun}')" title="Clique para ver ${cell.pedSet.size} pedido(s) em ${m.municipio} (${pm.full})" class="p-2 text-right border-b border-r ${cellStyle} cursor-pointer font-black whitespace-nowrap transition">${fmtBRL(cell.fat)}<span class="block text-[9px] ${subStyle}">${cell.cliSet.size} cli • ${cell.pedSet.size} ped</span></td>`;
             } else {
-              return `<td onclick="event.stopPropagation(); openPosSliceModal('${fAno}', ['${pm.num}'], '${escMun}')" title="Sem vendas em ${m.municipio} (${pm.full}) — clique para ver clientes da cidade" class="${colStateCls}p-2 text-right text-red-500 hover:bg-red-50 cursor-pointer font-bold whitespace-nowrap">R$ -</td>`;
+              const emptyStyle = !isAllMeses
+                ? 'bg-red-50/40 text-red-600 border-emerald-100'
+                : 'text-red-500 border-stone-100';
+              return `<td onclick="event.stopPropagation(); openPosSliceModal('${fAno}', ['${pm.num}'], '${escMun}')" title="Sem vendas em ${m.municipio} (${pm.full}) — clique para ver clientes da cidade" class="p-2 text-right border-b border-r ${emptyStyle} hover:bg-red-50 cursor-pointer font-bold whitespace-nowrap">R$ -</td>`;
             }
           }).join('');
 
@@ -5476,10 +5495,12 @@
           `;
         }).join('');
 
-        const munFootCells = POS_MONTHS.map(pm => {
+        const munFootCells = displayedMonths.map(pm => {
           const v = munMonthSums[pm.num];
-          const isFocusedCol = !isAllMeses && posSelectedMeses.includes(pm.num);
-          return `<td onclick="openPosSliceModal('${fAno}', ['${pm.num}'], 'TODOS')" title="Ver todos os pedidos de ${pm.full}" class="p-2 text-right cursor-pointer hover:bg-stone-200 whitespace-nowrap ${isFocusedCol ? 'bg-emerald-100/70 ' : ''}${v > 0 ? 'text-cg_dark' : 'text-red-500'}">${v > 0 ? fmtBRL(v) : 'R$ -'}</td>`;
+          const footCls = !isAllMeses
+            ? 'bg-emerald-100/90 text-emerald-950 font-black border-r border-emerald-200'
+            : 'bg-stone-100 border-r border-stone-200 ' + (v > 0 ? 'text-cg_dark' : 'text-red-500');
+          return `<td onclick="openPosSliceModal('${fAno}', ['${pm.num}'], 'TODOS')" title="Ver todos os pedidos de ${pm.full}" class="p-2 text-right cursor-pointer hover:bg-emerald-200/80 whitespace-nowrap ${footCls}">${v > 0 ? fmtBRL(v) : 'R$ -'}</td>`;
         }).join('');
 
         munTfoot.innerHTML = `
