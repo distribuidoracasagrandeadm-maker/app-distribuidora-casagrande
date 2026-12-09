@@ -1273,7 +1273,7 @@
        MODAL DE DETALHAMENTO DE PRODUTO (DRILL-DOWN REAL COM CUSTO E MARGEM)
   ========================================================================== -->
   <div id="product-drill-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="card max-w-4xl w-full p-5 space-y-3.5 border-t-4 border-t-cg_dark flex flex-col max-h-[90vh]">
+    <div class="card max-w-5xl w-full p-5 space-y-3.5 border-t-4 border-t-cg_dark flex flex-col max-h-[90vh]">
       <div class="flex justify-between items-start border-b border-stone-200 pb-2.5">
         <div class="pr-4">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -1288,10 +1288,14 @@
         <button onclick="closeProductDrillDown()" class="text-stone-400 hover:text-stone-700 font-black text-xl leading-none px-2 py-1">✕</button>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-1">
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 mb-1">
         <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
           <p class="text-[9px] uppercase font-bold text-stone-400">Faturamento</p>
           <p id="drill-kpi-fat" class="text-sm font-black text-cg_dark">R$ 0,00</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
+          <p class="text-[9px] uppercase font-bold text-stone-400">Custo Unitário</p>
+          <p id="drill-kpi-custo-unit" class="text-sm font-black text-stone-700">R$ 0,00</p>
         </div>
         <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
           <p class="text-[9px] uppercase font-bold text-stone-400">Custo Total</p>
@@ -1305,7 +1309,7 @@
           <p class="text-[9px] uppercase font-bold text-stone-400">Margem Bruta</p>
           <p id="drill-kpi-mb" class="text-sm font-black text-cg_dark">0,0%</p>
         </div>
-        <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
           <p class="text-[9px] uppercase font-bold text-stone-400">Quantidade</p>
           <p id="drill-kpi-qtd" class="text-sm font-black text-cg_rust">0 UNI</p>
         </div>
@@ -1329,6 +1333,7 @@
               <th class="p-2.5">Cliente / Município</th>
               <th class="p-2.5 text-right">Quantidade</th>
               <th class="p-2.5 text-right">Faturamento</th>
+              <th class="p-2.5 text-right">Custo Unit.</th>
               <th class="p-2.5 text-right">Custo Total</th>
               <th class="p-2.5 text-right">Lucro Bruto</th>
               <th class="p-2.5 text-right">Margem (%)</th>
@@ -3059,6 +3064,7 @@
       }
 
       document.getElementById('drill-kpi-fat').textContent = fmtBRL(totFat);
+      document.getElementById('drill-kpi-custo-unit').textContent = hasCost ? fmtBRL(prodBase.custo_unit) : 'Não cadastrado';
       document.getElementById('drill-kpi-custo').textContent = hasCost ? fmtBRL(totCusto) : 'Não cadastrado';
       
       const elLucro = document.getElementById('drill-kpi-lucro');
@@ -3086,7 +3092,7 @@
 
       const tbody = document.getElementById('drill-tbody');
       if (cliRows.length === 0 || totFat <= 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center font-bold text-stone-400">Nenhum cliente comprou este produto no período selecionado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center font-bold text-stone-400">Nenhum cliente comprou este produto no período selecionado.</td></tr>`;
       } else {
         tbody.innerHTML = cliRows.map((r, idx) => {
           const isNeg = hasCost && r.lucro < 0;
@@ -3102,6 +3108,7 @@
               </td>
               <td class="p-2.5 text-right font-bold text-stone-700">${r.qtd.toLocaleString('pt-BR', {maximumFractionDigits: 2})} ${prodBase.un}</td>
               <td class="p-2.5 text-right font-black text-cg_dark">${fmtBRL(r.fat)}</td>
+              <td class="p-2.5 text-right font-semibold text-stone-500">${hasCost ? fmtBRL(prodBase.custo_unit) : 'N/D'}</td>
               <td class="p-2.5 text-right font-semibold text-stone-600">${hasCost ? fmtBRL(r.custo) : 'Não cadastrado'}</td>
               <td class="p-2.5 text-right ${lucColor}">${hasCost ? fmtBRL(r.lucro) : 'Não disponível'}</td>
               <td class="p-2.5 text-right font-black ${lucColor}">${hasCost ? fmtPct(r.mb) : 'N/D'}</td>
