@@ -50,6 +50,69 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Colunas fixas da Matriz de Positivação (#, Cliente/Município, Total Geral, Média/Mês, Positivação) */
+    .pos-matrix-table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .pos-freeze-1 {
+      position: sticky;
+      left: 0px;
+      width: 34px;
+      min-width: 34px;
+      max-width: 34px;
+      box-sizing: border-box;
+    }
+    .pos-freeze-2 {
+      position: sticky;
+      left: 34px;
+      width: 210px;
+      min-width: 210px;
+      max-width: 210px;
+      box-sizing: border-box;
+    }
+    @media (min-width: 640px) {
+      .pos-freeze-3 {
+        position: sticky;
+        left: 244px;
+        width: 98px;
+        min-width: 98px;
+        max-width: 98px;
+        box-sizing: border-box;
+      }
+      .pos-freeze-4 {
+        position: sticky;
+        left: 342px;
+        width: 88px;
+        min-width: 88px;
+        max-width: 88px;
+        box-sizing: border-box;
+      }
+      .pos-freeze-5 {
+        position: sticky;
+        left: 430px;
+        width: 100px;
+        min-width: 100px;
+        max-width: 100px;
+        box-sizing: border-box;
+        box-shadow: 4px 0 8px -4px rgba(0, 0, 0, 0.14);
+      }
+    }
+    @media (max-width: 639px) {
+      .pos-freeze-2 {
+        width: 165px;
+        min-width: 165px;
+        max-width: 165px;
+        box-shadow: 4px 0 8px -4px rgba(0, 0, 0, 0.14);
+      }
+      .pos-freeze-3 { min-width: 96px; }
+      .pos-freeze-4 { min-width: 86px; }
+      .pos-freeze-5 { min-width: 96px; }
+    }
+    tbody tr:hover td.pos-freeze-cell {
+      background-color: #FFFBEB !important;
+    }
   </style>
 
   <!-- Bibliotecas para Gerar PDF -->
@@ -307,7 +370,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 38</p>
+          <p id="app-version-label">Versão 39</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -1522,15 +1585,15 @@
           <span id="pos-cli-table-badge" class="text-xs font-black text-cg_rust">0 clientes</span>
         </div>
 
-        <div class="overflow-x-auto max-h-[68vh] border border-stone-200 rounded-xl">
-          <table class="w-full text-left text-[11px] border-collapse">
+        <div class="overflow-x-auto max-h-[68vh] border border-stone-200 rounded-xl relative">
+          <table class="w-full text-left text-[11px] pos-matrix-table">
             <thead class="sticky top-0 z-20 bg-stone-100 text-stone-700 uppercase font-extrabold text-[10px] shadow-sm">
               <tr>
-                <th class="p-2 sticky left-0 z-30 bg-stone-100 border-r border-stone-200 min-w-[34px]">#</th>
-                <th class="p-2 sticky left-[34px] z-30 bg-stone-100 border-r border-stone-200 min-w-[210px]">Cliente / Município</th>
-                <th class="p-2 text-right bg-stone-100 border-r border-stone-200 min-w-[96px]">Total Geral</th>
-                <th class="p-2 text-right bg-stone-100 border-r border-stone-200 min-w-[86px]">Média/Mês</th>
-                <th class="p-2 text-center bg-stone-100 border-r border-stone-200 min-w-[96px]">Positivação</th>
+                <th class="p-2 pos-freeze-1 z-30 bg-stone-100 border-b border-r border-stone-200">#</th>
+                <th class="p-2 pos-freeze-2 z-30 bg-stone-100 border-b border-r border-stone-200">Cliente / Município</th>
+                <th class="p-2 text-right pos-freeze-3 z-30 bg-stone-100 border-b border-r border-stone-200">Total Geral</th>
+                <th class="p-2 text-right pos-freeze-4 z-30 bg-stone-100 border-b border-r border-stone-200">Média/Mês</th>
+                <th class="p-2 text-center pos-freeze-5 z-30 bg-stone-100 border-b border-r-2 border-stone-300">Positivação</th>
                 <th class="p-2 text-right min-w-[82px]">Jan</th>
                 <th class="p-2 text-right min-w-[82px]">Fev</th>
                 <th class="p-2 text-right min-w-[82px]">Mar</th>
@@ -1561,15 +1624,15 @@
           <span id="pos-mun-table-badge" class="text-xs font-black text-cg_rust">0 municípios</span>
         </div>
 
-        <div class="overflow-x-auto max-h-[68vh] border border-stone-200 rounded-xl">
-          <table class="w-full text-left text-[11px] border-collapse">
+        <div class="overflow-x-auto max-h-[68vh] border border-stone-200 rounded-xl relative">
+          <table class="w-full text-left text-[11px] pos-matrix-table">
             <thead class="sticky top-0 z-20 bg-stone-100 text-stone-700 uppercase font-extrabold text-[10px] shadow-sm">
               <tr>
-                <th class="p-2 sticky left-0 z-30 bg-stone-100 border-r border-stone-200 min-w-[34px]">#</th>
-                <th class="p-2 sticky left-[34px] z-30 bg-stone-100 border-r border-stone-200 min-w-[180px]">Município</th>
-                <th class="p-2 text-center bg-stone-100 border-r border-stone-200 min-w-[92px]">Positivação</th>
-                <th class="p-2 text-right bg-stone-100 border-r border-stone-200 min-w-[100px]">Total Geral</th>
-                <th class="p-2 text-right bg-stone-100 border-r border-stone-200 min-w-[90px]">Média/Mês</th>
+                <th class="p-2 pos-freeze-1 z-30 bg-stone-100 border-b border-r border-stone-200">#</th>
+                <th class="p-2 pos-freeze-2 z-30 bg-stone-100 border-b border-r border-stone-200">Município</th>
+                <th class="p-2 text-right pos-freeze-3 z-30 bg-stone-100 border-b border-r border-stone-200">Total Geral</th>
+                <th class="p-2 text-right pos-freeze-4 z-30 bg-stone-100 border-b border-r border-stone-200">Média/Mês</th>
+                <th class="p-2 text-center pos-freeze-5 z-30 bg-stone-100 border-b border-r-2 border-stone-300">Positivação</th>
                 <th class="p-2 text-right min-w-[86px]">Jan</th>
                 <th class="p-2 text-right min-w-[86px]">Fev</th>
                 <th class="p-2 text-right min-w-[86px]">Mar</th>
@@ -2170,7 +2233,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '38';
+    const APP_VERSION = '39';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -5289,14 +5352,14 @@
 
           return `
             <tr onclick="openClientDrillDown('${r.cnpj}', ${scopeOvJson})" class="hover:bg-amber-50/50 cursor-pointer transition-colors">
-              <td class="p-2 sticky left-0 z-10 bg-white border-r border-stone-200 font-bold text-stone-400">${idx + 1}</td>
-              <td class="p-2 sticky left-[34px] z-10 bg-white border-r border-stone-200">
-                <p class="font-black text-cg_dark leading-tight">${statusDot}${r.cliente}</p>
-                <p class="text-[9px] text-stone-400 font-semibold mt-0.5">${r.municipio} • ${r.curva} • ${r.vendedor.split(' ')[0]}</p>
+              <td class="p-2 pos-freeze-1 pos-freeze-cell z-10 bg-white border-b border-r border-stone-200 font-bold text-stone-400">${idx + 1}</td>
+              <td class="p-2 pos-freeze-2 pos-freeze-cell z-10 bg-white border-b border-r border-stone-200">
+                <p class="font-black text-cg_dark leading-tight truncate" title="${r.cliente}">${statusDot}${r.cliente}</p>
+                <p class="text-[9px] text-stone-400 font-semibold mt-0.5 truncate">${r.municipio} • ${r.curva} • ${r.vendedor.split(' ')[0]}</p>
               </td>
-              <td class="p-2 text-right font-black ${r.targetFat > 0 ? 'text-cg_dark' : 'text-red-500'} border-r border-stone-200 whitespace-nowrap">${r.targetFat > 0 ? fmtBRL(r.targetFat) : 'R$ -'}</td>
-              <td class="p-2 text-right font-semibold text-stone-600 border-r border-stone-200 whitespace-nowrap">${r.mediaMensal > 0 ? fmtBRL(r.mediaMensal) : 'R$ -'}</td>
-              <td class="p-2 text-center border-r border-stone-200 whitespace-nowrap">
+              <td class="p-2 text-right pos-freeze-3 pos-freeze-cell z-10 bg-white font-black ${r.targetFat > 0 ? 'text-cg_dark' : 'text-red-500'} border-b border-r border-stone-200 whitespace-nowrap">${r.targetFat > 0 ? fmtBRL(r.targetFat) : 'R$ -'}</td>
+              <td class="p-2 text-right pos-freeze-4 pos-freeze-cell z-10 bg-white font-semibold text-stone-600 border-b border-r border-stone-200 whitespace-nowrap">${r.mediaMensal > 0 ? fmtBRL(r.mediaMensal) : 'R$ -'}</td>
+              <td class="p-2 text-center pos-freeze-5 pos-freeze-cell z-10 bg-white border-b border-r-2 border-stone-300 whitespace-nowrap">
                 <span class="font-black text-[10px] ${r.activeMonths > 0 ? 'text-cg_dark' : 'text-red-500'}">${r.activeMonths}/${activeMonthsCount} m (${Math.round(r.posPct)}%)</span>
                 <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden mt-0.5">
                   <div class="h-full ${barColor}" style="width: ${Math.min(100, r.posPct)}%"></div>
@@ -5316,11 +5379,11 @@
 
         cliTfoot.innerHTML = `
           <tr>
-            <td class="p-2 sticky left-0 z-30 bg-stone-100 border-r border-stone-200">Σ</td>
-            <td class="p-2 sticky left-[34px] z-30 bg-stone-100 border-r border-stone-200">TOTAL RECORTE (${allRows.length} clientes)</td>
-            <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(grandScopeFat)}</td>
-            <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(grandScopeFat / activeMonthsCount)}</td>
-            <td class="p-2 text-center border-r border-stone-200 whitespace-nowrap">${positivadosCount}/${totalBaseCount}</td>
+            <td class="p-2 pos-freeze-1 z-30 bg-stone-100 border-t-2 border-r border-stone-300">Σ</td>
+            <td class="p-2 pos-freeze-2 z-30 bg-stone-100 border-t-2 border-r border-stone-200">TOTAL RECORTE (${allRows.length} clientes)</td>
+            <td class="p-2 text-right pos-freeze-3 z-30 bg-stone-100 border-t-2 border-r border-stone-200 whitespace-nowrap">${fmtBRL(grandScopeFat)}</td>
+            <td class="p-2 text-right pos-freeze-4 z-30 bg-stone-100 border-t-2 border-r border-stone-200 whitespace-nowrap">${fmtBRL(grandScopeFat / activeMonthsCount)}</td>
+            <td class="p-2 text-center pos-freeze-5 z-30 bg-stone-100 border-t-2 border-r-2 border-stone-300 whitespace-nowrap">${positivadosCount}/${totalBaseCount}</td>
             ${footCells}
           </tr>
         `;
@@ -5400,14 +5463,14 @@
 
           return `
             <tr onclick="openPosSliceModal('${fAno}', ${scopeMesesJson}, '${escMun}')" class="hover:bg-amber-50/50 cursor-pointer transition-colors">
-              <td class="p-2 sticky left-0 z-10 bg-white border-r border-stone-200 font-bold text-stone-400">${idx + 1}</td>
-              <td class="p-2 sticky left-[34px] z-10 bg-white border-r border-stone-200 font-black text-cg_dark whitespace-nowrap">${m.municipio}</td>
-              <td class="p-2 text-center border-r border-stone-200 whitespace-nowrap">
+              <td class="p-2 pos-freeze-1 pos-freeze-cell z-10 bg-white border-b border-r border-stone-200 font-bold text-stone-400">${idx + 1}</td>
+              <td class="p-2 pos-freeze-2 pos-freeze-cell z-10 bg-white border-b border-r border-stone-200 font-black text-cg_dark truncate" title="${m.municipio}">${m.municipio}</td>
+              <td class="p-2 text-right pos-freeze-3 pos-freeze-cell z-10 bg-white font-black ${m.targetFat > 0 ? 'text-cg_dark' : 'text-red-500'} border-b border-r border-stone-200 whitespace-nowrap">${m.targetFat > 0 ? fmtBRL(m.targetFat) : 'R$ -'}</td>
+              <td class="p-2 text-right pos-freeze-4 pos-freeze-cell z-10 bg-white font-semibold text-stone-600 border-b border-r border-stone-200 whitespace-nowrap">${m.targetFat > 0 ? fmtBRL(m.targetFat / activeMonthsCount) : 'R$ -'}</td>
+              <td class="p-2 text-center pos-freeze-5 pos-freeze-cell z-10 bg-white border-b border-r-2 border-stone-300 whitespace-nowrap">
                 <span class="font-black text-[10px] ${posCnt > 0 ? 'text-cg_green' : 'text-red-500'}">${posCnt}/${m.baseClients} cli (${Math.round(posPct)}%)</span>
                 <span class="block text-[9px] text-stone-400 font-semibold">${m.targetPedSet.size} ped</span>
               </td>
-              <td class="p-2 text-right font-black ${m.targetFat > 0 ? 'text-cg_dark' : 'text-red-500'} border-r border-stone-200 whitespace-nowrap">${m.targetFat > 0 ? fmtBRL(m.targetFat) : 'R$ -'}</td>
-              <td class="p-2 text-right font-semibold text-stone-600 border-r border-stone-200 whitespace-nowrap">${m.targetFat > 0 ? fmtBRL(m.targetFat / activeMonthsCount) : 'R$ -'}</td>
               ${mCells}
             </tr>
           `;
@@ -5421,11 +5484,11 @@
 
         munTfoot.innerHTML = `
           <tr>
-            <td class="p-2 sticky left-0 z-30 bg-stone-100 border-r border-stone-200">Σ</td>
-            <td class="p-2 sticky left-[34px] z-30 bg-stone-100 border-r border-stone-200">TOTAL RECORTE (${munRows.length} cidades)</td>
-            <td class="p-2 text-center border-r border-stone-200 whitespace-nowrap">${positivadosCount}/${totalBaseCount}</td>
-            <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(munGrandTotal)}</td>
-            <td class="p-2 text-right border-r border-stone-200 whitespace-nowrap">${fmtBRL(munGrandTotal / activeMonthsCount)}</td>
+            <td class="p-2 pos-freeze-1 z-30 bg-stone-100 border-t-2 border-r border-stone-300">Σ</td>
+            <td class="p-2 pos-freeze-2 z-30 bg-stone-100 border-t-2 border-r border-stone-200">TOTAL RECORTE (${munRows.length} cidades)</td>
+            <td class="p-2 text-right pos-freeze-3 z-30 bg-stone-100 border-t-2 border-r border-stone-200 whitespace-nowrap">${fmtBRL(munGrandTotal)}</td>
+            <td class="p-2 text-right pos-freeze-4 z-30 bg-stone-100 border-t-2 border-r border-stone-200 whitespace-nowrap">${fmtBRL(munGrandTotal / activeMonthsCount)}</td>
+            <td class="p-2 text-center pos-freeze-5 z-30 bg-stone-100 border-t-2 border-r-2 border-stone-300 whitespace-nowrap">${positivadosCount}/${totalBaseCount}</td>
             ${munFootCells}
           </tr>
         `;
