@@ -1273,7 +1273,7 @@
        MODAL DE DETALHAMENTO DE PRODUTO (DRILL-DOWN REAL COM CUSTO E MARGEM)
   ========================================================================== -->
   <div id="product-drill-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="card max-w-5xl w-full p-5 space-y-3.5 border-t-4 border-t-cg_dark flex flex-col max-h-[90vh]">
+    <div class="card max-w-6xl w-full p-5 space-y-3.5 border-t-4 border-t-cg_dark flex flex-col max-h-[90vh]">
       <div class="flex justify-between items-start border-b border-stone-200 pb-2.5">
         <div class="pr-4">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -1288,10 +1288,14 @@
         <button onclick="closeProductDrillDown()" class="text-stone-400 hover:text-stone-700 font-black text-xl leading-none px-2 py-1">✕</button>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 mb-1">
+      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-1">
         <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
           <p class="text-[9px] uppercase font-bold text-stone-400">Faturamento</p>
           <p id="drill-kpi-fat" class="text-sm font-black text-cg_dark">R$ 0,00</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
+          <p class="text-[9px] uppercase font-bold text-stone-400">Vlr. Unit. Venda</p>
+          <p id="drill-kpi-venda-unit" class="text-sm font-black text-cg_dark">R$ 0,00</p>
         </div>
         <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
           <p class="text-[9px] uppercase font-bold text-stone-400">Custo Unitário</p>
@@ -1309,7 +1313,7 @@
           <p class="text-[9px] uppercase font-bold text-stone-400">Margem Bruta</p>
           <p id="drill-kpi-mb" class="text-sm font-black text-cg_dark">0,0%</p>
         </div>
-        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
+        <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-center">
           <p class="text-[9px] uppercase font-bold text-stone-400">Quantidade</p>
           <p id="drill-kpi-qtd" class="text-sm font-black text-cg_rust">0 UNI</p>
         </div>
@@ -1332,6 +1336,7 @@
               <th class="p-2.5">#</th>
               <th class="p-2.5">Cliente / Município</th>
               <th class="p-2.5 text-right">Quantidade</th>
+              <th class="p-2.5 text-right">Vlr. Unit. Venda</th>
               <th class="p-2.5 text-right">Faturamento</th>
               <th class="p-2.5 text-right">Custo Unit.</th>
               <th class="p-2.5 text-right">Custo Total</th>
@@ -3031,6 +3036,8 @@
         totCx += cx;
         globalPedSet.add(numVenda);
 
+        const unitSale = qtd > 0 ? (total / qtd) : 0;
+
         if (!clientMap.has(cliIdx)) {
           clientMap.set(cliIdx, {
             cliente: cliObj.cliente,
@@ -3041,6 +3048,8 @@
             lucro: 0,
             qtd: 0,
             cx: 0,
+            minUnit: unitSale,
+            maxUnit: unitSale,
             pedSet: new Set()
           });
         }
@@ -3052,6 +3061,10 @@
         }
         entry.qtd += qtd;
         entry.cx += cx;
+        if (unitSale > 0) {
+          if (entry.minUnit <= 0 || unitSale < entry.minUnit) entry.minUnit = unitSale;
+          if (unitSale > entry.maxUnit) entry.maxUnit = unitSale;
+        }
         entry.pedSet.add(numVenda);
       }
 
@@ -3071,7 +3084,9 @@
         alertBadge.className = 'hidden';
       }
 
+      const avgSaleUnitTot = totQtd > 0 ? (totFat / totQtd) : 0;
       document.getElementById('drill-kpi-fat').textContent = fmtBRL(totFat);
+      document.getElementById('drill-kpi-venda-unit').textContent = totQtd > 0 ? fmtBRL(avgSaleUnitTot) : '—';
       document.getElementById('drill-kpi-custo-unit').textContent = hasCost ? fmtBRL(prodBase.custo_unit) : 'Não cadastrado';
       document.getElementById('drill-kpi-custo').textContent = hasCost ? fmtBRL(totCusto) : 'Não cadastrado';
       
@@ -3086,11 +3101,12 @@
 
       document.getElementById('drill-kpi-qtd').textContent = `${totQtd.toLocaleString('pt-BR', {maximumFractionDigits: 1})} ${prodBase.un}`;
       document.getElementById('drill-unit-info').textContent = hasCost
-        ? `Custo Unitário Oficial: ${fmtBRL(prodBase.custo_unit)} / ${prodBase.un} • ${clientMap.size} clientes (${globalPedSet.size} pedidos)`
+        ? `Preço Médio Venda: ${fmtBRL(avgSaleUnitTot)} / ${prodBase.un} • Custo Unitário Oficial: ${fmtBRL(prodBase.custo_unit)} / ${prodBase.un} • ${clientMap.size} clientes (${globalPedSet.size} pedidos)`
         : `⚠️ Este SKU (${prodBase.codigo}) não possui custo unitário cadastrado na tabela oficial.`;
 
       const cliRows = Array.from(clientMap.values()).map(r => ({
         ...r,
+        avgUnit: r.qtd > 0 ? (r.fat / r.qtd) : 0,
         mb: (hasCost && r.fat > 0) ? (r.lucro / r.fat * 100) : null
       }));
 
@@ -3100,12 +3116,16 @@
 
       const tbody = document.getElementById('drill-tbody');
       if (cliRows.length === 0 || totFat <= 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center font-bold text-stone-400">Nenhum cliente comprou este produto no período selecionado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center font-bold text-stone-400">Nenhum cliente comprou este produto no período selecionado.</td></tr>`;
       } else {
         tbody.innerHTML = cliRows.map((r, idx) => {
           const isNeg = hasCost && r.lucro < 0;
           const rowBg = isNeg ? 'bg-red-50 hover:bg-red-100/70 border-l-4 border-l-red-600' : 'hover:bg-stone-50';
           const lucColor = !hasCost ? 'text-stone-400' : (isNeg ? 'text-red-600 font-black' : (r.mb < 15 ? 'text-amber-700 font-bold' : 'text-cg_green font-bold'));
+          const hasPriceVar = Math.abs(r.maxUnit - r.minUnit) > 0.005;
+          const unitSaleHtml = hasPriceVar
+            ? `<span title="Preço unitário médio (variou de ${fmtBRL(r.minUnit)} a ${fmtBRL(r.maxUnit)})">${fmtBRL(r.avgUnit)}</span><span class="block text-[9px] text-stone-400 font-normal">méd. (${fmtBRL(r.minUnit)}–${fmtBRL(r.maxUnit)})</span>`
+            : `${fmtBRL(r.avgUnit)}`;
 
           return `
             <tr class="${rowBg} transition-colors border-b border-stone-100">
@@ -3115,6 +3135,7 @@
                 <p class="text-[10px] text-stone-400 font-semibold">${r.municipio} • ${r.curva} • ${r.pedSet.size} ped</p>
               </td>
               <td class="p-2.5 text-right font-bold text-stone-700">${r.qtd.toLocaleString('pt-BR', {maximumFractionDigits: 2})} ${prodBase.un}</td>
+              <td class="p-2.5 text-right font-bold text-cg_dark">${unitSaleHtml}</td>
               <td class="p-2.5 text-right font-black text-cg_dark">${fmtBRL(r.fat)}</td>
               <td class="p-2.5 text-right font-semibold text-stone-500">${hasCost ? fmtBRL(prodBase.custo_unit) : 'N/D'}</td>
               <td class="p-2.5 text-right font-semibold text-stone-600">${hasCost ? fmtBRL(r.custo) : 'Não cadastrado'}</td>
