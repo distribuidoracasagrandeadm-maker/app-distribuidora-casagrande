@@ -293,7 +293,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 34</p>
+          <p id="app-version-label">Versão 35</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -755,12 +755,12 @@
               <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Filtrar por Categoria:</label>
                             <select id="sim-prod-cat" onchange="filterSimProducts()" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold bg-white focus:outline-none focus:border-cg_rust">
                 <option value="TODAS">Todas as Categorias (52 SKUs)</option>
-                <option value="Pão de Alho">Pão de Alho (6 SKUs)</option>
-                <option value="Queijo Ralado">Queijo Ralado (6 SKUs)</option>
-                <option value="Queijos">Queijos (13 SKUs)</option>
-                <option value="Manteiga">Manteiga (11 SKUs)</option>
-                <option value="Biscoitos">Biscoitos (13 SKUs)</option>
-                <option value="Ovos Conserva">Ovos Conserva (3 SKUs)</option>
+                <option value="Pão de Alho Reserva One">Pão de Alho Reserva One (6 SKUs)</option>
+                <option value="TEIXEIRA - Queijo Ralado">Queijo Ralado — Teixeira (6 SKUs)</option>
+                <option value="TEIXEIRA - Queijos">Queijos — Teixeira (13 SKUs)</option>
+                <option value="TEIXEIRA - Manteiga">Manteiga — Teixeira (11 SKUs)</option>
+                <option value="DELICIA NORDESTINA - Biscoitos">Biscoitos — Delícia Nordestina (13 SKUs)</option>
+                <option value="CODORNA - Ovos Conserva">Ovos Conserva — Codorna (3 SKUs)</option>
               </select>
             </div>
             <div>
@@ -1723,7 +1723,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '34';
+    const APP_VERSION = '35';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -3834,7 +3834,11 @@
       const prevVal = sel.value;
 
       const filtered = PRODUTOS.filter(p => {
-        if (cat !== 'TODAS' && p.cat !== cat) return false;
+        if (cat !== 'TODAS') {
+          const pCat = (p.cat || '').toLowerCase();
+          const fCat = cat.toLowerCase();
+          if (pCat !== fCat && !pCat.includes(fCat)) return false;
+        }
         if (q && !p.nome.toLowerCase().includes(q) && !p.sku.toLowerCase().includes(q) && !p.cat.toLowerCase().includes(q)) return false;
         return true;
       });
