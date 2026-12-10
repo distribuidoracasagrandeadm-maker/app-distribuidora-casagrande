@@ -370,7 +370,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 44</p>
+          <p id="app-version-label">Versão 45</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -804,6 +804,45 @@
           <div class="pt-1.5 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2">
             <p id="sim-cliente-label" class="text-xs font-black text-cg_rust">Cliente Atual: Pedido Avulso / Balcão</p>
             <p id="sim-cliente-detalhe" class="text-[11px] font-semibold text-stone-500">Selecione um cliente acima para vincular ao pedido</p>
+          </div>
+        </div>
+
+        <!-- Painel Reativo: SKUs Já Vendidos & Histórico dos Últimos 3 Pedidos do Cliente -->
+        <div id="sim-client-history-panel" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-black uppercase text-cg_dark">📊 Histórico Comercial do Cliente</span>
+              <span id="sim-hist-summary-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cg_dark text-cg_gold">0 pedidos • R$ 0,00</span>
+            </div>
+            <button type="button" onclick="toggleSimClientHistoryBody()" id="btn-toggle-sim-hist" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-white border border-stone-300 text-cg_dark hover:bg-stone-100">
+              Recolher Histórico ▲
+            </button>
+          </div>
+
+          <div id="sim-client-history-body" class="space-y-3">
+            <!-- KPIs Resumidos do Cliente -->
+            <div id="sim-hist-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
+
+            <!-- Grid 2 Colunas: Esquerda = SKUs Já Vendidos | Direita = Últimos 3 Pedidos -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <!-- Bloco 1: SKUs que já vendeu para este cliente -->
+              <div class="bg-white rounded-xl border border-stone-200 p-3 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                  <span class="text-[11px] font-black uppercase text-cg_dark">🏷️ SKUs Já Vendidos (<span id="sim-hist-sku-count">0</span>)</span>
+                  <input type="text" id="sim-hist-sku-filter" oninput="filterSimClientSkus()" placeholder="Filtrar SKU..." class="border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold w-36 bg-stone-50 focus:bg-white focus:outline-none focus:border-cg_rust" />
+                </div>
+                <div id="sim-hist-skus-list" class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5"></div>
+              </div>
+
+              <!-- Bloco 2: Histórico dos Últimos 3 Pedidos -->
+              <div class="bg-white rounded-xl border border-stone-200 p-3 flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-black uppercase text-cg_dark">🧾 Últimos 3 Pedidos Realizados</span>
+                  <span id="sim-hist-orders-caption" class="text-[10px] font-bold text-stone-400">Mais recentes</span>
+                </div>
+                <div id="sim-hist-orders-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -2376,7 +2415,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '44';
+    const APP_VERSION = '45';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -4417,6 +4456,368 @@
           setCanal('super');
         }
       }
+
+      renderSimClientHistory(nome, cidade);
+    }
+
+    let simCurrentClientHistory = null;
+    let simHistoryCollapsed = false;
+
+    function normSimText(s) {
+      return String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
+    }
+
+    function escapeSimHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatIsoDateBR(iso) {
+      if (!iso) return '—';
+      const parts = String(iso).split('-');
+      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return iso;
+    }
+
+    function mapSalesSkuToSimProd(ps) {
+      if (!ps) return null;
+      const codStr = String(ps.codigo).trim();
+      let found = PRODUTOS.find(p => String(p.sku).trim() === codStr);
+      if (found) return found;
+      const fallbackSkuMap = {
+        '991404': '991403',
+        '991418': '991414',
+        '1246': 'PAO-004',
+        '1248': 'PAO-006'
+      };
+      if (fallbackSkuMap[codStr]) {
+        found = PRODUTOS.find(p => String(p.sku).trim() === fallbackSkuMap[codStr]);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function toggleSimClientHistoryBody() {
+      simHistoryCollapsed = !simHistoryCollapsed;
+      const body = document.getElementById('sim-client-history-body');
+      const btn = document.getElementById('btn-toggle-sim-hist');
+      if (body) body.classList.toggle('hidden', simHistoryCollapsed);
+      if (btn) btn.textContent = simHistoryCollapsed ? 'Expandir Histórico ▼' : 'Recolher Histórico ▲';
+    }
+
+    function renderSimClientHistory(nome, cidade) {
+      const panel = document.getElementById('sim-client-history-panel');
+      if (!panel) return;
+
+      const normNome = normSimText(nome);
+      const normCid = normSimText(cidade);
+      if (!normNome || normNome === 'PEDIDO AVULSO / BALCÃO') {
+        simCurrentClientHistory = null;
+        panel.classList.add('hidden');
+        return;
+      }
+
+      let cliDb = null;
+      if (normCid) {
+        cliDb = CLIENTS_DB.find(c => normSimText(c.cliente) === normNome && normSimText(c.municipio) === normCid);
+      }
+      if (!cliDb) {
+        cliDb = CLIENTS_DB.find(c => normSimText(c.cliente) === normNome);
+      }
+
+      if (!cliDb) {
+        simCurrentClientHistory = null;
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const skuMap = new Map();
+      const ordersMap = new Map();
+      let totalFat = 0;
+
+      for (let i = 0; i < SALES_RAW.length; i++) {
+        const row = SALES_RAW[i];
+        if (row[2] !== cliDb.idx) continue;
+
+        const mIdx = row[0];
+        const numVenda = row[1];
+        const skuIdx = row[3];
+        const qtd = Number(row[4] || 0);
+        const cx = Number(row[5] || 0);
+        const total = Number(row[9] || 0);
+
+        const ps = ALL_PRODUCTS_STATS[skuIdx];
+        if (!ps) continue;
+
+        const mObj = MONTHLY_RECORDS[mIdx];
+        const meta = ORDER_META[String(numVenda)] || { dt: (mObj ? mObj.ano_mes + '-01' : ''), nf: '' };
+        const dt = meta.dt || '';
+        const unitPrice = qtd > 0 ? (total / qtd) : 0;
+
+        totalFat += total;
+
+        // Aggregate SKU
+        if (!skuMap.has(skuIdx)) {
+          skuMap.set(skuIdx, {
+            skuIdx: skuIdx,
+            codigo: ps.codigo,
+            nome: ps.nome,
+            cat: ps.cat,
+            un: ps.un,
+            qtd: 0,
+            cx: 0,
+            fat: 0,
+            pedidosSet: new Set(),
+            lastDt: '',
+            lastOrder: -1,
+            lastUnitPrice: 0,
+            simProd: mapSalesSkuToSimProd(ps)
+          });
+        }
+        const sEntry = skuMap.get(skuIdx);
+        sEntry.qtd += qtd;
+        sEntry.cx += cx;
+        sEntry.fat += total;
+        sEntry.pedidosSet.add(numVenda);
+        if (dt > sEntry.lastDt || (dt === sEntry.lastDt && Number(numVenda) >= sEntry.lastOrder)) {
+          sEntry.lastDt = dt;
+          sEntry.lastOrder = Number(numVenda);
+          sEntry.lastUnitPrice = unitPrice;
+        }
+
+        // Aggregate Order
+        if (!ordersMap.has(numVenda)) {
+          ordersMap.set(numVenda, {
+            numVenda: numVenda,
+            dt: dt,
+            nf: meta.nf || '',
+            total: 0,
+            items: []
+          });
+        }
+        const oEntry = ordersMap.get(numVenda);
+        oEntry.total += total;
+        oEntry.items.push({
+          skuIdx: skuIdx,
+          codigo: ps.codigo,
+          nome: ps.nome,
+          qtd: qtd,
+          cx: cx,
+          unitPrice: unitPrice,
+          total: total,
+          simProd: mapSalesSkuToSimProd(ps)
+        });
+      }
+
+      const skusArr = Array.from(skuMap.values()).sort((a, b) => b.fat - a.fat);
+      const ordersArr = Array.from(ordersMap.values()).sort((a, b) => {
+        if (b.dt !== a.dt) return b.dt.localeCompare(a.dt);
+        return Number(b.numVenda) - Number(a.numVenda);
+      });
+
+      const last3Orders = ordersArr.slice(0, 3);
+      const totalPedidos = ordersArr.length;
+      const ticketMedio = totalPedidos > 0 ? totalFat / totalPedidos : 0;
+      const ultimaCompraDt = last3Orders.length > 0 ? formatIsoDateBR(last3Orders[0].dt) : '—';
+
+      simCurrentClientHistory = {
+        cliente: cliDb.cliente,
+        skus: skusArr,
+        last3Orders: last3Orders
+      };
+
+      const filterInp = document.getElementById('sim-hist-sku-filter');
+      if (filterInp) filterInp.value = '';
+
+      document.getElementById('sim-hist-summary-badge').textContent = `${totalPedidos} ${totalPedidos === 1 ? 'pedido' : 'pedidos'} • ${fmtBRL(totalFat)}`;
+      document.getElementById('sim-hist-sku-count').textContent = skusArr.length;
+      document.getElementById('sim-hist-orders-caption').textContent = last3Orders.length > 0 ? `Exibindo ${last3Orders.length} de ${totalPedidos}` : 'Sem pedidos';
+
+      document.getElementById('sim-hist-kpis').innerHTML = `
+        <div class="p-2 rounded-lg bg-white border border-stone-200">
+          <span class="block text-[9px] font-bold uppercase text-stone-400">Faturamento Histórico</span>
+          <strong class="text-xs font-black text-cg_dark">${fmtBRL(totalFat)}</strong>
+        </div>
+        <div class="p-2 rounded-lg bg-white border border-stone-200">
+          <span class="block text-[9px] font-bold uppercase text-stone-400">Ticket Médio</span>
+          <strong class="text-xs font-black text-cg_green">${fmtBRL(ticketMedio)}</strong>
+        </div>
+        <div class="p-2 rounded-lg bg-white border border-stone-200">
+          <span class="block text-[9px] font-bold uppercase text-stone-400">Mix de SKUs</span>
+          <strong class="text-xs font-black text-cg_rust">${skusArr.length} SKUs ativos</strong>
+        </div>
+        <div class="p-2 rounded-lg bg-white border border-stone-200">
+          <span class="block text-[9px] font-bold uppercase text-stone-400">Última Compra</span>
+          <strong class="text-xs font-black text-cg_dark">${ultimaCompraDt}</strong>
+        </div>
+      `;
+
+      renderSimClientSkusList(skusArr);
+      renderSimClientLastOrders(last3Orders);
+
+      panel.classList.remove('hidden');
+    }
+
+    function filterSimClientSkus() {
+      if (!simCurrentClientHistory) return;
+      const q = (document.getElementById('sim-hist-sku-filter')?.value || '').trim().toLowerCase();
+      const list = !q
+        ? simCurrentClientHistory.skus
+        : simCurrentClientHistory.skus.filter(s =>
+            String(s.codigo).toLowerCase().includes(q) ||
+            String(s.nome).toLowerCase().includes(q) ||
+            String(s.cat).toLowerCase().includes(q)
+          );
+      renderSimClientSkusList(list);
+    }
+
+    function renderSimClientSkusList(list) {
+      const container = document.getElementById('sim-hist-skus-list');
+      if (!container) return;
+      if (!list || list.length === 0) {
+        container.innerHTML = '<p class="text-[11px] text-stone-400 py-3 text-center">Nenhum SKU encontrado no histórico deste cliente.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(s => {
+        const qtdPed = s.pedidosSet.size;
+        const canSelect = Boolean(s.simProd);
+        const btnHtml = canSelect
+          ? `<div class="flex items-center gap-1 shrink-0">
+               <button type="button" onclick="selectHistoricalSku(${s.simProd.id}, null)" title="Selecionar SKU com preço da tabela ativa" class="px-2 py-1 rounded-lg bg-cg_dark hover:bg-stone-700 text-white text-[10px] font-extrabold">+ Usar</button>
+               <button type="button" onclick="selectHistoricalSku(${s.simProd.id}, ${s.lastUnitPrice.toFixed(2)})" title="Selecionar SKU e aplicar o último preço praticado (${fmtBRL(s.lastUnitPrice)})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold">Últ. Preço</button>
+             </div>`
+          : `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 shrink-0">Fora de linha</span>`;
+
+        return `
+          <div class="p-2 rounded-lg bg-stone-50 border border-stone-200/80 hover:border-cg_rust/50 flex items-center justify-between gap-2 text-[11px]">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-cg_dark truncate" title="[${escapeSimHtml(s.codigo)}] ${escapeSimHtml(s.nome)}">
+                <span class="text-[10px] font-black text-cg_rust">[${escapeSimHtml(s.codigo)}]</span> ${escapeSimHtml(s.nome)}
+              </div>
+              <div class="text-[10px] text-stone-500 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
+                <span><strong>${qtdPed}x</strong> ${qtdPed === 1 ? 'pedido' : 'pedidos'}</span>
+                <span>• Total: <strong>${fmtBRL(s.fat)}</strong> (${s.cx.toFixed(1).replace('.', ',')} cx)</span>
+                <span>• Últ.: <strong class="text-cg_green">${fmtBRL(s.lastUnitPrice)}</strong> (${formatIsoDateBR(s.lastDt)})</span>
+              </div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSimClientLastOrders(orders) {
+      const container = document.getElementById('sim-hist-orders-list');
+      if (!container) return;
+      if (!orders || orders.length === 0) {
+        container.innerHTML = '<p class="text-[11px] text-stone-400 py-3 text-center">Nenhum pedido anterior encontrado.</p>';
+        return;
+      }
+
+      container.innerHTML = orders.map((ord, idx) => {
+        const itemsHtml = ord.items.map(it => `
+          <div class="flex items-center justify-between gap-2 text-[10px] py-0.5 border-t border-stone-200/60">
+            <span class="text-stone-700 truncate" title="[${escapeSimHtml(it.codigo)}] ${escapeSimHtml(it.nome)}">
+              <strong class="text-cg_dark">[${escapeSimHtml(it.codigo)}]</strong> ${escapeSimHtml(it.nome)}
+            </span>
+            <span class="font-bold text-stone-600 whitespace-nowrap shrink-0">
+              ${it.qtd} un × ${fmtBRL(it.unitPrice)} = <strong class="text-cg_dark">${fmtBRL(it.total)}</strong>
+            </span>
+          </div>
+        `).join('');
+
+        return `
+          <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-[11px]">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-cg_dark text-white text-[9px] font-black">#${idx + 1}</span>
+                <strong class="text-cg_dark">${formatIsoDateBR(ord.dt)}</strong>
+                <span class="text-[10px] font-semibold text-stone-500">Venda ${escapeSimHtml(ord.numVenda)}${ord.nf ? ' • ' + escapeSimHtml(ord.nf) : ''}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-black text-cg_green">${fmtBRL(ord.total)}</span>
+                <button type="button" onclick="repeatHistoricalOrder(${idx})" title="Carregar os itens deste pedido no simulador" class="px-2 py-0.5 rounded bg-cg_rust hover:opacity-90 text-white text-[10px] font-extrabold">
+                  ↻ Repetir
+                </button>
+              </div>
+            </div>
+            <div class="space-y-0.5">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectHistoricalSku(prodId, customPrice) {
+      const catEl = document.getElementById('sim-prod-cat');
+      const searchEl = document.getElementById('sim-prod-search');
+      if (catEl) catEl.value = 'TODAS';
+      if (searchEl) searchEl.value = '';
+      filterSimProducts();
+
+      const sel = document.getElementById('sim-prod');
+      if (sel) {
+        sel.value = String(prodId);
+        onProdChange();
+      }
+      if (customPrice !== null && !isNaN(customPrice) && customPrice > 0) {
+        const precoEl = document.getElementById('sim-preco');
+        if (precoEl) {
+          precoEl.value = Number(customPrice).toFixed(2);
+          updateLiveItemPreview();
+        }
+      }
+      const qtdEl = document.getElementById('sim-qtd');
+      if (qtdEl) {
+        qtdEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        qtdEl.focus();
+        qtdEl.select();
+      }
+    }
+
+    function repeatHistoricalOrder(orderIdx) {
+      if (!simCurrentClientHistory || !simCurrentClientHistory.last3Orders[orderIdx]) return;
+      const ord = simCurrentClientHistory.last3Orders[orderIdx];
+      if (cart.length > 0) {
+        if (!confirm(`Substituir os ${cart.length} itens atuais do carrinho pelos itens da Venda ${ord.numVenda} (${formatIsoDateBR(ord.dt)})?`)) {
+          return;
+        }
+      }
+      const newCart = [];
+      let skipped = 0;
+      ord.items.forEach(it => {
+        if (!it.simProd) {
+          skipped++;
+          return;
+        }
+        const qtd = Number(it.qtd) || 1;
+        const preco = Number(it.unitPrice) > 0 ? Number(it.unitPrice.toFixed(2)) : it.simProd[currentCanal];
+        newCart.push({
+          uid: Date.now() + Math.random(),
+          nome: it.simProd.nome,
+          qtd: qtd,
+          preco: preco,
+          custo: it.simProd.custo,
+          vendaTotal: qtd * preco,
+          custoTotal: qtd * it.simProd.custo
+        });
+      });
+
+      if (newCart.length === 0) {
+        alert('Os itens deste pedido histórico não estão disponíveis no catálogo atual do simulador.');
+        return;
+      }
+      cart = newCart;
+      renderCart();
+      if (skipped > 0) {
+        alert(`${newCart.length} itens carregados no pedido (${skipped} item fora de linha ignorado).`);
+      }
+      const cartTbody = document.getElementById('cart-tbody');
+      if (cartTbody) cartTbody.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function populateSimClientDropdown(filterText = '') {
