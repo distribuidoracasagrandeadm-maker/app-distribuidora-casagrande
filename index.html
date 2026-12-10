@@ -384,7 +384,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 54</p>
+          <p id="app-version-label">Versão 55</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -1537,42 +1537,51 @@
           </div>
         </div>
 
-        <!-- CARD 04: Margem & Markup do Cliente (Preço que eu vendi + Preço na Gôndola -> Margem % e Markup %) -->
+        <!-- CARD 04: Margem & Markup do Cliente (Preço que eu vendi + Preço na Gôndola -> Margem % e Markup % + Alerta PDV) -->
         <div class="lg:col-span-2 rounded-2xl bg-[#FDFBF9] border border-stone-200/90 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-stone-200/70 flex items-center justify-between gap-2">
+          <div class="px-5 py-3.5 border-b border-stone-200/70 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
               <span class="w-8 h-8 rounded-xl bg-[#8B151B] text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0">04</span>
               <div>
-                <h3 class="text-sm font-black text-cg_dark">Margem &amp; Markup do Cliente (Gôndola PDV)</h3>
-                <p class="text-[10px] text-stone-400">Informe o preço vendido ao cliente e o preço que está na gôndola para ver a Margem (%) e o Markup (%) do cliente</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-black text-cg_dark">Margem &amp; Markup do Cliente (Gôndola PDV)</h3>
+                  <span id="prc-04cli-status-badge" class="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-stone-200 text-stone-700">Aguardando preços</span>
+                </div>
+                <p class="text-[10px] text-stone-400">Faixas de referência PDV: &lt;20% Apertada • 20% a 40% Ideal • &gt;40% Alta</p>
               </div>
             </div>
             <button type="button" onclick="quickAddFromPricingCard('04cli')" title="Salvar leitura de gôndola na Pesquisa de Preço" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-black text-base flex items-center justify-center transition shadow-xs">+</button>
           </div>
-          <div class="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
             <div class="sm:col-span-3">
-              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Preço que eu vendi</label>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label class="block text-[11px] font-semibold text-stone-500">Preço que eu vendi</label>
+                <span id="prc-04cli-venda-hint" class="text-[9px] font-bold text-stone-400 truncate">Auto ao selecionar SKU</span>
+              </div>
               <div class="flex items-center gap-1.5 rounded-2xl border border-stone-200 bg-white px-3.5 py-2.5 focus-within:border-cg_gold focus-within:ring-2 focus-within:ring-cg_gold/20">
                 <span class="text-xs font-bold text-stone-400">R$</span>
-                <input type="text" inputmode="decimal" id="prc-04cli-venda" value="" placeholder="0,00" oninput="onPricingInput('04cli')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
+                <input type="text" inputmode="decimal" id="prc-04cli-venda" value="" placeholder="0,00" oninput="onPricingInput('04cli-venda')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
               </div>
             </div>
             <div class="sm:col-span-3">
-              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Preço na Gôndola (PDV)</label>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label class="block text-[11px] font-semibold text-stone-500">Preço na Gôndola (PDV)</label>
+                <span class="text-[9px] font-bold text-amber-700">Gôndola loja</span>
+              </div>
               <div class="flex items-center gap-1.5 rounded-2xl border border-amber-300 bg-white px-3.5 py-2.5 focus-within:border-cg_gold focus-within:ring-2 focus-within:ring-cg_gold/20">
                 <span class="text-xs font-bold text-stone-400">R$</span>
-                <input type="text" inputmode="decimal" id="prc-04cli-pdv" value="" placeholder="0,00" oninput="onPricingInput('04cli')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
+                <input type="text" inputmode="decimal" id="prc-04cli-pdv" value="" placeholder="0,00" oninput="onPricingInput('04cli-pdv')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
               </div>
             </div>
             <div class="sm:col-span-3">
-              <div class="rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[58px] flex flex-col justify-center shadow-sm">
+              <div id="prc-04cli-mg-box" class="rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[64px] flex flex-col justify-center shadow-sm border border-transparent transition-colors">
                 <span class="text-[10px] font-semibold text-stone-300">Margem do Cliente</span>
                 <span id="prc-04cli-mg-out" class="text-lg font-black tracking-tight text-white mt-0.5">0,00%</span>
                 <span id="prc-04cli-mg-sub" class="text-[9px] text-emerald-400 font-semibold mt-0.5">(Gôndola − Venda) ÷ Gôndola</span>
               </div>
             </div>
             <div class="sm:col-span-3">
-              <div class="rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[58px] flex flex-col justify-center shadow-sm">
+              <div class="rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[64px] flex flex-col justify-center shadow-sm border border-transparent">
                 <span class="text-[10px] font-semibold text-stone-300">Markup do Cliente</span>
                 <span id="prc-04cli-mk-out" class="text-lg font-black tracking-tight text-cg_gold mt-0.5">0,00%</span>
                 <span id="prc-04cli-mk-sub" class="text-[9px] text-stone-300 font-semibold mt-0.5">(Gôndola − Venda) ÷ Venda</span>
@@ -1723,11 +1732,11 @@
             <input type="text" id="prc-log-produto" placeholder="Ex: Q.R. Trad Teixeira 40g" class="w-full border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white focus:outline-none focus:border-cg_rust" />
           </div>
           <div class="lg:col-span-2">
-            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Custo Cliente (R$)</label>
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Preço Vendido (R$)</label>
             <input type="text" inputmode="decimal" id="prc-log-custo" value="" placeholder="0,00" class="w-full border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white focus:outline-none focus:border-cg_rust" />
           </div>
           <div class="lg:col-span-2">
-            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Preço PDV Gôndola (R$) *</label>
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Preço Gôndola PDV (R$) *</label>
             <input type="text" inputmode="decimal" id="prc-log-pdv" value="" placeholder="0,00" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs font-black bg-white focus:outline-none focus:border-cg_rust" />
           </div>
           <div class="lg:col-span-2">
@@ -1735,6 +1744,30 @@
           </div>
           <div class="sm:col-span-2 lg:col-span-12">
             <input type="text" id="prc-log-obs" placeholder="Observação opcional (ex: Ponta de gôndola, Tabloide semana, Concorrente Vigor R$ 6,49...)" class="w-full border border-stone-200 rounded-lg px-2.5 py-1 text-[11px] bg-white focus:outline-none focus:border-cg_gold" />
+          </div>
+        </div>
+
+        <!-- Resumo Estatístico da Coleta PDV -->
+        <div id="prc-research-summary-strip" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="block text-[9px] font-bold uppercase text-stone-500">Média Vendido</span>
+            <span id="prc-sum-avg-venda" class="text-sm font-black text-cg_dark">—</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="block text-[9px] font-bold uppercase text-stone-500">Média Gôndola PDV</span>
+            <span id="prc-sum-avg-pdv" class="text-sm font-black text-cg_dark">—</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <span class="block text-[9px] font-bold uppercase text-emerald-900">Margem Média PDV</span>
+            <span id="prc-sum-avg-mg" class="text-sm font-black text-cg_green">—</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <span class="block text-[9px] font-bold uppercase text-amber-900">Markup Médio PDV</span>
+            <span id="prc-sum-avg-mk" class="text-sm font-black text-amber-900">—</span>
+          </div>
+          <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="block text-[9px] font-bold uppercase text-stone-500">Alertas (&lt;20%)</span>
+            <span id="prc-sum-alerts" class="text-sm font-black text-cg_dark">0 itens</span>
           </div>
         </div>
 
@@ -1746,10 +1779,11 @@
                 <th class="p-2.5">Data / Hora</th>
                 <th class="p-2.5">Cliente / Loja</th>
                 <th class="p-2.5">Produto / Obs.</th>
-                <th class="p-2.5 text-right">Custo Cliente</th>
-                <th class="p-2.5 text-right">Preço PDV</th>
+                <th class="p-2.5 text-right">Preço Vendido</th>
+                <th class="p-2.5 text-right">Preço Gôndola</th>
                 <th class="p-2.5 text-right">Margem Cliente</th>
                 <th class="p-2.5 text-right">Markup Cliente</th>
+                <th class="p-2.5 text-center">Status PDV</th>
                 <th class="p-2.5 text-center">Ações</th>
               </tr>
             </thead>
@@ -3012,7 +3046,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '54';
+    const APP_VERSION = '55';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -8906,12 +8940,50 @@
       document.getElementById('prc-tax-piscof').value = '3,65';
       document.getElementById('prc-tax-outros').value = '0,00';
 
+      const vendaHint = document.getElementById('prc-04cli-venda-hint');
+      if (vendaHint) vendaHint.textContent = 'Auto ao selecionar SKU';
+
       const ctx = document.getElementById('prc-context-strip');
       if (ctx) ctx.classList.add('hidden');
       const badge = document.getElementById('prc-sku-ref-badge');
       if (badge) badge.textContent = 'Calculadoras independentes';
       recalcAllPricingCards();
       renderPricingRegionalComparison();
+    }
+
+    function autoFillClientSoldPriceFromSelection(onlyIfNotClientHist) {
+      const prodId = parseInt(document.getElementById('prc-prod-select')?.value || '0');
+      const cliVal = document.getElementById('prc-cli-select')?.value;
+      const prod = (prodId && typeof PRODUTOS !== 'undefined') ? PRODUTOS.find(p => p.id === prodId) : null;
+      const cli = (cliVal !== '' && cliVal !== undefined && typeof CLIENTS_DB !== 'undefined') ? CLIENTS_DB[parseInt(cliVal)] : null;
+      const vendaEl = document.getElementById('prc-04cli-venda');
+      const hintEl = document.getElementById('prc-04cli-venda-hint');
+      const logCustoEl = document.getElementById('prc-log-custo');
+      if (!prod || !vendaEl) return;
+
+      let suggestedPrice = Number(prod[pricingActiveChannel] || prod.redes || 0);
+      let sourceLabel = `Tabela ${pricingActiveChannel.toUpperCase()}`;
+      let hasClientHist = false;
+
+      if (cli) {
+        const hist = findClientLastSkuPrice(cli.idx, prod.sku);
+        if (hist && hist.price > 0) {
+          suggestedPrice = hist.price;
+          sourceLabel = `Últ. venda (${hist.mes})`;
+          hasClientHist = true;
+        }
+      }
+
+      if (onlyIfNotClientHist && hasClientHist) {
+        return;
+      }
+
+      if (suggestedPrice > 0) {
+        vendaEl.value = fmtNumBR(suggestedPrice, 2);
+        if (hintEl) hintEl.textContent = sourceLabel;
+        if (logCustoEl) logCustoEl.value = fmtNumBR(suggestedPrice, 2);
+        recalcCard04Client();
+      }
     }
 
     function applyPricingChannel(canal) {
@@ -8927,6 +8999,7 @@
       });
 
       pricingRegionalComparePrice = null;
+      autoFillClientSoldPriceFromSelection(true);
       updatePricingContextStrip();
       recalcCard05DistributorPct();
       renderPricingRegionalComparison();
@@ -9025,13 +9098,13 @@
       const prodId = parseInt(document.getElementById('prc-prod-select')?.value || '0');
       const prod = (prodId && typeof PRODUTOS !== 'undefined') ? PRODUTOS.find(p => p.id === prodId) : null;
 
-      // Não sobrescreve os campos das calculadoras (mantém cada campo 100% independente!)
-      // Preenche apenas o nome do produto na barra de coleta se estiver vazio
+      // Mantém Cards 01, 02 e 03 independentes; preenche preço vendido no Card 04 e nome do produto na coleta
       const logProdEl = document.getElementById('prc-log-produto');
-      if (prod && logProdEl && !logProdEl.value.trim()) {
+      if (prod && logProdEl) {
         logProdEl.value = `${prod.nome} [${prod.sku}]`;
       }
 
+      autoFillClientSoldPriceFromSelection(false);
       updatePricingContextStrip();
       recalcCard05DistributorPct();
       renderPricingRegionalComparison();
@@ -9045,7 +9118,7 @@
       if (cliVal !== '' && cliVal !== undefined && typeof CLIENTS_DB !== 'undefined') {
         const cli = CLIENTS_DB[parseInt(cliVal)];
         if (cli) {
-          if (logCliEl && !logCliEl.value.trim()) {
+          if (logCliEl) {
             logCliEl.value = `${cli.cliente} (${cli.municipio})`;
           }
           if (munSel && cli.municipio) {
@@ -9053,16 +9126,23 @@
           }
         }
       }
+      autoFillClientSoldPriceFromSelection(false);
       updatePricingContextStrip();
       renderPricingRegionalComparison();
     }
 
-    // Cada card calcula SOMENTE o seu próprio resultado, sem alterar nenhum outro campo!
+    // Cada card calcula SOMENTE o seu próprio resultado, sem alterar os demais cards!
     function onPricingInput(cardId) {
       if (cardId === '01') recalcCard01();
       else if (cardId === '02') recalcCard02();
       else if (cardId === '03tax') recalcCard03Tax();
-      else if (cardId === '04cli') {
+      else if (cardId === '04cli-venda') {
+        const hintEl = document.getElementById('prc-04cli-venda-hint');
+        if (hintEl) hintEl.textContent = 'Digitado manualmente';
+        recalcCard04Client();
+        renderPricingRegionalComparison();
+      }
+      else if (cardId === '04cli-pdv' || cardId === '04cli') {
         recalcCard04Client();
         renderPricingRegionalComparison();
       }
@@ -9118,7 +9198,73 @@
       }
     }
 
-    // Card 04: Margem & Markup do Cliente simultâneos a partir do Preço Vendido e Preço na Gôndola
+    function getClientPdvMarginStatus(mgPct, hasValues) {
+      if (!hasValues) {
+        return {
+          badgeText: 'Aguardando preços',
+          badgeClass: 'bg-stone-200 text-stone-700',
+          boxClass: 'rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[64px] flex flex-col justify-center shadow-sm border border-transparent transition-colors',
+          valClass: 'text-white',
+          subText: '(Gôndola − Venda) ÷ Gôndola',
+          subClass: 'text-emerald-400',
+          pillText: '—',
+          pillClass: 'bg-stone-100 text-stone-600',
+          whatsTag: '—'
+        };
+      }
+      if (mgPct < 0) {
+        return {
+          badgeText: '🚨 Margem Negativa (Prejuízo)',
+          badgeClass: 'bg-red-600 text-white',
+          boxClass: 'rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[64px] flex flex-col justify-center shadow-sm border-2 border-red-500 transition-colors',
+          valClass: 'text-red-400',
+          subText: 'PDV abaixo do preço vendido!',
+          subClass: 'text-red-300',
+          pillText: 'Negativa',
+          pillClass: 'bg-red-100 text-red-800 font-black',
+          whatsTag: '🚨 Negativa'
+        };
+      }
+      if (mgPct < 20) {
+        return {
+          badgeText: '⚠️ Abaixo de 20% (Margem Apertada)',
+          badgeClass: 'bg-amber-400 text-stone-950',
+          boxClass: 'rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[64px] flex flex-col justify-center shadow-sm border-2 border-amber-400 transition-colors',
+          valClass: 'text-amber-300',
+          subText: 'Abaixo do mínimo ideal (20%)',
+          subClass: 'text-amber-300',
+          pillText: '<20% Apertada',
+          pillClass: 'bg-amber-100 text-amber-900 font-black',
+          whatsTag: '⚠️ Abaixo de 20%'
+        };
+      }
+      if (mgPct <= 40) {
+        return {
+          badgeText: '✅ Margem Saudável (20% a 40%)',
+          badgeClass: 'bg-emerald-600 text-white',
+          boxClass: 'rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[64px] flex flex-col justify-center shadow-sm border-2 border-emerald-500 transition-colors',
+          valClass: 'text-emerald-400',
+          subText: 'Faixa saudável (20% a 40%)',
+          subClass: 'text-emerald-300',
+          pillText: '20–40% Ideal',
+          pillClass: 'bg-emerald-100 text-emerald-900 font-black',
+          whatsTag: '✅ Saudável (20-40%)'
+        };
+      }
+      return {
+        badgeText: '💎 Margem Alta (Acima de 40%)',
+        badgeClass: 'bg-sky-600 text-white',
+        boxClass: 'rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[64px] flex flex-col justify-center shadow-sm border-2 border-sky-400 transition-colors',
+        valClass: 'text-sky-300',
+        subText: 'Acima de 40% — margem elevada',
+        subClass: 'text-sky-300',
+        pillText: '>40% Alta',
+        pillClass: 'bg-sky-100 text-sky-900 font-black',
+        whatsTag: '💎 Alta (>40%)'
+      };
+    }
+
+    // Card 04: Margem & Markup do Cliente simultâneos a partir do Preço Vendido e Preço na Gôndola + Alerta Visual
     function recalcCard04Client() {
       const venda = parsePtNumber(document.getElementById('prc-04cli-venda')?.value);
       const pdv = parsePtNumber(document.getElementById('prc-04cli-pdv')?.value);
@@ -9126,23 +9272,32 @@
       const mgSub = document.getElementById('prc-04cli-mg-sub');
       const mkOut = document.getElementById('prc-04cli-mk-out');
       const mkSub = document.getElementById('prc-04cli-mk-sub');
+      const mgBox = document.getElementById('prc-04cli-mg-box');
+      const statusBadge = document.getElementById('prc-04cli-status-badge');
       if (!mgOut || !mkOut) return;
 
+      const hasValues = (pdv > 0 && venda > 0);
       const diff = pdv - venda;
-      const mgPct = (pdv > 0 && venda > 0) ? (diff / pdv) * 100 : 0;
-      const mkPct = (venda > 0 && pdv > 0) ? (diff / venda) * 100 : 0;
+      const mgPct = hasValues ? (diff / pdv) * 100 : 0;
+      const mkPct = hasValues ? (diff / venda) * 100 : 0;
+      const st = getClientPdvMarginStatus(mgPct, hasValues);
 
       mgOut.textContent = fmtPct(mgPct);
-      mgOut.className = `text-lg font-black tracking-tight mt-0.5 ${mgPct < 0 ? 'text-red-400' : 'text-white'}`;
+      mgOut.className = `text-lg font-black tracking-tight mt-0.5 ${st.valClass}`;
+      if (mgBox) mgBox.className = st.boxClass;
       if (mgSub) {
-        mgSub.textContent = (pdv > 0 && venda > 0) ? 'Rentabilidade sobre gôndola' : '(Gôndola − Venda) ÷ Gôndola';
-        mgSub.className = `text-[9px] font-semibold mt-0.5 ${mgPct < 0 ? 'text-red-300' : 'text-emerald-400'}`;
+        mgSub.textContent = st.subText;
+        mgSub.className = `text-[9px] font-semibold mt-0.5 ${st.subClass}`;
+      }
+      if (statusBadge) {
+        statusBadge.textContent = st.badgeText;
+        statusBadge.className = `px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase ${st.badgeClass}`;
       }
 
       mkOut.textContent = fmtPct(mkPct);
       mkOut.className = `text-lg font-black tracking-tight mt-0.5 ${mkPct < 0 ? 'text-red-400' : 'text-cg_gold'}`;
       if (mkSub) {
-        mkSub.textContent = (pdv > 0 && venda > 0) ? 'Índice sobre preço vendido' : '(Gôndola − Venda) ÷ Venda';
+        mkSub.textContent = hasValues ? 'Índice sobre preço vendido' : '(Gôndola − Venda) ÷ Venda';
         mkSub.className = `text-[9px] font-semibold mt-0.5 ${mkPct < 0 ? 'text-red-300' : 'text-stone-300'}`;
       }
     }
@@ -9544,6 +9699,8 @@
       if (!item) return;
       document.getElementById('prc-04cli-venda').value = fmtNumBR(item.custo, 2);
       document.getElementById('prc-04cli-pdv').value = fmtNumBR(item.pdv, 2);
+      const hintEl = document.getElementById('prc-04cli-venda-hint');
+      if (hintEl) hintEl.textContent = 'Carregado da pesquisa PDV';
       recalcCard04Client();
       renderPricingRegionalComparison();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -9558,9 +9715,34 @@
       renderPricingRegionalComparison();
     }
 
+    function computePricingResearchStats() {
+      const n = pricingResearchItems.length;
+      if (!n) return { count: 0, avgVenda: 0, avgPdv: 0, avgMg: 0, avgMk: 0, alertCount: 0 };
+      let sumVenda = 0, sumPdv = 0, sumMg = 0, sumMk = 0, validCalc = 0, alertCount = 0;
+      pricingResearchItems.forEach(r => {
+        sumVenda += Number(r.custo || 0);
+        sumPdv += Number(r.pdv || 0);
+        if (r.custo > 0 && r.pdv > 0) {
+          sumMg += Number(r.margem || 0);
+          sumMk += Number(r.markup || 0);
+          validCalc++;
+          if (r.margem < 20) alertCount++;
+        }
+      });
+      return {
+        count: n,
+        avgVenda: sumVenda / n,
+        avgPdv: sumPdv / n,
+        avgMg: validCalc > 0 ? (sumMg / validCalc) : 0,
+        avgMk: validCalc > 0 ? (sumMk / validCalc) : 0,
+        alertCount
+      };
+    }
+
     function renderPricingResearchTable() {
       const tbody = document.getElementById('tbody-prc-research');
       const badge = document.getElementById('prc-list-count-badge');
+      const sumStrip = document.getElementById('prc-research-summary-strip');
       if (!tbody) return;
 
       if (badge) {
@@ -9568,12 +9750,33 @@
       }
 
       if (pricingResearchItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-stone-400 font-semibold">Nenhum registro de pesquisa ainda. Preencha os campos acima ou clique no botão <strong>+</strong> em qualquer card.</td></tr>';
+        if (sumStrip) sumStrip.classList.add('hidden');
+        tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-stone-400 font-semibold">Nenhum registro de pesquisa ainda. Preencha os campos acima ou clique no botão <strong>+</strong> em qualquer card.</td></tr>';
         return;
       }
 
+      const stAll = computePricingResearchStats();
+      if (sumStrip) {
+        sumStrip.classList.remove('hidden');
+        const elV = document.getElementById('prc-sum-avg-venda');
+        const elP = document.getElementById('prc-sum-avg-pdv');
+        const elMg = document.getElementById('prc-sum-avg-mg');
+        const elMk = document.getElementById('prc-sum-avg-mk');
+        const elAl = document.getElementById('prc-sum-alerts');
+        if (elV) elV.textContent = fmtBRL(stAll.avgVenda);
+        if (elP) elP.textContent = fmtBRL(stAll.avgPdv);
+        if (elMg) elMg.textContent = fmtPct(stAll.avgMg);
+        if (elMk) elMk.textContent = fmtPct(stAll.avgMk);
+        if (elAl) {
+          elAl.textContent = stAll.alertCount > 0 ? `${stAll.alertCount} ${stAll.alertCount === 1 ? 'item' : 'itens'}` : '0 alertas';
+          elAl.className = `text-sm font-black ${stAll.alertCount > 0 ? 'text-amber-700' : 'text-cg_green'}`;
+        }
+      }
+
       tbody.innerHTML = pricingResearchItems.map(r => {
-        const mgColor = r.margem >= 30 ? 'text-cg_green font-black' : (r.margem >= 20 ? 'text-emerald-700 font-bold' : (r.margem >= 0 ? 'text-amber-700 font-bold' : 'text-red-600 font-black'));
+        const hasBoth = (r.custo > 0 && r.pdv > 0);
+        const st = getClientPdvMarginStatus(r.margem, hasBoth);
+        const mgColor = r.margem > 40 ? 'text-sky-700 font-black' : (r.margem >= 20 ? 'text-cg_green font-black' : (r.margem >= 0 ? 'text-amber-700 font-bold' : 'text-red-600 font-black'));
         return `
           <tr class="hover:bg-stone-50 transition-colors">
             <td class="p-2.5 whitespace-nowrap text-stone-500 font-semibold">${r.data_br} <span class="text-[10px]">${r.hora_br}</span></td>
@@ -9587,7 +9790,10 @@
             <td class="p-2.5 text-right whitespace-nowrap ${mgColor}">${fmtPct(r.margem)}</td>
             <td class="p-2.5 text-right whitespace-nowrap font-bold text-cg_dark">${fmtPct(r.markup)}</td>
             <td class="p-2.5 text-center whitespace-nowrap">
-              <button type="button" onclick="loadPricingEntryIntoCalculators(${r.id})" title="Simular no Card 05" class="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-cg_dark font-bold text-[10px] mr-1">Simular</button>
+              <span class="px-2 py-0.5 rounded-full text-[9px] ${st.pillClass}">${st.pillText}</span>
+            </td>
+            <td class="p-2.5 text-center whitespace-nowrap">
+              <button type="button" onclick="loadPricingEntryIntoCalculators(${r.id})" title="Simular no Card 04" class="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-cg_dark font-bold text-[10px] mr-1">Simular</button>
               <button type="button" onclick="removePricingResearchEntry(${r.id})" title="Excluir" class="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-600 font-bold text-[10px]">✕</button>
             </td>
           </tr>
@@ -9600,23 +9806,27 @@
         alert('Não há registros na Pesquisa de Preço para exportar.');
         return;
       }
-      const header = ['Data', 'Hora', 'Cliente_Loja', 'Produto', 'Custo_Cliente', 'Preco_PDV', 'Margem_Cliente_Pct', 'Markup_Cliente_Pct', 'Observacao'];
-      const lines = [header.join(';')].concat(pricingResearchItems.map(r => [
-        r.data_br,
-        r.hora_br,
-        `"${String(r.cliente).replace(/"/g, '""')}"`,
-        `"${String(r.produto).replace(/"/g, '""')}"`,
-        fmtNumBR(r.custo, 2),
-        fmtNumBR(r.pdv, 2),
-        fmtNumBR(r.margem, 2),
-        fmtNumBR(r.markup, 2),
-        `"${String(r.obs || '').replace(/"/g, '""')}"`
-      ].join(';')));
+      const header = ['Data', 'Hora', 'Cliente_Loja', 'Produto', 'Preco_Vendido_Cliente', 'Preco_Gondola_PDV', 'Margem_Cliente_Pct', 'Markup_Cliente_Pct', 'Status_Margem_PDV', 'Observacao'];
+      const lines = [header.join(';')].concat(pricingResearchItems.map(r => {
+        const st = getClientPdvMarginStatus(r.margem, r.custo > 0 && r.pdv > 0);
+        return [
+          r.data_br,
+          r.hora_br,
+          `"${String(r.cliente).replace(/"/g, '""')}"`,
+          `"${String(r.produto).replace(/"/g, '""')}"`,
+          fmtNumBR(r.custo, 2),
+          fmtNumBR(r.pdv, 2),
+          fmtNumBR(r.margem, 2),
+          fmtNumBR(r.markup, 2),
+          `"${st.pillText}"`,
+          `"${String(r.obs || '').replace(/"/g, '""')}"`
+        ].join(';');
+      }));
 
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Pesquisa_Preco_Casagrande_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Pesquisa_Preco_PDV_Casagrande_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
     }
 
@@ -9625,18 +9835,29 @@
         alert('Registre pelo menos um item na Pesquisa de Preço para copiar.');
         return;
       }
-      const lines = ['*📋 PESQUISA DE PREÇO & MARGEM PDV — CASAGRANDE*', ''];
+      const stAll = computePricingResearchStats();
+      const dtNow = getBrasiliaDateTimeParts(new Date());
+      const lines = [
+        '*📋 RELATÓRIO DE PESQUISA PDV & MARGEM CLIENTE — CASAGRANDE*',
+        `📅 Emissão: ${dtNow.data_br} às ${dtNow.hora_br.slice(0, 5)} | Itens: *${stAll.count}*`,
+        `📊 Média Vendido: *${fmtBRL(stAll.avgVenda)}* | Média Gôndola: *${fmtBRL(stAll.avgPdv)}*`,
+        `📈 Margem Média PDV: *${fmtPct(stAll.avgMg)}* | Markup Médio: *${fmtPct(stAll.avgMk)}*`,
+        stAll.alertCount > 0 ? `⚠️ Atenção: *${stAll.alertCount}* ${stAll.alertCount === 1 ? 'item com margem abaixo de 20%' : 'itens com margem abaixo de 20%'}` : '✅ Todos os itens com margem saudável (≥20%)',
+        '────────────────────',
+        ''
+      ];
       pricingResearchItems.forEach((r, idx) => {
+        const st = getClientPdvMarginStatus(r.margem, r.custo > 0 && r.pdv > 0);
         lines.push(`*${idx + 1}. ${r.produto}*`);
         lines.push(`🏪 Loja: ${r.cliente} (${r.data_br})`);
-        lines.push(`💵 Custo: ${fmtBRL(r.custo)} | 🏷️ PDV: *${fmtBRL(r.pdv)}*`);
-        lines.push(`📈 Margem Cliente: *${fmtPct(r.margem)}* | Markup: *${fmtPct(r.markup)}*`);
+        lines.push(`💵 Preço Vendido: ${fmtBRL(r.custo)} | 🏷️ Gôndola PDV: *${fmtBRL(r.pdv)}*`);
+        lines.push(`📊 Margem Cliente: *${fmtPct(r.margem)}* (${st.whatsTag}) | Markup: *${fmtPct(r.markup)}*`);
         if (r.obs) lines.push(`📝 Obs: ${r.obs}`);
         lines.push('');
       });
       const text = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => alert('Resumo copiado para colar no WhatsApp!'));
+        navigator.clipboard.writeText(text).then(() => alert('Relatório PDV copiado para colar no WhatsApp!'));
       } else {
         prompt('Copie o texto abaixo:', text);
       }
