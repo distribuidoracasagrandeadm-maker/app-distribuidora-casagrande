@@ -370,7 +370,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 41</p>
+          <p id="app-version-label">Versão 42</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -1141,80 +1141,138 @@
       <div class="card p-5">
         <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div class="flex-1">
-            <h3 class="text-sm font-black text-cg_dark uppercase">📋 DRE Gerencial &amp; Fluxo de Caixa</h3>
-            <p id="dre-subtitle" class="text-xs text-stone-500 mt-0.5">Apuração integrada baseada no faturamento selecionado.</p>
+            <h3 class="text-sm font-black text-cg_dark uppercase">📋 DRE Gerencial &amp; Fluxo Financeiro (Jan–Out/2026)</h3>
+            <p id="dre-subtitle" class="text-xs text-stone-500 mt-0.5">Apuração Financeira Oficial (Contas a Receber &amp; Contas a Pagar por Vencimento • Jan a Out/2026).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold shrink-0">
             <select id="dre-ano" onchange="renderAdmin()" class="border border-stone-300 rounded-lg px-2 py-1.5 bg-white"><option value="TODOS">Consolidado Anos</option><option value="2025">2025</option><option value="2026" selected>2026</option></select>
-            <select id="dre-mes" onchange="renderAdmin()" class="border border-stone-300 rounded-lg px-2 py-1.5 bg-white"><option value="TODOS" selected>Todos os Meses</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select>
+            <select id="dre-mes" onchange="renderAdmin()" class="border border-stone-300 rounded-lg px-2 py-1.5 bg-white"><option value="TODOS" selected>Todos os Meses (Jan–Out)</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 text-xs">
           <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
-            <p class="text-stone-500 font-bold uppercase">Contas a Receber (2026)</p>
-            <p class="text-lg font-black text-cg_dark mt-0.5">R$ 1.199.459,99</p>
-            <p class="text-[11px] text-cg_green font-bold">Recebido: R$ 1.179.725,47 • Aberto: R$ 19.734,52</p>
+            <p id="dre-card-rec-title" class="text-stone-500 font-bold uppercase">Contas a Receber Operacional (Jan–Out/26)</p>
+            <p id="dre-card-rec" class="text-lg font-black text-cg_dark mt-0.5">R$ 1.037.851,61</p>
+            <p id="dre-card-rec-sub" class="text-[11px] text-cg_green font-bold">Recebido: R$ 1.001.266,67 • Aberto: R$ 22.486,07</p>
           </div>
           <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
-            <p class="text-stone-500 font-bold uppercase">Contas a Pagar (2026)</p>
-            <p class="text-lg font-black text-cg_dark mt-0.5">R$ 1.424.859,85</p>
-            <p class="text-[11px] text-red-600 font-bold">Pago: R$ 1.258.116,76 • Aberto: R$ 166.743,09</p>
+            <p id="dre-card-pag-title" class="text-stone-500 font-bold uppercase">Contas a Pagar Operacional (Jan–Out/26)</p>
+            <p id="dre-card-pag" class="text-lg font-black text-cg_dark mt-0.5">R$ 1.327.269,40</p>
+            <p id="dre-card-pag-sub" class="text-[11px] text-red-600 font-bold">Pago: R$ 1.271.515,35 • Aberto: R$ 55.875,85</p>
           </div>
           <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
-            <p class="text-stone-500 font-bold uppercase">Economia Nova Comissão</p>
-            <p class="text-lg font-black text-cg_green mt-0.5">R$ 10.435,06 vs R$ 11.860,00</p>
-            <p class="text-[11px] text-stone-500">Trava de margem poupou R$ 3.858,65 em Mar/Abr</p>
+            <p id="dre-card-res-title" class="text-stone-500 font-bold uppercase">Resultado Operacional vs. Geral</p>
+            <p id="dre-card-res" class="text-lg font-black text-red-600 mt-0.5">- R$ 289.417,79</p>
+            <p id="dre-card-res-sub" class="text-[11px] text-stone-600 font-bold">Com Empréstimos/Transf.: - R$ 159.544,62</p>
           </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto mb-5">
           <table class="w-full text-left text-xs">
             <thead>
               <tr class="bg-cg_dark text-white">
                 <th class="p-2.5">Conta / Linha do DRE Gerencial (2026)</th>
                 <th class="p-2.5 text-right">Valor Apurado (R$)</th>
-                <th class="p-2.5 text-right">% sobre Faturamento</th>
+                <th class="p-2.5 text-right">% Rec. Líquida</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-stone-200 font-semibold">
               <tr class="bg-stone-50 font-black text-cg_dark">
-                <td class="p-2.5">(=) Faturamento Bruto de Vendas</td>
-                <td id="dre-fat" class="p-2.5 text-right">R$ 1.134.462,59</td>
-                <td class="p-2.5 text-right">100,0%</td>
+                <td class="p-2.5">(=) Receita Operacional Bruta (Vendas, Títulos e Reembolsos)</td>
+                <td id="dre-fat" class="p-2.5 text-right">R$ 1.037.849,47</td>
+                <td id="dre-fat-p" class="p-2.5 text-right">101,5%</td>
+              </tr>
+              <tr id="row-dre-ded">
+                <td class="p-2.5">(-) Deduções da Receita (Devoluções, Bonificações e Acordos)</td>
+                <td id="dre-ded" class="p-2.5 text-right text-red-600">- R$ 15.594,56</td>
+                <td id="dre-ded-p" class="p-2.5 text-right text-red-600">1,5%</td>
+              </tr>
+              <tr id="row-dre-recliq" class="bg-stone-100/80 font-black text-cg_dark">
+                <td class="p-2.5">(=) Receita Operacional Líquida</td>
+                <td id="dre-rec-liq" class="p-2.5 text-right">R$ 1.022.254,91</td>
+                <td id="dre-rec-liq-p" class="p-2.5 text-right">100,0%</td>
               </tr>
               <tr>
-                <td class="p-2.5">(-) CMV Contábil (Pagamentos a Fornecedores)</td>
-                <td id="dre-cmv" class="p-2.5 text-right text-red-600">- R$ 645.034,26</td>
-                <td id="dre-cmv-p" class="p-2.5 text-right text-red-600">52,9%</td>
+                <td class="p-2.5">(-) CMV — Custo das Mercadorias Vendidas (Produtos para Revenda)</td>
+                <td id="dre-cmv" class="p-2.5 text-right text-red-600">- R$ 722.018,52</td>
+                <td id="dre-cmv-p" class="p-2.5 text-right text-red-600">70,6%</td>
               </tr>
               <tr class="bg-emerald-50/60 font-black text-cg_green">
-                <td class="p-2.5">(=) Margem de Contribuição / Lucro Bruto Caixa</td>
-                <td id="dre-lb" class="p-2.5 text-right">R$ 489.428,33</td>
-                <td id="dre-lb-p" class="p-2.5 text-right">43,1%</td>
+                <td class="p-2.5">(=) Margem de Contribuição / Lucro Bruto</td>
+                <td id="dre-lb" class="p-2.5 text-right">R$ 300.236,39</td>
+                <td id="dre-lb-p" class="p-2.5 text-right">29,4%</td>
               </tr>
               <tr>
-                <td class="p-2.5">(-) Despesas Operacionais (Folha, Frota, Combustível, etc)</td>
-                <td id="dre-opex" class="p-2.5 text-right text-red-600">- R$ 278.951,79</td>
-                <td id="dre-opex-p" class="p-2.5 text-right text-red-600">24,6%</td>
+                <td class="p-2.5">
+                  <div>(-) Despesas Operacionais (OPEX Total)</div>
+                  <div id="dre-opex-breakdown" class="text-[10px] font-normal text-stone-500 mt-0.5">Pessoal/Encargos: R$ 191.576,83 • Frota/Comb./Pedágio: R$ 54.732,63 • Adm./Sistemas/Com.: R$ 74.464,46</div>
+                </td>
+                <td id="dre-opex" class="p-2.5 text-right text-red-600 align-top">- R$ 320.773,92</td>
+                <td id="dre-opex-p" class="p-2.5 text-right text-red-600 align-top">31,4%</td>
               </tr>
               <tr>
-                <td class="p-2.5">(-) Impostos e Tributos (DARE, ICMS, PIS/COFINS, DAS)</td>
-                <td id="dre-imp" class="p-2.5 text-right text-red-600">- R$ 81.558,79</td>
-                <td id="dre-imp-p" class="p-2.5 text-right text-red-600">7,2%</td>
+                <td class="p-2.5">(-) Impostos e Tributos (DARE, ICMS, COFINS, DAS, PIS, Prefeitura)</td>
+                <td id="dre-imp" class="p-2.5 text-right text-red-600">- R$ 90.221,40</td>
+                <td id="dre-imp-p" class="p-2.5 text-right text-red-600">8,8%</td>
               </tr>
               <tr>
-                <td class="p-2.5">(-) Despesas Financeiras (Tarifas, Juros, IOF)</td>
-                <td id="dre-fin" class="p-2.5 text-right text-red-600">- R$ 159.348,66</td>
-                <td id="dre-fin-p" class="p-2.5 text-right text-red-600">14,0%</td>
+                <td class="p-2.5">
+                  <div>(-) Despesas Financeiras Líquidas (Tarifas, Juros, Desc. Títulos, IOF)</div>
+                  <div id="dre-fin-note" class="text-[10px] font-normal text-stone-500 mt-0.5">Inclui Tarifa Plano de R$ 98.227,74 em Jan/26 (sem este item: R$ 80.431,12 ou 7,9%)</div>
+                </td>
+                <td id="dre-fin" class="p-2.5 text-right text-red-600 align-top">- R$ 178.658,86</td>
+                <td id="dre-fin-p" class="p-2.5 text-right text-red-600 align-top">17,5%</td>
               </tr>
-              <tr class="bg-red-50 font-black text-red-700 text-sm">
-                <td class="p-2.5">(=) Resultado Líquido do Exercício</td>
-                <td id="dre-liq" class="p-2.5 text-right">- R$ 30.430,91</td>
-                <td id="dre-liq-p" class="p-2.5 text-right">-2,7%</td>
+              <tr id="row-dre-liq" class="bg-red-50 font-black text-red-700 text-sm">
+                <td class="p-2.5">(=) Resultado Operacional Líquido (DRE)</td>
+                <td id="dre-liq" class="p-2.5 text-right">- R$ 289.417,79</td>
+                <td id="dre-liq-p" class="p-2.5 text-right">-28,3%</td>
+              </tr>
+              <tr id="row-dre-naoop" class="bg-stone-50 text-stone-600">
+                <td class="p-2.5">
+                  <div>(+/-) Movimentações Não-Operacionais (Empréstimos, Transf. e Dist. Lucros)</div>
+                  <div id="dre-naoop-breakdown" class="text-[10px] font-normal text-stone-500 mt-0.5">Empréstimos Entr.: R$ 273.537,77 | Saídas Emp.: -R$ 138.170,95 | Dist. Lucros: -R$ 15.493,65 | Transf. Líq.: R$ 10.000,00</div>
+                </td>
+                <td id="dre-naoop" class="p-2.5 text-right font-bold text-cg_green align-top">+ R$ 129.873,17</td>
+                <td id="dre-naoop-p" class="p-2.5 text-right text-stone-500 align-top">—</td>
+              </tr>
+              <tr id="row-dre-geral" class="bg-stone-100 font-black text-cg_dark">
+                <td class="p-2.5">(=) Resultado Geral Consolidado (Operacional + Não-Operacional)</td>
+                <td id="dre-geral" class="p-2.5 text-right text-red-700">- R$ 159.544,62</td>
+                <td id="dre-geral-p" class="p-2.5 text-right text-stone-500">—</td>
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="border-t border-stone-200 pt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h4 class="text-xs font-black text-cg_dark uppercase">📅 Evolução Mensal do DRE Gerencial (Janeiro a Outubro de 2026)</h4>
+            <span class="text-[10px] font-bold text-stone-500">Clique em um mês para filtrar o DRE acima</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-[11px] whitespace-nowrap">
+              <thead>
+                <tr class="bg-stone-800 text-white">
+                  <th class="p-2">Mês</th>
+                  <th class="p-2 text-right">Rec. Bruta</th>
+                  <th class="p-2 text-right">Deduções</th>
+                  <th class="p-2 text-right">Rec. Líquida</th>
+                  <th class="p-2 text-right">CMV</th>
+                  <th class="p-2 text-right">Lucro Bruto</th>
+                  <th class="p-2 text-right">MB %</th>
+                  <th class="p-2 text-right">OPEX</th>
+                  <th class="p-2 text-right">Impostos</th>
+                  <th class="p-2 text-right">Desp. Fin.</th>
+                  <th class="p-2 text-right">Res. Operac.</th>
+                  <th class="p-2 text-right">ML %</th>
+                  <th class="p-2 text-right">Res. Geral</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-dre-mensal" class="divide-y divide-stone-200 font-semibold"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -2211,7 +2269,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '41';
+    const APP_VERSION = '42';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -4774,41 +4832,223 @@
       renderAdmin();
     }
 
+    const DRE_FINANCEIRO_2026 = [{"ano":"2026","mes":"01","ym":"2026-01","label":"Jan/26","nome":"Janeiro","rec_vendas":44028.33,"rec_titulos":0.0,"rec_reemb":7340.75,"rec_bruta":51369.08,"ded_rec":0.0,"rec_liq":51369.08,"cmv":45295.58,"lucro_bruto":6073.5,"opex_pessoal":18403.55,"opex_frota":5269.19,"opex_adm":9514.36,"opex_total":33187.1,"impostos":2395.09,"fin_desp":99781.6,"rec_fin":1.08,"fin_liq":99780.52,"res_op":-129289.21,"emp_in":91537.77,"emp_out":633.18,"dist_lucros":2000.0,"transf_in":11629.97,"transf_out":1629.97,"nao_op_liq":98904.59,"res_geral":-30384.62,"op_rec_orig":51370.16,"op_rec_pago":51334.6,"op_rec_aberto":0.0,"op_pag_orig":180659.37,"op_pag_pago":180805.71,"op_pag_aberto":0.0,"tot_rec_orig":154537.9,"tot_rec_pago":154502.34,"tot_rec_aberto":0.0,"tot_pag_orig":184922.52,"tot_pag_pago":183068.86,"tot_pag_aberto":2000.0},{"ano":"2026","mes":"02","ym":"2026-02","label":"Fev/26","nome":"Fevereiro","rec_vendas":50163.18,"rec_titulos":0.0,"rec_reemb":24.2,"rec_bruta":50187.38,"ded_rec":991.3,"rec_liq":49196.08,"cmv":44724.12,"lucro_bruto":4471.96,"opex_pessoal":43332.89,"opex_frota":8032.86,"opex_adm":4425.33,"opex_total":55791.08,"impostos":2723.94,"fin_desp":5424.54,"rec_fin":0.03,"fin_liq":5424.51,"res_op":-59467.57,"emp_in":50000.0,"emp_out":91537.77,"dist_lucros":2608.27,"transf_in":25000.0,"transf_out":25000.0,"nao_op_liq":-44146.04,"res_geral":-103613.61,"op_rec_orig":50187.41,"op_rec_pago":49603.3,"op_rec_aberto":199.5,"op_pag_orig":109654.98,"op_pag_pago":85955.09,"op_pag_aberto":23923.1,"tot_rec_orig":125187.41,"tot_rec_pago":124603.3,"tot_rec_aberto":199.5,"tot_pag_orig":228801.02,"tot_pag_pago":133665.27,"tot_pag_aberto":95358.96},{"ano":"2026","mes":"03","ym":"2026-03","label":"Mar/26","nome":"Março","rec_vendas":50929.51,"rec_titulos":0.0,"rec_reemb":24.2,"rec_bruta":50953.71,"ded_rec":368.75,"rec_liq":50584.96,"cmv":1713.0,"lucro_bruto":48871.96,"opex_pessoal":12770.87,"opex_frota":5677.84,"opex_adm":6279.96,"opex_total":24728.67,"impostos":7759.09,"fin_desp":4907.05,"rec_fin":0.07,"fin_liq":4906.98,"res_op":11477.22,"emp_in":0.0,"emp_out":5750.0,"dist_lucros":0.0,"transf_in":28740.0,"transf_out":28740.0,"nao_op_liq":-5750.0,"res_geral":5727.22,"op_rec_orig":50953.78,"op_rec_pago":49770.53,"op_rec_aberto":1100.0,"op_pag_orig":39476.56,"op_pag_pago":38939.52,"op_pag_aberto":525.92,"tot_rec_orig":79693.78,"tot_rec_pago":78510.53,"tot_rec_aberto":1100.0,"tot_pag_orig":73966.56,"tot_pag_pago":73429.52,"tot_pag_aberto":525.92},{"ano":"2026","mes":"04","ym":"2026-04","label":"Abr/26","nome":"Abril","rec_vendas":58484.81,"rec_titulos":1155.52,"rec_reemb":0.0,"rec_bruta":59640.33,"ded_rec":2241.85,"rec_liq":57398.48,"cmv":79690.73,"lucro_bruto":-22292.25,"opex_pessoal":16968.19,"opex_frota":6393.11,"opex_adm":6846.12,"opex_total":30207.42,"impostos":15784.39,"fin_desp":3955.75,"rec_fin":0.18,"fin_liq":3955.57,"res_op":-72239.63,"emp_in":0.0,"emp_out":5750.0,"dist_lucros":2000.0,"transf_in":18892.67,"transf_out":18892.67,"nao_op_liq":-7750.0,"res_geral":-79989.63,"op_rec_orig":59640.51,"op_rec_pago":58053.46,"op_rec_aberto":0.0,"op_pag_orig":131880.14,"op_pag_pago":129559.02,"op_pag_aberto":2279.5,"tot_rec_orig":78533.18,"tot_rec_pago":76946.13,"tot_rec_aberto":0.0,"tot_pag_orig":158522.81,"tot_pag_pago":148451.69,"tot_pag_aberto":10029.5},{"ano":"2026","mes":"05","ym":"2026-05","label":"Mai/26","nome":"Maio","rec_vendas":153541.17,"rec_titulos":613.94,"rec_reemb":24.2,"rec_bruta":154179.31,"ded_rec":3107.77,"rec_liq":151071.54,"cmv":81837.12,"lucro_bruto":69234.42,"opex_pessoal":13238.64,"opex_frota":4616.83,"opex_adm":5118.28,"opex_total":22973.75,"impostos":8753.89,"fin_desp":13781.33,"rec_fin":0.02,"fin_liq":13781.31,"res_op":23725.47,"emp_in":0.0,"emp_out":5750.0,"dist_lucros":2000.0,"transf_in":0.0,"transf_out":0.0,"nao_op_liq":-7750.0,"res_geral":15975.47,"op_rec_orig":154179.33,"op_rec_pago":151964.33,"op_rec_aberto":1234.74,"op_pag_orig":130453.86,"op_pag_pago":126379.34,"op_pag_aberto":3748.13,"tot_rec_orig":154179.33,"tot_rec_pago":151964.33,"tot_rec_aberto":1234.74,"tot_pag_orig":138203.86,"tot_pag_pago":126379.34,"tot_pag_aberto":11498.13},{"ano":"2026","mes":"06","ym":"2026-06","label":"Jun/26","nome":"Junho","rec_vendas":122044.09,"rec_titulos":4149.6,"rec_reemb":0.0,"rec_bruta":126193.69,"ded_rec":3302.36,"rec_liq":122891.33,"cmv":76536.0,"lucro_bruto":46355.33,"opex_pessoal":14344.01,"opex_frota":4191.0,"opex_adm":5458.89,"opex_total":23993.9,"impostos":11514.7,"fin_desp":8455.21,"rec_fin":0.04,"fin_liq":8455.17,"res_op":2391.56,"emp_in":0.0,"emp_out":5750.0,"dist_lucros":0.0,"transf_in":0.0,"transf_out":0.0,"nao_op_liq":-5750.0,"res_geral":-3358.44,"op_rec_orig":126193.73,"op_rec_pago":120607.07,"op_rec_aberto":3455.66,"op_pag_orig":123802.17,"op_pag_pago":118479.52,"op_pag_aberto":5322.61,"tot_rec_orig":126193.73,"tot_rec_pago":120607.07,"tot_rec_aberto":3455.66,"tot_pag_orig":129552.17,"tot_pag_pago":124229.52,"tot_pag_aberto":5322.61},{"ano":"2026","mes":"07","ym":"2026-07","label":"Jul/26","nome":"Julho","rec_vendas":106329.65,"rec_titulos":166.84,"rec_reemb":0.0,"rec_bruta":106496.49,"ded_rec":721.41,"rec_liq":105775.08,"cmv":112626.79,"lucro_bruto":-6851.71,"opex_pessoal":14169.1,"opex_frota":4535.43,"opex_adm":10066.52,"opex_total":28771.05,"impostos":10013.95,"fin_desp":6590.08,"rec_fin":0.17,"fin_liq":6589.91,"res_op":-52226.62,"emp_in":75000.0,"emp_out":5750.0,"dist_lucros":2000.0,"transf_in":0.0,"transf_out":0.0,"nao_op_liq":67250.0,"res_geral":15023.38,"op_rec_orig":106496.66,"op_rec_pago":104119.73,"op_rec_aberto":450.18,"op_pag_orig":158723.28,"op_pag_pago":155855.18,"op_pag_aberto":2900.11,"tot_rec_orig":181496.66,"tot_rec_pago":179119.73,"tot_rec_aberto":450.18,"tot_pag_orig":166473.28,"tot_pag_pago":161605.18,"tot_pag_aberto":4900.11},{"ano":"2026","mes":"08","ym":"2026-08","label":"Ago/26","nome":"Agosto","rec_vendas":161865.32,"rec_titulos":420.36,"rec_reemb":0.0,"rec_bruta":162285.68,"ded_rec":746.05,"rec_liq":161539.63,"cmv":93542.54,"lucro_bruto":67997.09,"opex_pessoal":21958.4,"opex_frota":5717.51,"opex_adm":9151.38,"opex_total":36827.29,"impostos":18060.65,"fin_desp":8841.79,"rec_fin":0.53,"fin_liq":8841.26,"res_op":4267.89,"emp_in":0.0,"emp_out":5750.0,"dist_lucros":1442.69,"transf_in":0.0,"transf_out":0.0,"nao_op_liq":-7192.69,"res_geral":-2924.8,"op_rec_orig":162286.21,"op_rec_pago":146965.46,"op_rec_aberto":11144.17,"op_pag_orig":158018.32,"op_pag_pago":151796.81,"op_pag_aberto":6200.44,"tot_rec_orig":162286.21,"tot_rec_pago":146965.46,"tot_rec_aberto":11144.17,"tot_pag_orig":165211.01,"tot_pag_pago":158989.5,"tot_pag_aberto":6200.44},{"ano":"2026","mes":"09","ym":"2026-09","label":"Set/26","nome":"Setembro","rec_vendas":134142.45,"rec_titulos":3209.32,"rec_reemb":0.0,"rec_bruta":137351.77,"ded_rec":2089.94,"rec_liq":135261.83,"cmv":109068.38,"lucro_bruto":26193.45,"opex_pessoal":13585.6,"opex_frota":5565.01,"opex_adm":12482.51,"opex_total":31633.12,"impostos":4184.34,"fin_desp":8302.53,"rec_fin":0.02,"fin_liq":8302.51,"res_op":-17926.52,"emp_in":0.0,"emp_out":5750.0,"dist_lucros":2000.0,"transf_in":0.0,"transf_out":0.0,"nao_op_liq":-7750.0,"res_geral":-25676.52,"op_rec_orig":137351.79,"op_rec_pago":132845.8,"op_rec_aberto":1862.27,"op_pag_orig":155278.31,"op_pag_pago":147799.36,"op_pag_aberto":7481.75,"tot_rec_orig":137351.79,"tot_rec_pago":132845.8,"tot_rec_aberto":1862.27,"tot_pag_orig":163028.31,"tot_pag_pago":153549.36,"tot_pag_aberto":9481.75},{"ano":"2026","mes":"10","ym":"2026-10","label":"Out/26","nome":"Outubro","rec_vendas":138189.45,"rec_titulos":1002.58,"rec_reemb":0.0,"rec_bruta":139192.03,"ded_rec":2025.13,"rec_liq":137166.9,"cmv":76984.26,"lucro_bruto":60182.64,"opex_pessoal":22805.58,"opex_frota":4733.85,"opex_adm":5121.11,"opex_total":32660.54,"impostos":9031.36,"fin_desp":18621.12,"rec_fin":0.0,"fin_liq":18621.12,"res_op":-130.38,"emp_in":57000.0,"emp_out":5750.0,"dist_lucros":1442.69,"transf_in":0.0,"transf_out":0.0,"nao_op_liq":49807.31,"res_geral":49676.93,"op_rec_orig":139192.03,"op_rec_pago":136002.39,"op_rec_aberto":3039.55,"op_pag_orig":139322.41,"op_pag_pago":135945.8,"op_pag_aberto":3494.29,"tot_rec_orig":196192.03,"tot_rec_pago":193002.39,"tot_rec_aberto":3039.55,"tot_pag_orig":146515.1,"tot_pag_pago":141695.8,"tot_pag_aberto":4936.98}];
+
+    function selectDreMonth(mes) {
+      const selAno = document.getElementById('dre-ano');
+      const selMes = document.getElementById('dre-mes');
+      if (selAno) selAno.value = '2026';
+      if (selMes) selMes.value = (selMes.value === mes) ? 'TODOS' : mes;
+      renderAdmin();
+    }
+
     function renderAdmin() {
-      
       const fAno = document.getElementById('dre-ano').value;
       const fMes = document.getElementById('dre-mes').value;
-      
-      const filtered = MONTHLY_RECORDS.filter(r => {
-        if (fAno !== 'TODOS' && r.ano !== fAno) return false;
-        if (fMes !== 'TODOS' && r.mes !== fMes) return false;
-        return true;
-      });
 
-      const totFat = filtered.reduce((s, r) => s + r.fat, 0);
-      const totCusto = filtered.reduce((s, r) => s + (r.custo || 0), 0);
-      const lb = totFat - totCusto;
-      
-      document.getElementById('dre-fat').textContent = fmtBRL(totFat);
-      document.getElementById('dre-cmv').textContent = '- ' + fmtBRL(totCusto);
-      document.getElementById('dre-cmv-p').textContent = fmtPct(totFat ? (totCusto/totFat)*100 : 0);
-      
-      document.getElementById('dre-lb').textContent = fmtBRL(lb);
-      document.getElementById('dre-lb-p').textContent = fmtPct(totFat ? (lb/totFat)*100 : 0);
-      
-      document.getElementById('dre-opex').textContent = 'Não disponível na base';
-      document.getElementById('dre-imp').textContent = 'Não disponível na base';
-      document.getElementById('dre-fin').textContent = 'Não disponível na base';
-      
-      const elLiq = document.getElementById('dre-liq');
-      elLiq.textContent = fmtBRL(lb);
-      elLiq.className = 'p-2.5 text-right font-black ' + (lb < 0 ? 'text-red-600' : 'text-cg_green');
-      
-      const elLiqP = document.getElementById('dre-liq-p');
-      elLiqP.textContent = fmtPct(totFat ? (lb/totFat)*100 : 0);
-      elLiqP.className = 'p-2.5 text-right font-black ' + (lb < 0 ? 'text-red-600' : 'text-cg_green');
-      
-      document.getElementById('dre-subtitle').textContent = `Apuração Oficial: Faturamento ${fmtBRL(totFat)} | Custo Total ${fmtBRL(totCusto)} | Lucro Bruto ${fmtBRL(lb)} (${filtered.length} meses).`;
+      const fmtSignedBRL = (v) => (v < 0 ? '- ' : '') + fmtBRL(Math.abs(v));
+      const fmtPlusMinusBRL = (v) => (v > 0 ? '+ ' : (v < 0 ? '- ' : '')) + fmtBRL(Math.abs(v));
+
+      const hasFin2026 = (fAno === '2026') && (fMes === 'TODOS' || DRE_FINANCEIRO_2026.some(r => r.mes === fMes));
+
+      if (hasFin2026) {
+        const list = fMes === 'TODOS'
+          ? DRE_FINANCEIRO_2026
+          : DRE_FINANCEIRO_2026.filter(r => r.mes === fMes);
+
+        const sum = (k) => list.reduce((s, r) => s + (r[k] || 0), 0);
+        const recBruta = sum('rec_bruta');
+        const dedRec = sum('ded_rec');
+        const recLiq = sum('rec_liq');
+        const cmv = sum('cmv');
+        const lb = sum('lucro_bruto');
+        const opexPessoal = sum('opex_pessoal');
+        const opexFrota = sum('opex_frota');
+        const opexAdm = sum('opex_adm');
+        const opex = sum('opex_total');
+        const imp = sum('impostos');
+        const fin = sum('fin_liq');
+        const resOp = sum('res_op');
+        const empIn = sum('emp_in');
+        const empOut = sum('emp_out');
+        const distLucros = sum('dist_lucros');
+        const transfLiq = sum('transf_in') - sum('transf_out');
+        const naoOp = sum('nao_op_liq');
+        const resGeral = sum('res_geral');
+
+        const opRecOrig = sum('op_rec_orig');
+        const opRecPago = sum('op_rec_pago');
+        const opRecAberto = sum('op_rec_aberto');
+        const opPagOrig = sum('op_pag_orig');
+        const opPagPago = sum('op_pag_pago');
+        const opPagAberto = sum('op_pag_aberto');
+
+        const periodoLbl = fMes === 'TODOS' ? 'Jan–Out/26' : list[0].label;
+
+        document.getElementById('dre-card-rec-title').textContent = `Contas a Receber Operacional (${periodoLbl})`;
+        document.getElementById('dre-card-rec').textContent = fmtBRL(opRecOrig);
+        document.getElementById('dre-card-rec-sub').textContent = `Recebido: ${fmtBRL(opRecPago)} • Aberto: ${fmtBRL(opRecAberto)}`;
+
+        document.getElementById('dre-card-pag-title').textContent = `Contas a Pagar Operacional (${periodoLbl})`;
+        document.getElementById('dre-card-pag').textContent = fmtBRL(opPagOrig);
+        document.getElementById('dre-card-pag-sub').textContent = `Pago: ${fmtBRL(opPagPago)} • Aberto: ${fmtBRL(opPagAberto)}`;
+
+        document.getElementById('dre-card-res-title').textContent = `Resultado Operacional (${periodoLbl})`;
+        const elCardRes = document.getElementById('dre-card-res');
+        elCardRes.textContent = fmtSignedBRL(resOp);
+        elCardRes.className = 'text-lg font-black mt-0.5 ' + (resOp < 0 ? 'text-red-600' : 'text-cg_green');
+        document.getElementById('dre-card-res-sub').textContent = `Com Empréstimos/Transf.: ${fmtSignedBRL(resGeral)}`;
+
+        document.getElementById('row-dre-ded').style.display = '';
+        document.getElementById('row-dre-recliq').style.display = '';
+        document.getElementById('row-dre-naoop').style.display = '';
+        document.getElementById('row-dre-geral').style.display = '';
+
+        document.getElementById('dre-fat').textContent = fmtBRL(recBruta);
+        document.getElementById('dre-fat-p').textContent = fmtPct(recLiq ? (recBruta / recLiq) * 100 : 100);
+
+        document.getElementById('dre-ded').textContent = '- ' + fmtBRL(dedRec);
+        document.getElementById('dre-ded-p').textContent = fmtPct(recLiq ? (dedRec / recLiq) * 100 : 0);
+
+        document.getElementById('dre-rec-liq').textContent = fmtBRL(recLiq);
+        document.getElementById('dre-rec-liq-p').textContent = '100,0%';
+
+        document.getElementById('dre-cmv').textContent = '- ' + fmtBRL(cmv);
+        document.getElementById('dre-cmv-p').textContent = fmtPct(recLiq ? (cmv / recLiq) * 100 : 0);
+
+        document.getElementById('dre-lb').textContent = fmtSignedBRL(lb);
+        document.getElementById('dre-lb-p').textContent = fmtPct(recLiq ? (lb / recLiq) * 100 : 0);
+
+        document.getElementById('dre-opex').textContent = '- ' + fmtBRL(opex);
+        document.getElementById('dre-opex-p').textContent = fmtPct(recLiq ? (opex / recLiq) * 100 : 0);
+        document.getElementById('dre-opex-breakdown').textContent = `Pessoal/Encargos: ${fmtBRL(opexPessoal)} • Frota/Comb./Pedágio: ${fmtBRL(opexFrota)} • Adm./Sistemas/Com.: ${fmtBRL(opexAdm)}`;
+
+        document.getElementById('dre-imp').textContent = '- ' + fmtBRL(imp);
+        document.getElementById('dre-imp-p').textContent = fmtPct(recLiq ? (imp / recLiq) * 100 : 0);
+
+        document.getElementById('dre-fin').textContent = '- ' + fmtBRL(fin);
+        document.getElementById('dre-fin-p').textContent = fmtPct(recLiq ? (fin / recLiq) * 100 : 0);
+        document.getElementById('dre-fin-note').style.display = (fMes === 'TODOS' || fMes === '01') ? '' : 'none';
+
+        const rowLiq = document.getElementById('row-dre-liq');
+        rowLiq.className = 'font-black text-sm ' + (resOp < 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-cg_green');
+        const elLiq = document.getElementById('dre-liq');
+        elLiq.textContent = fmtSignedBRL(resOp);
+        elLiq.className = 'p-2.5 text-right font-black ' + (resOp < 0 ? 'text-red-700' : 'text-cg_green');
+
+        const elLiqP = document.getElementById('dre-liq-p');
+        elLiqP.textContent = fmtPct(recLiq ? (resOp / recLiq) * 100 : 0);
+        elLiqP.className = 'p-2.5 text-right font-black ' + (resOp < 0 ? 'text-red-700' : 'text-cg_green');
+
+        const elNaoOp = document.getElementById('dre-naoop');
+        elNaoOp.textContent = fmtPlusMinusBRL(naoOp);
+        elNaoOp.className = 'p-2.5 text-right font-bold align-top ' + (naoOp < 0 ? 'text-red-600' : 'text-cg_green');
+        document.getElementById('dre-naoop-breakdown').textContent = `Empréstimos Entr.: ${fmtBRL(empIn)} | Saídas Emp.: -${fmtBRL(empOut)} | Dist. Lucros: -${fmtBRL(distLucros)} | Transf. Líq.: ${fmtPlusMinusBRL(transfLiq)}`;
+
+        const elGeral = document.getElementById('dre-geral');
+        elGeral.textContent = fmtSignedBRL(resGeral);
+        elGeral.className = 'p-2.5 text-right font-black ' + (resGeral < 0 ? 'text-red-700' : 'text-cg_green');
+
+        document.getElementById('dre-subtitle').textContent = `Apuração Financeira (${periodoLbl}): Rec. Líquida ${fmtBRL(recLiq)} | Lucro Bruto ${fmtSignedBRL(lb)} | Res. Operacional ${fmtSignedBRL(resOp)} (${list.length} ${list.length === 1 ? 'mês' : 'meses'}).`;
+      } else {
+        const filtered = MONTHLY_RECORDS.filter(r => {
+          if (fAno !== 'TODOS' && r.ano !== fAno) return false;
+          if (fMes !== 'TODOS' && r.mes !== fMes) return false;
+          return true;
+        });
+
+        const totFat = filtered.reduce((s, r) => s + r.fat, 0);
+        const totCusto = filtered.reduce((s, r) => s + (r.custo || 0), 0);
+        const lb = totFat - totCusto;
+
+        document.getElementById('row-dre-ded').style.display = 'none';
+        document.getElementById('row-dre-recliq').style.display = 'none';
+        document.getElementById('row-dre-naoop').style.display = 'none';
+        document.getElementById('row-dre-geral').style.display = 'none';
+
+        document.getElementById('dre-fat').textContent = fmtBRL(totFat);
+        document.getElementById('dre-fat-p').textContent = '100,0%';
+        document.getElementById('dre-cmv').textContent = '- ' + fmtBRL(totCusto);
+        document.getElementById('dre-cmv-p').textContent = fmtPct(totFat ? (totCusto / totFat) * 100 : 0);
+
+        document.getElementById('dre-lb').textContent = fmtSignedBRL(lb);
+        document.getElementById('dre-lb-p').textContent = fmtPct(totFat ? (lb / totFat) * 100 : 0);
+
+        document.getElementById('dre-opex').textContent = 'Base financeira até Out/26';
+        document.getElementById('dre-opex-p').textContent = '—';
+        document.getElementById('dre-opex-breakdown').textContent = 'Selecione 2026 (Jan a Out) para detalhamento financeiro completo';
+        document.getElementById('dre-imp').textContent = 'Base financeira até Out/26';
+        document.getElementById('dre-imp-p').textContent = '—';
+        document.getElementById('dre-fin').textContent = 'Base financeira até Out/26';
+        document.getElementById('dre-fin-p').textContent = '—';
+        document.getElementById('dre-fin-note').style.display = 'none';
+
+        const rowLiq = document.getElementById('row-dre-liq');
+        rowLiq.className = 'font-black text-sm ' + (lb < 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-cg_green');
+        const elLiq = document.getElementById('dre-liq');
+        elLiq.textContent = fmtSignedBRL(lb);
+        elLiq.className = 'p-2.5 text-right font-black ' + (lb < 0 ? 'text-red-600' : 'text-cg_green');
+
+        const elLiqP = document.getElementById('dre-liq-p');
+        elLiqP.textContent = fmtPct(totFat ? (lb / totFat) * 100 : 0);
+        elLiqP.className = 'p-2.5 text-right font-black ' + (lb < 0 ? 'text-red-600' : 'text-cg_green');
+
+        document.getElementById('dre-subtitle').textContent = `Apuração Comercial (NFs): Faturamento ${fmtBRL(totFat)} | Custo CMV ${fmtBRL(totCusto)} | Lucro Bruto ${fmtSignedBRL(lb)} (${filtered.length} meses).`;
+      }
+
+      const tbodyMensal = document.getElementById('tbody-dre-mensal');
+      if (tbodyMensal) {
+        const totM = DRE_FINANCEIRO_2026.reduce((acc, r) => {
+          ['rec_bruta','ded_rec','rec_liq','cmv','lucro_bruto','opex_total','impostos','fin_liq','res_op','res_geral'].forEach(k => {
+            acc[k] = (acc[k] || 0) + r[k];
+          });
+          return acc;
+        }, {});
+        const totMbPct = totM.rec_liq ? (totM.lucro_bruto / totM.rec_liq) * 100 : 0;
+        const totMlPct = totM.rec_liq ? (totM.res_op / totM.rec_liq) * 100 : 0;
+
+        const rowsHtml = DRE_FINANCEIRO_2026.map(r => {
+          const isSelected = (fAno === '2026' && fMes === r.mes);
+          const mbPct = r.rec_liq ? (r.lucro_bruto / r.rec_liq) * 100 : 0;
+          const mlPct = r.rec_liq ? (r.res_op / r.rec_liq) * 100 : 0;
+          return `
+            <tr onclick="selectDreMonth('${r.mes}')" class="cursor-pointer transition-colors ${isSelected ? 'bg-amber-100/90 font-black' : 'hover:bg-stone-100'}">
+              <td class="p-2 font-bold text-cg_dark">${r.label}</td>
+              <td class="p-2 text-right">${fmtBRL(r.rec_bruta)}</td>
+              <td class="p-2 text-right text-red-600">${r.ded_rec > 0 ? '-' + fmtBRL(r.ded_rec) : 'R$ 0,00'}</td>
+              <td class="p-2 text-right font-bold">${fmtBRL(r.rec_liq)}</td>
+              <td class="p-2 text-right text-red-600">-${fmtBRL(r.cmv)}</td>
+              <td class="p-2 text-right font-bold ${r.lucro_bruto < 0 ? 'text-red-600' : 'text-cg_green'}">${fmtSignedBRL(r.lucro_bruto)}</td>
+              <td class="p-2 text-right ${mbPct < 0 ? 'text-red-600' : 'text-cg_green'}">${fmtPct(mbPct)}</td>
+              <td class="p-2 text-right text-red-600">-${fmtBRL(r.opex_total)}</td>
+              <td class="p-2 text-right text-red-600">-${fmtBRL(r.impostos)}</td>
+              <td class="p-2 text-right text-red-600">-${fmtBRL(r.fin_liq)}</td>
+              <td class="p-2 text-right font-black ${r.res_op < 0 ? 'text-red-700' : 'text-cg_green'}">${fmtSignedBRL(r.res_op)}</td>
+              <td class="p-2 text-right font-bold ${mlPct < 0 ? 'text-red-700' : 'text-cg_green'}">${fmtPct(mlPct)}</td>
+              <td class="p-2 text-right font-bold ${r.res_geral < 0 ? 'text-red-600' : 'text-cg_green'}">${fmtSignedBRL(r.res_geral)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalRowHtml = `
+          <tr class="bg-cg_dark text-white font-black">
+            <td class="p-2">TOTAL (10M)</td>
+            <td class="p-2 text-right">${fmtBRL(totM.rec_bruta)}</td>
+            <td class="p-2 text-right text-red-300">-${fmtBRL(totM.ded_rec)}</td>
+            <td class="p-2 text-right">${fmtBRL(totM.rec_liq)}</td>
+            <td class="p-2 text-right text-red-300">-${fmtBRL(totM.cmv)}</td>
+            <td class="p-2 text-right text-emerald-300">${fmtSignedBRL(totM.lucro_bruto)}</td>
+            <td class="p-2 text-right text-emerald-300">${fmtPct(totMbPct)}</td>
+            <td class="p-2 text-right text-red-300">-${fmtBRL(totM.opex_total)}</td>
+            <td class="p-2 text-right text-red-300">-${fmtBRL(totM.impostos)}</td>
+            <td class="p-2 text-right text-red-300">-${fmtBRL(totM.fin_liq)}</td>
+            <td class="p-2 text-right ${totM.res_op < 0 ? 'text-red-300' : 'text-emerald-300'}">${fmtSignedBRL(totM.res_op)}</td>
+            <td class="p-2 text-right ${totMlPct < 0 ? 'text-red-300' : 'text-emerald-300'}">${fmtPct(totMlPct)}</td>
+            <td class="p-2 text-right ${totM.res_geral < 0 ? 'text-red-300' : 'text-emerald-300'}">${fmtSignedBRL(totM.res_geral)}</td>
+          </tr>
+        `;
+        tbodyMensal.innerHTML = rowsHtml + totalRowHtml;
+      }
 
       document.getElementById('tbody-adm-neg').innerHTML = NEG_CLIENTS.map(c => `
         <tr>
