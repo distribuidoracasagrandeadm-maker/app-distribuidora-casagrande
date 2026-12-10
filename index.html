@@ -370,7 +370,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 48</p>
+          <p id="app-version-label">Versão 49</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -1142,7 +1142,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-xs md:text-sm font-black uppercase text-cg_dark">🎯 Evolução Mês a Mês da Meta (2026)</h3>
-            <p class="text-[11px] text-stone-500">Acompanhamento mensalizado. Clique em um mês para atualizar metas, margem e comissão.</p>
+            <p class="text-[11px] text-stone-500">Acompanhamento mensalizado. Clique em um mês para atualizar metas, comissão pedido a pedido e campanhas.</p>
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="moveMetaCarousel(-1)" class="px-3 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-cg_dark font-black text-xs">◀</button>
@@ -1152,7 +1152,7 @@
         <div id="meta-carousel-cards" class="flex gap-3 overflow-x-auto no-scrollbar pb-2 pt-1"></div>
       </div>
 
-      <!-- TABELA OFICIAL DE METAS E COMISSÃO DO PERÍODO (SEM SOBREPOSIÇÃO) -->
+      <!-- TABELA OFICIAL DE METAS E COMISSÃO APURADA (PEDIDO A PEDIDO) -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         <div class="card p-4 border-l-4 border-l-cg_gold flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-2">
@@ -1172,8 +1172,8 @@
         <div class="flex flex-col gap-4 justify-between">
           <div class="card p-4 border-l-4 border-l-cg_green flex flex-col justify-center flex-1">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <p id="m-lbl-com" class="text-[11px] font-bold uppercase text-stone-500">Comissão do Período (MB Real)</p>
-              <span id="m-badge-com" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">Alíquota 1,5%</span>
+              <p id="m-lbl-com" class="text-[11px] font-bold uppercase text-stone-500">Comissão Pedido a Pedido</p>
+              <span id="m-badge-com" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">Taxa Efetiva 0,0%</span>
             </div>
             <p id="m-val-com" class="text-2xl font-black text-cg_green mt-1">R$ 0,00</p>
             <p id="m-sub-com" class="text-xs text-stone-600 mt-1">Calculando...</p>
@@ -1191,37 +1191,117 @@
         </div>
       </div>
 
-      <div class="card p-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <h3 class="text-sm font-black text-cg_dark">Tabela Oficial de Comissionamento por Pedido</h3>
-          <span id="m-faixa-ativa-lbl" class="text-[11px] font-bold text-stone-500">Faixa do período destacada abaixo</span>
+      <!-- TABELA OFICIAL DE COMISSIONAMENTO POR PEDIDO (DISTRIBUIÇÃO REAL POR FAIXA) -->
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-black text-cg_dark">Tabela Oficial de Comissionamento por Pedido</h3>
+            <p class="text-[11px] text-stone-500">Distribuição real dos pedidos do período por faixa de margem. Clique em uma faixa para filtrar os pedidos abaixo.</p>
+          </div>
+          <span id="m-faixa-ativa-lbl" class="text-[11px] font-bold text-stone-500">Soma pedido a pedido</span>
         </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 text-xs text-center">
-          <div id="com-faixa-0" class="p-3 rounded-xl bg-red-50 border border-red-200 transition-all">
+          <div id="com-faixa-0" onclick="toggleMetaCommBracket('0')" class="p-3 rounded-xl bg-red-50 border border-red-200 cursor-pointer hover:shadow-md transition-all">
             <p class="font-bold text-red-800">Abaixo de 15%</p>
-            <p class="text-lg font-black text-red-600 mt-1">0,0%</p>
+            <p class="text-lg font-black text-red-600 mt-0.5">0,0%</p>
             <p class="text-[10px] text-red-500">Trava de Margem</p>
+            <div class="mt-2 pt-1.5 border-t border-red-200/80 text-[10px]">
+              <strong id="bkt-0-ped" class="block text-red-900">0 pedidos</strong>
+              <span id="bkt-0-com" class="font-black text-red-700">R$ 0,00</span>
+            </div>
           </div>
-          <div id="com-faixa-05" class="p-3 rounded-xl bg-stone-100 border border-stone-200 transition-all">
+
+          <div id="com-faixa-05" onclick="toggleMetaCommBracket('05')" class="p-3 rounded-xl bg-stone-100 border border-stone-200 cursor-pointer hover:shadow-md transition-all">
             <p class="font-bold text-stone-700">15% a 15,99%</p>
-            <p class="text-lg font-black text-cg_dark mt-1">0,5%</p>
+            <p class="text-lg font-black text-cg_dark mt-0.5">0,5%</p>
             <p class="text-[10px] text-stone-500">Piso Mínimo</p>
+            <div class="mt-2 pt-1.5 border-t border-stone-300/80 text-[10px]">
+              <strong id="bkt-05-ped" class="block text-cg_dark">0 pedidos</strong>
+              <span id="bkt-05-com" class="font-black text-stone-700">R$ 0,00</span>
+            </div>
           </div>
-          <div id="com-faixa-10" class="p-3 rounded-xl bg-amber-50 border border-amber-200 transition-all">
+
+          <div id="com-faixa-10" onclick="toggleMetaCommBracket('10')" class="p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer hover:shadow-md transition-all">
             <p class="font-bold text-amber-900">16% a 19,99%</p>
-            <p class="text-lg font-black text-amber-700 mt-1">1,0%</p>
+            <p class="text-lg font-black text-amber-700 mt-0.5">1,0%</p>
             <p class="text-[10px] text-amber-700">Grandes Redes</p>
+            <div class="mt-2 pt-1.5 border-t border-amber-200/80 text-[10px]">
+              <strong id="bkt-10-ped" class="block text-amber-950">0 pedidos</strong>
+              <span id="bkt-10-com" class="font-black text-amber-800">R$ 0,00</span>
+            </div>
           </div>
-          <div id="com-faixa-15" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 transition-all">
+
+          <div id="com-faixa-15" onclick="toggleMetaCommBracket('15')" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer hover:shadow-md transition-all">
             <p class="font-bold text-emerald-900">20% a 24,99%</p>
-            <p class="text-lg font-black text-cg_green mt-1">1,5%</p>
+            <p class="text-lg font-black text-cg_green mt-0.5">1,5%</p>
             <p class="text-[10px] text-emerald-700">Meta Oficial (21%)</p>
+            <div class="mt-2 pt-1.5 border-t border-emerald-200/80 text-[10px]">
+              <strong id="bkt-15-ped" class="block text-emerald-950">0 pedidos</strong>
+              <span id="bkt-15-com" class="font-black text-cg_green">R$ 0,00</span>
+            </div>
           </div>
-          <div id="com-faixa-20" class="p-3 rounded-xl bg-cg_dark text-white border border-stone-800 transition-all">
+
+          <div id="com-faixa-20" onclick="toggleMetaCommBracket('20')" class="p-3 rounded-xl bg-cg_dark text-white border border-stone-800 cursor-pointer hover:shadow-md transition-all">
             <p class="font-bold text-cg_gold">25% ou Acima</p>
-            <p class="text-lg font-black text-white mt-1">2,0%</p>
+            <p class="text-lg font-black text-white mt-0.5">2,0%</p>
             <p class="text-[10px] text-stone-300">Reserva One &amp; Mix</p>
+            <div class="mt-2 pt-1.5 border-t border-stone-700 text-[10px]">
+              <strong id="bkt-20-ped" class="block text-white">0 pedidos</strong>
+              <span id="bkt-20-com" class="font-black text-cg_gold">R$ 0,00</span>
+            </div>
           </div>
+        </div>
+      </div>
+
+      <!-- EXTRATO DETALHADO: COMISSÃO PEDIDO A PEDIDO -->
+      <div class="card p-4 space-y-3 border-t-4 border-t-cg_green">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-black text-cg_dark">🧾 Extrato de Comissão Pedido a Pedido</h3>
+              <span id="meta-ord-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cg_dark text-cg_gold">0 pedidos • R$ 0,00</span>
+            </div>
+            <p class="text-[11px] text-stone-500 mt-0.5">Margem bruta, alíquota aplicada e comissão individual de cada venda no período selecionado.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="meta-ord-bracket-filter" onchange="onMetaOrdFilterChange()" class="border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-bold bg-white text-cg_dark focus:outline-none">
+              <option value="TODOS">Todas as Faixas</option>
+              <option value="COMISSIONADOS">Comissionados (≥ 15%)</option>
+              <option value="20">Faixa ≥ 25% (2,0%)</option>
+              <option value="15">Faixa 20–24,99% (1,5%)</option>
+              <option value="10">Faixa 16–19,99% (1,0%)</option>
+              <option value="05">Faixa 15–15,99% (0,5%)</option>
+              <option value="0">Travados &lt; 15% (0,0%)</option>
+            </select>
+            <select id="meta-ord-sort" onchange="onMetaOrdFilterChange()" class="border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-bold bg-white text-cg_dark focus:outline-none">
+              <option value="COMM_DESC">Maior Comissão</option>
+              <option value="DATE_DESC">Mais Recentes</option>
+              <option value="MB_DESC">Maior Margem %</option>
+              <option value="MB_ASC">Menor Margem %</option>
+            </select>
+            <input type="text" id="meta-ord-search" oninput="onMetaOrdFilterChange()" placeholder="Cliente ou Venda..." class="border border-stone-300 rounded-lg px-2.5 py-1 text-[11px] font-semibold w-40 bg-stone-50 focus:bg-white focus:outline-none focus:border-cg_rust" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-96 rounded-xl border border-stone-200">
+          <table class="w-full text-left text-xs bg-white">
+            <thead class="sticky top-0 bg-stone-100 shadow-sm z-10 text-stone-600 uppercase font-bold text-[10px]">
+              <tr>
+                <th class="p-2.5">Data</th>
+                <th class="p-2.5">Venda / NF</th>
+                <th class="p-2.5">Cliente</th>
+                <th class="p-2.5 text-right">Faturamento</th>
+                <th class="p-2.5 text-right">Lucro Bruto</th>
+                <th class="p-2.5 text-right">Margem %</th>
+                <th class="p-2.5 text-center">Alíquota</th>
+                <th class="p-2.5 text-right">Comissão</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-meta-orders-comm" class="divide-y divide-stone-100"></tbody>
+            <tfoot id="tfoot-meta-orders-comm" class="sticky bottom-0 bg-cg_dark text-white font-black text-[11px]"></tfoot>
+          </table>
         </div>
       </div>
     </section>
@@ -2477,7 +2557,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '48';
+    const APP_VERSION = '49';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -2503,6 +2583,142 @@
     }
 
     
+    let currentMetaOrdersList = [];
+    let currentMetaPeriodoLabel = '';
+
+    function getOrderCommissionBracket(mb, fat) {
+      if (!fat || fat <= 0) {
+        return { key: '0', aliq: 0, label: '0,0%', faixaTxt: 'Sem faturamento', badgeClass: 'bg-stone-100 text-stone-600' };
+      }
+      if (mb >= 25.0) {
+        return { key: '20', aliq: 0.020, label: '2,0%', faixaTxt: '25% ou Acima', badgeClass: 'bg-cg_dark text-cg_gold' };
+      }
+      if (mb >= 20.0) {
+        return { key: '15', aliq: 0.015, label: '1,5%', faixaTxt: '20% a 24,99%', badgeClass: 'bg-emerald-100 text-emerald-800' };
+      }
+      if (mb >= 16.0) {
+        return { key: '10', aliq: 0.010, label: '1,0%', faixaTxt: '16% a 19,99%', badgeClass: 'bg-amber-100 text-amber-800' };
+      }
+      if (mb >= 15.0) {
+        return { key: '05', aliq: 0.005, label: '0,5%', faixaTxt: '15% a 15,99%', badgeClass: 'bg-stone-200 text-stone-800' };
+      }
+      return { key: '0', aliq: 0.0, label: '0,0%', faixaTxt: 'Abaixo de 15%', badgeClass: 'bg-red-100 text-red-700' };
+    }
+
+    function toggleMetaCommBracket(key) {
+      const sel = document.getElementById('meta-ord-bracket-filter');
+      if (!sel) return;
+      sel.value = (sel.value === key) ? 'TODOS' : key;
+      renderMetaOrdersCommissionTable();
+      const tbl = document.getElementById('tbody-meta-orders-comm');
+      if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function onMetaOrdFilterChange() {
+      renderMetaOrdersCommissionTable();
+    }
+
+    function renderMetaOrdersCommissionTable() {
+      const tbody = document.getElementById('tbody-meta-orders-comm');
+      const tfoot = document.getElementById('tfoot-meta-orders-comm');
+      const badgeEl = document.getElementById('meta-ord-count-badge');
+      if (!tbody || !tfoot) return;
+
+      const bktFilter = document.getElementById('meta-ord-bracket-filter')?.value || 'TODOS';
+      const sortMode = document.getElementById('meta-ord-sort')?.value || 'COMM_DESC';
+      const searchQ = (document.getElementById('meta-ord-search')?.value || '').trim().toLowerCase();
+
+      // Highlight selected bracket card
+      ['0', '05', '10', '15', '20'].forEach(k => {
+        const card = document.getElementById(`com-faixa-${k}`);
+        if (!card) return;
+        if (bktFilter === k) {
+          card.classList.add('ring-2', 'ring-cg_rust', 'shadow-md', 'scale-[1.02]');
+        } else {
+          card.classList.remove('ring-2', 'ring-cg_rust', 'shadow-md', 'scale-[1.02]');
+        }
+      });
+
+      let filtered = currentMetaOrdersList.filter(o => {
+        if (bktFilter === 'COMISSIONADOS' && o.aliq <= 0) return false;
+        if (['0', '05', '10', '15', '20'].includes(bktFilter) && o.bktKey !== bktFilter) return false;
+        if (searchQ) {
+          const matchCli = String(o.cliente || '').toLowerCase().includes(searchQ) || String(o.cidade || '').toLowerCase().includes(searchQ);
+          const matchPed = String(o.numVenda || '').toLowerCase().includes(searchQ) || String(o.nf || '').toLowerCase().includes(searchQ);
+          if (!matchCli && !matchPed) return false;
+        }
+        return true;
+      });
+
+      filtered = [...filtered].sort((a, b) => {
+        if (sortMode === 'DATE_DESC') {
+          if (b.dt !== a.dt) return b.dt.localeCompare(a.dt);
+          return Number(b.numVenda) - Number(a.numVenda);
+        }
+        if (sortMode === 'MB_DESC') return b.mb - a.mb;
+        if (sortMode === 'MB_ASC') return a.mb - b.mb;
+        if (b.comissao !== a.comissao) return b.comissao - a.comissao;
+        return b.fat - a.fat;
+      });
+
+      const sumFat = filtered.reduce((s, o) => s + o.fat, 0);
+      const sumLucro = filtered.reduce((s, o) => s + o.lucro, 0);
+      const sumComm = filtered.reduce((s, o) => s + o.comissao, 0);
+      const avgMb = sumFat > 0 ? (sumLucro / sumFat) * 100 : 0;
+      const effTaxa = sumFat > 0 ? (sumComm / sumFat) * 100 : 0;
+
+      if (badgeEl) {
+        badgeEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'pedido' : 'pedidos'} • ${fmtBRL(sumComm)}`;
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-stone-400 font-semibold">Nenhum pedido encontrado neste filtro.</td></tr>';
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const dtBr = o.dt ? o.dt.split('-').reverse().join('/') : '—';
+        const mbColor = o.mb >= 25 ? 'text-cg_green font-black' : (o.mb >= 20 ? 'text-emerald-700 font-bold' : (o.mb >= 15 ? 'text-amber-700 font-bold' : 'text-red-600 font-black'));
+        const rowBg = o.aliq <= 0 ? 'bg-red-50/30 hover:bg-red-50/60' : 'hover:bg-stone-50';
+        const commTxt = o.comissao > 0
+          ? `<span class="font-black text-cg_green">${fmtBRL(o.comissao)}</span>`
+          : `<span class="font-bold text-red-500">R$ 0,00</span>`;
+
+        return `
+          <tr class="${rowBg} transition-colors">
+            <td class="p-2.5 whitespace-nowrap text-stone-600 font-semibold">${dtBr}</td>
+            <td class="p-2.5 whitespace-nowrap">
+              <strong class="text-cg_dark">Venda ${o.numVenda}</strong>
+              ${o.nf ? `<span class="block text-[10px] text-stone-400">${o.nf}</span>` : ''}
+            </td>
+            <td class="p-2.5">
+              <span class="font-bold text-cg_dark block truncate max-w-[230px]" title="${o.cliente}">${o.cliente}</span>
+              ${o.cidade ? `<span class="text-[10px] text-stone-400">${o.cidade}</span>` : ''}
+            </td>
+            <td class="p-2.5 text-right whitespace-nowrap font-bold text-cg_dark">${fmtBRL(o.fat)}</td>
+            <td class="p-2.5 text-right whitespace-nowrap ${o.lucro >= 0 ? 'text-stone-700' : 'text-red-600 font-bold'}">${fmtBRL(o.lucro)}</td>
+            <td class="p-2.5 text-right whitespace-nowrap ${mbColor}">${fmtPct(o.mb)}</td>
+            <td class="p-2.5 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${o.badgeClass}">${o.aliqLabel}</span>
+            </td>
+            <td class="p-2.5 text-right whitespace-nowrap">${commTxt}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="3" class="p-2.5">TOTAL FILTRADO (${filtered.length} pedidos)</td>
+          <td class="p-2.5 text-right whitespace-nowrap">${fmtBRL(sumFat)}</td>
+          <td class="p-2.5 text-right whitespace-nowrap">${fmtBRL(sumLucro)}</td>
+          <td class="p-2.5 text-right whitespace-nowrap text-cg_gold">${fmtPct(avgMb)}</td>
+          <td class="p-2.5 text-center whitespace-nowrap text-cg_gold">${fmtPct(effTaxa)}</td>
+          <td class="p-2.5 text-right whitespace-nowrap text-emerald-300 text-xs">${fmtBRL(sumComm)}</td>
+        </tr>
+      `;
+    }
+
     function renderMetas() {
       // 1. Obter Valores e Meses Selecionados
       let fAno = document.getElementById('meta-ano').value;
@@ -2518,6 +2734,9 @@
       const periodoLabel = (fMes === 'TODOS')
         ? `Consolidado ${fAno === 'TODOS' ? 'Geral' : fAno}`
         : `${nomesMeses[fMes] || fMes}/${anoFiltro}`;
+
+      currentMetaPeriodoLabel = periodoLabel;
+      currentMetaOrdersList = metaMesObj.ordersList || [];
 
       const lblPeriodoEl = document.getElementById('lbl-meta-periodo');
       if (lblPeriodoEl) {
@@ -2589,48 +2808,12 @@
         }
       }
 
-      // 4. Calcular Comissão Real do Período Selecionado com base na Margem Bruta Real (MONTHLY_RECORDS)
-      const mb = metaMesObj.mb;
-      let aliq = 0;
-      let fText = 'Abaixo de 15% (Trava)';
-      let activeFaixaId = 'com-faixa-0';
-      let badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-red-100 text-red-800';
-      let valColorClass = 'text-2xl font-black text-red-600 mt-1';
-
-      if (metaMesObj.realizado <= 0) {
-        aliq = 0;
-        fText = 'Sem faturamento no período';
-        activeFaixaId = '';
-        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-stone-600';
-        valColorClass = 'text-2xl font-black text-stone-500 mt-1';
-      } else if (mb >= 25) {
-        aliq = 0.020;
-        fText = '25% ou Acima';
-        activeFaixaId = 'com-faixa-20';
-        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-cg_dark text-cg_gold';
-        valColorClass = 'text-2xl font-black text-cg_green mt-1';
-      } else if (mb >= 20) {
-        aliq = 0.015;
-        fText = '20% a 24,99%';
-        activeFaixaId = 'com-faixa-15';
-        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800';
-        valColorClass = 'text-2xl font-black text-cg_green mt-1';
-      } else if (mb >= 16) {
-        aliq = 0.010;
-        fText = '16% a 19,99%';
-        activeFaixaId = 'com-faixa-10';
-        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800';
-        valColorClass = 'text-2xl font-black text-amber-700 mt-1';
-      } else if (mb >= 15) {
-        aliq = 0.005;
-        fText = '15% a 15,99%';
-        activeFaixaId = 'com-faixa-05';
-        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-200 text-stone-800';
-        valColorClass = 'text-2xl font-black text-cg_dark mt-1';
-      }
-
-      const comissaoReal = metaMesObj.realizado * aliq;
-      const comissaoProjetada = metaMesObj.projecao * aliq;
+      // 4. Atualizar Card Comissão Pedido a Pedido
+      const commTotal = metaMesObj.commOrderByOrder;
+      const taxaEfetiva = metaMesObj.realizado > 0 ? (commTotal / metaMesObj.realizado) * 100 : 0;
+      const pedComissionados = metaMesObj.commissionedOrdersCount;
+      const pedTravados = metaMesObj.lockedOrdersCount;
+      const totalPedReal = currentMetaOrdersList.length;
 
       const elLblCom = document.getElementById('m-lbl-com');
       const elBadgeCom = document.getElementById('m-badge-com');
@@ -2638,44 +2821,49 @@
       const elSubCom = document.getElementById('m-sub-com');
       const elExtraCom = document.getElementById('m-extra-com');
 
-      if (elLblCom) elLblCom.textContent = `Comissão Apurada — ${periodoLabel}`;
+      if (elLblCom) elLblCom.textContent = `Comissão Pedido a Pedido — ${periodoLabel}`;
       if (elBadgeCom) {
-        elBadgeCom.textContent = `Alíquota ${fmtPct(aliq * 100)}`;
-        elBadgeCom.className = badgeClass;
+        elBadgeCom.textContent = `Taxa Efetiva ${fmtPct(taxaEfetiva)}`;
+        elBadgeCom.className = commTotal > 0
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-stone-600';
       }
       if (elCom) {
-        elCom.textContent = fmtBRL(comissaoReal);
-        elCom.className = valColorClass;
+        elCom.textContent = fmtBRL(commTotal);
+        elCom.className = commTotal > 0 ? 'text-2xl font-black text-cg_green mt-1' : 'text-2xl font-black text-stone-500 mt-1';
       }
       if (elSubCom) {
-        elSubCom.innerHTML = `Margem Real: <strong>${fmtPct(mb)}</strong> (${fText}) • Sobre Fat. <strong>${fmtBRL(metaMesObj.realizado)}</strong>`;
+        elSubCom.innerHTML = `<strong>${pedComissionados}</strong> de <strong>${totalPedReal}</strong> pedidos comissionados (≥15% MB) • <strong>${pedTravados}</strong> travados (&lt;15%)`;
       }
       if (elExtraCom) {
-        if (metaMesObj.realizado > 0) {
-          elExtraCom.innerHTML = `Lucro Bruto: <strong class="text-cg_dark">${fmtBRL(metaMesObj.lucro)}</strong> • ${metaMesObj.pedidos} pedidos • Projeção fechamento: <strong class="text-cg_green">${fmtBRL(comissaoProjetada)}</strong>`;
+        if (totalPedReal > 0) {
+          elExtraCom.innerHTML = `Fat. Período: <strong class="text-cg_dark">${fmtBRL(metaMesObj.realizado)}</strong> • MB Média: <strong>${fmtPct(metaMesObj.mb)}</strong> • Lucro: <strong class="text-cg_dark">${fmtBRL(metaMesObj.lucro)}</strong>`;
         } else {
           elExtraCom.textContent = 'Nenhuma venda registrada neste filtro.';
         }
       }
 
-      // Destacar a faixa ativa na Tabela Oficial de Comissionamento por Pedido
-      ['com-faixa-0', 'com-faixa-05', 'com-faixa-10', 'com-faixa-15', 'com-faixa-20'].forEach(fid => {
-        const card = document.getElementById(fid);
-        if (!card) return;
-        if (fid === activeFaixaId) {
-          card.classList.add('ring-2', 'ring-cg_rust', 'shadow-md', 'scale-[1.02]');
-        } else {
-          card.classList.remove('ring-2', 'ring-cg_rust', 'shadow-md', 'scale-[1.02]');
-        }
+      // Atualizar contadores nas 5 faixas da Tabela Oficial de Comissionamento por Pedido
+      const bkts = metaMesObj.brackets || {};
+      ['0', '05', '10', '15', '20'].forEach(k => {
+        const info = bkts[k] || { count: 0, comm: 0 };
+        const elPed = document.getElementById(`bkt-${k}-ped`);
+        const elComBkt = document.getElementById(`bkt-${k}-com`);
+        if (elPed) elPed.textContent = `${info.count} ${info.count === 1 ? 'pedido' : 'pedidos'}`;
+        if (elComBkt) elComBkt.textContent = fmtBRL(info.comm);
       });
+
       const faixaLbl = document.getElementById('m-faixa-ativa-lbl');
       if (faixaLbl) {
-        faixaLbl.textContent = metaMesObj.realizado > 0
-          ? `${periodoLabel}: MB ${fmtPct(mb)} → Faixa ${fText} (${fmtPct(aliq * 100)})`
-          : 'Selecione um mês com faturamento para destacar a faixa';
+        faixaLbl.textContent = totalPedReal > 0
+          ? `${periodoLabel}: ${pedComissionados} pedidos comissionados = ${fmtBRL(commTotal)}`
+          : 'Sem pedidos no período';
       }
 
-      // 4B. Atualizar Card Campanha Reserva One (3 Paletes) com o realizado real de Pão de Alho no período
+      // Renderizar tabela detalhada de pedidos
+      renderMetaOrdersCommissionTable();
+
+      // 4B. Atualizar Card Campanha Reserva One (3 Paletes)
       const elPaoBadge = document.getElementById('m-pao-badge');
       const elPaoVal = document.getElementById('m-pao-val');
       const elPaoSub = document.getElementById('m-pao-sub');
@@ -2808,23 +2996,103 @@
       totalLucro = matchedRecords.reduce((s, r) => s + Number(r.lucro || 0), 0);
       totalPedidos = matchedRecords.reduce((s, r) => s + Number(r.pedidos || 0), 0);
 
-      // Calcular volume e faturamento de Pão de Alho Reserva One no período filtrado
+      // Consolidar pedido a pedido + Pão de Alho Reserva One
       let paoFat = 0;
       let paoCx = 0;
+      const ordersAgg = new Map();
+
       if (typeof SALES_RAW !== 'undefined' && Array.isArray(SALES_RAW) && typeof ALL_PRODUCTS_STATS !== 'undefined') {
         for (let i = 0; i < SALES_RAW.length; i++) {
           const row = SALES_RAW[i];
-          if (!matchedIndices.has(row[0])) continue;
-          const ps = ALL_PRODUCTS_STATS[row[3]];
+          const mIdx = row[0];
+          if (!matchedIndices.has(mIdx)) continue;
+
+          const numVenda = row[1];
+          const cliIdx = row[2];
+          const skuIdx = row[3];
+          const qtd = Number(row[4] || 0);
+          const cx = Number(row[5] || 0);
+          const total = Number(row[9] || 0);
+
+          const ps = ALL_PRODUCTS_STATS[skuIdx];
           if (!ps) continue;
+
           const cod = String(ps.codigo || '').toUpperCase();
           const cat = String(ps.cat || '').toUpperCase();
           if (cod.startsWith('PAO') || cod === '1246' || cod === '1248' || cat.includes('ALHO')) {
-            paoCx += Number(row[5] || 0);
-            paoFat += Number(row[9] || 0);
+            paoCx += cx;
+            paoFat += total;
           }
+
+          const calc = (typeof calculateFinancialMetrics === 'function')
+            ? calculateFinancialMetrics(ps.codigo, qtd, total)
+            : { hasCost: false, custoTotal: 0 };
+          const itemCusto = calc.hasCost ? Number(calc.custoTotal || 0) : 0;
+
+          if (!ordersAgg.has(numVenda)) {
+            const mObj = MONTHLY_RECORDS[mIdx];
+            const meta = (typeof ORDER_META === 'object' && ORDER_META && ORDER_META[String(numVenda)])
+              ? ORDER_META[String(numVenda)]
+              : { dt: (mObj ? mObj.ano_mes + '-01' : ''), nf: '' };
+            const cliObj = (typeof CLIENTS_DB !== 'undefined' && CLIENTS_DB[cliIdx]) ? CLIENTS_DB[cliIdx] : null;
+            ordersAgg.set(numVenda, {
+              numVenda: numVenda,
+              dt: meta.dt || '',
+              nf: meta.nf || '',
+              cliente: cliObj ? cliObj.cliente : `Cliente #${cliIdx}`,
+              cidade: cliObj ? cliObj.municipio : '',
+              fat: 0,
+              custo: 0,
+              itens: 0
+            });
+          }
+          const ord = ordersAgg.get(numVenda);
+          ord.fat += total;
+          ord.custo += itemCusto;
+          ord.itens += 1;
         }
       }
+
+      const brackets = {
+        '0': { count: 0, fat: 0, comm: 0 },
+        '05': { count: 0, fat: 0, comm: 0 },
+        '10': { count: 0, fat: 0, comm: 0 },
+        '15': { count: 0, fat: 0, comm: 0 },
+        '20': { count: 0, fat: 0, comm: 0 }
+      };
+
+      let commOrderByOrder = 0;
+      let commissionedOrdersCount = 0;
+      let lockedOrdersCount = 0;
+
+      const ordersList = Array.from(ordersAgg.values()).map(o => {
+        const lucro = o.fat - o.custo;
+        const mb = o.fat > 0 ? (lucro / o.fat) * 100 : 0;
+        const bkt = getOrderCommissionBracket(mb, o.fat);
+        const comissao = o.fat * bkt.aliq;
+
+        commOrderByOrder += comissao;
+        if (bkt.aliq > 0) commissionedOrdersCount += 1;
+        else lockedOrdersCount += 1;
+
+        if (brackets[bkt.key]) {
+          brackets[bkt.key].count += 1;
+          brackets[bkt.key].fat += o.fat;
+          brackets[bkt.key].comm += comissao;
+        }
+
+        return {
+          ...o,
+          lucro: lucro,
+          mb: mb,
+          bktKey: bkt.key,
+          aliq: bkt.aliq,
+          aliqLabel: bkt.label,
+          faixaTxt: bkt.faixaTxt,
+          badgeClass: bkt.badgeClass,
+          comissao: comissao
+        };
+      });
 
       const mb = totalRealizado > 0 ? (totalLucro / totalRealizado) * 100 : 0;
 
@@ -2859,6 +3127,11 @@
         pedidos: totalPedidos,
         paoFat: paoFat,
         paoCx: paoCx,
+        commOrderByOrder: commOrderByOrder,
+        commissionedOrdersCount: commissionedOrdersCount,
+        lockedOrdersCount: lockedOrdersCount,
+        brackets: brackets,
+        ordersList: ordersList,
         percentual: percentual,
         faltante: faltante,
         projecao: projecao,
@@ -2899,8 +3172,9 @@
             <p class="text-xs font-black mt-2">Visão Geral 2026</p>
             <p class="text-[11px] text-stone-300 mt-1">Meta: <strong>${fmtBRL(anoObj.meta)}</strong></p>
             <p class="text-[11px] text-stone-300">Feito: <strong class="text-cg_green">${fmtBRL(anoObj.realizado)}</strong></p>
+            <p class="text-[11px] text-stone-300">Comissão: <strong class="text-cg_gold">${fmtBRL(anoObj.commOrderByOrder)}</strong></p>
           </div>
-          <div class="mt-3 pt-2 border-t border-stone-700 text-[11px] flex justify-between font-bold">
+          <div class="mt-2.5 pt-2 border-t border-stone-700 text-[11px] flex justify-between font-bold">
             <span>Atingido:</span>
             <span class="${anoObj.percentual >= 100 ? 'text-cg_green' : 'text-cg_gold'}">${fmtPct(anoObj.percentual)}</span>
           </div>
@@ -2914,8 +3188,8 @@
         let mMeta = OFFICIAL_METAS_2026[m.id] || 0;
         let rec = MONTHLY_RECORDS.find(r => r.ano === '2026' && r.mes === m.id);
         let realizado = rec ? rec.fat : 0;
-        let mbMes = rec ? rec.mb : 0;
         let pct = mMeta > 0 ? (realizado / mMeta) * 100 : 0;
+        let mCalc = calculateMeta('2026', [m.id]);
 
         let isSelected = selectedMes === m.id;
         let isCurrent = m.id === currentMonthId;
@@ -2960,7 +3234,7 @@
               <div class="mt-2 text-[11px] space-y-0.5">
                 <div class="flex justify-between text-stone-500"><span>Meta:</span><strong>${mMeta > 0 ? fmtBRL(mMeta) : 'Não cadastr.'}</strong></div>
                 <div class="flex justify-between text-stone-700"><span>Realizado:</span><strong>${fmtBRL(realizado)}</strong></div>
-                <div class="flex justify-between text-stone-500"><span>Margem Real:</span><strong class="text-cg_dark">${realizado > 0 ? fmtPct(mbMes) : '—'}</strong></div>
+                <div class="flex justify-between text-stone-600"><span>Comissão:</span><strong class="text-cg_green">${realizado > 0 ? fmtBRL(mCalc.commOrderByOrder) : '—'}</strong></div>
               </div>
             </div>
             <div class="mt-2.5 pt-2 border-t border-stone-200 text-[11px]">

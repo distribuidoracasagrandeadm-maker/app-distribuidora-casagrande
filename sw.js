@@ -1,4 +1,4 @@
-const CACHE_NAME = 'casagrande-app-nativo-v48';
+const CACHE_NAME = 'casagrande-app-nativo-v49';
 const ASSETS = [
   './',
   './index.html',
