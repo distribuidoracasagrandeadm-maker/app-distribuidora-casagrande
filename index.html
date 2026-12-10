@@ -370,7 +370,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 47</p>
+          <p id="app-version-label">Versão 48</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -1076,15 +1076,15 @@
       <div class="card p-4 border-l-4 border-l-purple-600 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-stone-900 to-cg_dark text-white">
         <div>
           <h2 class="text-sm font-black uppercase tracking-wider">Módulo de Metas &amp; Campanhas</h2>
-          <p id="lbl-meta-periodo" class="text-xs font-bold text-stone-300 mt-0.5">Gestão de Metas Oficiais</p>
+          <p id="lbl-meta-periodo" class="text-xs font-bold text-stone-300 mt-0.5">Gestão de Metas Oficiais • Clique em qualquer mês para atualizar</p>
         </div>
         <div class="flex items-center gap-2 text-[10px] font-bold text-cg_dark">
             <select id="meta-ano" onchange="renderMetas()" class="border border-stone-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none"><option value="TODOS">Consolidado</option><option value="2025">2025</option><option value="2026" selected>2026</option></select>
-            <select id="meta-mes" onchange="renderMetas()" class="border border-stone-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none"><option value="TODOS">Todos os Meses</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11" selected>Novembro</option><option value="12">Dezembro</option></select>
+            <select id="meta-mes" onchange="renderMetas()" class="border border-stone-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none"><option value="TODOS">Todos os Meses</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12" selected>Dezembro</option></select>
         </div>
       </div>
 
-      <!-- PAINEL COMPLETO DE METAS (Movido da Visão Executiva) -->
+      <!-- PAINEL COMPLETO DE METAS -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- META DO ANO -->
         <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between space-y-3">
@@ -1142,21 +1142,24 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-xs md:text-sm font-black uppercase text-cg_dark">🎯 Evolução Mês a Mês da Meta (2026)</h3>
-            <p class="text-[11px] text-stone-500">Acompanhamento mensalizado. Clique para filtrar o dashboard.</p>
+            <p class="text-[11px] text-stone-500">Acompanhamento mensalizado. Clique em um mês para atualizar metas, margem e comissão.</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="moveMetaCarousel(-1)" class="px-3 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-cg_dark font-black text-xs">◀</button>
-            <button onclick="moveMetaCarousel(1)" class="px-3 py-1 rounded-lg bg-cg_rust text-white font-black text-xs">▶</button>
+            <button type="button" onclick="moveMetaCarousel(-1)" class="px-3 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-cg_dark font-black text-xs">◀</button>
+            <button type="button" onclick="moveMetaCarousel(1)" class="px-3 py-1 rounded-lg bg-cg_rust text-white font-black text-xs">▶</button>
           </div>
         </div>
         <div id="meta-carousel-cards" class="flex gap-3 overflow-x-auto no-scrollbar pb-2 pt-1"></div>
       </div>
 
-      <!-- TABELA OFICIAL DE METAS E COMISSÃO PROJETADA -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="card p-4 border-l-4 border-l-cg_gold">
-          <h3 class="text-sm font-black text-cg_dark mb-2">Tabela Oficial de Metas 2026</h3>
-          <div class="overflow-x-auto max-h-48 no-scrollbar rounded-xl border border-stone-200">
+      <!-- TABELA OFICIAL DE METAS E COMISSÃO DO PERÍODO (SEM SOBREPOSIÇÃO) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        <div class="card p-4 border-l-4 border-l-cg_gold flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-black text-cg_dark">Tabela Oficial de Metas 2026</h3>
+            <span class="text-[10px] font-bold text-stone-400">Clique no mês</span>
+          </div>
+          <div class="overflow-y-auto max-h-64 rounded-xl border border-stone-200 flex-1">
             <table class="w-full text-left text-xs bg-white">
               <thead class="sticky top-0 bg-stone-100 shadow-sm z-10 text-stone-600 uppercase font-bold">
                 <tr><th class="p-2">Mês</th><th class="p-2 text-right">Valor da Meta</th></tr>
@@ -1166,45 +1169,55 @@
           </div>
         </div>
 
-        <div class="space-y-4">
-            <div class="card p-4 border-l-4 border-l-cg_green flex flex-col justify-center h-full">
-              <p class="text-[11px] font-bold uppercase text-stone-500">Comissão Projetada (21% MB)</p>
-              <p id="m-val-com" class="text-2xl font-black text-cg_green mt-1">R$ 0,00</p>
-              <p id="m-sub-com" class="text-xs text-stone-500 mt-1">Calculando...</p>
+        <div class="flex flex-col gap-4 justify-between">
+          <div class="card p-4 border-l-4 border-l-cg_green flex flex-col justify-center flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <p id="m-lbl-com" class="text-[11px] font-bold uppercase text-stone-500">Comissão do Período (MB Real)</p>
+              <span id="m-badge-com" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">Alíquota 1,5%</span>
             </div>
-            
-            <div class="card p-4 border-l-4 border-l-amber-500">
+            <p id="m-val-com" class="text-2xl font-black text-cg_green mt-1">R$ 0,00</p>
+            <p id="m-sub-com" class="text-xs text-stone-600 mt-1">Calculando...</p>
+            <p id="m-extra-com" class="text-[11px] text-stone-500 mt-1.5 pt-1.5 border-t border-stone-100"></p>
+          </div>
+
+          <div class="card p-4 border-l-4 border-l-amber-500 flex flex-col justify-center">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <p class="text-[11px] font-bold uppercase text-stone-500">Campanha Reserva One (3 Paletes)</p>
-              <p class="text-2xl font-black text-cg_rust mt-1">R$ 21.571,20</p>
-              <p class="text-xs text-stone-500 mt-1">210 caixas • Lucro R$ 5.972,40 • Comissão 2,0%</p>
+              <span id="m-pao-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900">Meta: 210 cx</span>
             </div>
+            <p id="m-pao-val" class="text-2xl font-black text-cg_rust mt-1">R$ 21.571,20</p>
+            <p id="m-pao-sub" class="text-xs text-stone-500 mt-1">Alvo: 210 caixas • Lucro R$ 5.972,40 • Comissão 2,0%</p>
+          </div>
         </div>
       </div>
 
       <div class="card p-4">
-        <h3 class="text-sm font-black text-cg_dark mb-2">Tabela Oficial de Comissionamento por Pedido</h3>
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs text-center">
-          <div class="p-3 rounded-xl bg-red-50 border border-red-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 class="text-sm font-black text-cg_dark">Tabela Oficial de Comissionamento por Pedido</h3>
+          <span id="m-faixa-ativa-lbl" class="text-[11px] font-bold text-stone-500">Faixa do período destacada abaixo</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 text-xs text-center">
+          <div id="com-faixa-0" class="p-3 rounded-xl bg-red-50 border border-red-200 transition-all">
             <p class="font-bold text-red-800">Abaixo de 15%</p>
             <p class="text-lg font-black text-red-600 mt-1">0,0%</p>
             <p class="text-[10px] text-red-500">Trava de Margem</p>
           </div>
-          <div class="p-3 rounded-xl bg-stone-100 border border-stone-200">
+          <div id="com-faixa-05" class="p-3 rounded-xl bg-stone-100 border border-stone-200 transition-all">
             <p class="font-bold text-stone-700">15% a 15,99%</p>
             <p class="text-lg font-black text-cg_dark mt-1">0,5%</p>
             <p class="text-[10px] text-stone-500">Piso Mínimo</p>
           </div>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <div id="com-faixa-10" class="p-3 rounded-xl bg-amber-50 border border-amber-200 transition-all">
             <p class="font-bold text-amber-900">16% a 19,99%</p>
             <p class="text-lg font-black text-amber-700 mt-1">1,0%</p>
             <p class="text-[10px] text-amber-700">Grandes Redes</p>
           </div>
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div id="com-faixa-15" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 transition-all">
             <p class="font-bold text-emerald-900">20% a 24,99%</p>
             <p class="text-lg font-black text-cg_green mt-1">1,5%</p>
             <p class="text-[10px] text-emerald-700">Meta Oficial (21%)</p>
           </div>
-          <div class="p-3 rounded-xl bg-cg_dark text-white">
+          <div id="com-faixa-20" class="p-3 rounded-xl bg-cg_dark text-white border border-stone-800 transition-all">
             <p class="font-bold text-cg_gold">25% ou Acima</p>
             <p class="text-lg font-black text-white mt-1">2,0%</p>
             <p class="text-[10px] text-stone-300">Reserva One &amp; Mix</p>
@@ -2464,7 +2477,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '47';
+    const APP_VERSION = '48';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -2494,19 +2507,29 @@
       // 1. Obter Valores e Meses Selecionados
       let fAno = document.getElementById('meta-ano').value;
       let fMes = document.getElementById('meta-mes').value;
-      
+
       let anoFiltro = fAno === 'TODOS' ? '2026' : fAno;
       let mesesEscopo = fMes === 'TODOS' ? ['TODOS'] : [fMes];
-      
+
       let metaMesObj = calculateMeta(anoFiltro, mesesEscopo);
       let metaAnoObj = calculateMeta('2026', ['TODOS']);
+
+      const nomesMeses = {'01':'Janeiro','02':'Fevereiro','03':'Março','04':'Abril','05':'Maio','06':'Junho','07':'Julho','08':'Agosto','09':'Setembro','10':'Outubro','11':'Novembro','12':'Dezembro'};
+      const periodoLabel = (fMes === 'TODOS')
+        ? `Consolidado ${fAno === 'TODOS' ? 'Geral' : fAno}`
+        : `${nomesMeses[fMes] || fMes}/${anoFiltro}`;
+
+      const lblPeriodoEl = document.getElementById('lbl-meta-periodo');
+      if (lblPeriodoEl) {
+        lblPeriodoEl.textContent = `Exibindo: ${periodoLabel} • Meta ${fmtBRL(metaMesObj.meta)} • Realizado ${fmtBRL(metaMesObj.realizado)}`;
+      }
 
       // 2. Renderizar Card Ano 2026
       document.getElementById('mw-ano-meta').textContent = fmtBRL(metaAnoObj.meta);
       document.getElementById('mw-ano-feito').textContent = fmtBRL(metaAnoObj.realizado);
       document.getElementById('mw-ano-pct').textContent = fmtPct(metaAnoObj.percentual);
       document.getElementById('mw-ano-falta').textContent = metaAnoObj.faltante > 0 ? `Faltam ${fmtBRL(metaAnoObj.faltante)}` : '🎉 Meta Anual Batida!';
-      
+
       const barAno = document.getElementById('mw-ano-bar');
       barAno.style.width = Math.min(metaAnoObj.percentual, 100) + '%';
       if (metaAnoObj.percentual >= 100) barAno.className = 'h-4 rounded-full transition-all duration-500 bg-cg_green';
@@ -2515,29 +2538,28 @@
 
       const projAnoEl = document.getElementById('mw-ano-proj');
       const projAnoStatus = document.getElementById('mw-ano-proj-status');
-      if(projAnoEl) {
+      if (projAnoEl && projAnoStatus) {
         projAnoEl.innerHTML = `<span>Projeção Final: <strong>${fmtBRL(metaAnoObj.projecao)}</strong></span>`;
         if (metaAnoObj.projecao >= metaAnoObj.meta) {
-            projAnoStatus.className = 'text-cg_green font-black';
-            projAnoStatus.textContent = '✓ No alvo';
+          projAnoStatus.className = 'text-cg_green font-black';
+          projAnoStatus.textContent = '✓ No alvo';
         } else {
-            projAnoStatus.className = 'text-red-500 font-black';
-            projAnoStatus.textContent = '⚠️ Projeção abaixo';
+          projAnoStatus.className = 'text-red-500 font-black';
+          projAnoStatus.textContent = '⚠️ Projeção abaixo';
         }
       }
 
-      // 3. Renderizar Card Mês
-      const nomesMeses = {'01':'Janeiro','02':'Fevereiro','03':'Março','04':'Abril','05':'Maio','06':'Junho','07':'Julho','08':'Agosto','09':'Setembro','10':'Outubro','11':'Novembro','12':'Dezembro'};
-      let mesTituloTxt = 'MÊS CORRENTE';
+      // 3. Renderizar Card Mês / Período Selecionado
+      let mesTituloTxt = 'ACUMULADO DO PERÍODO';
       if (mesesEscopo.length === 1 && !mesesEscopo.includes('TODOS')) {
-          mesTituloTxt = `MÊS: ${nomesMeses[mesesEscopo[0]] || mesesEscopo[0]}`;
-      } else if (!mesesEscopo.includes('TODOS')) {
-          mesTituloTxt = `PERÍODO: ${mesesEscopo.length} MÊS(ES)`;
+        mesTituloTxt = `MÊS: ${nomesMeses[mesesEscopo[0]] || mesesEscopo[0]} (${anoFiltro})`;
+      } else if (fAno !== 'TODOS') {
+        mesTituloTxt = `CONSOLIDADO ${fAno} (TODOS OS MESES)`;
       }
 
       const elMesTitulo = document.getElementById('mw-mes-titulo');
       if (elMesTitulo) elMesTitulo.textContent = mesTituloTxt;
-      
+
       document.getElementById('mw-mes-meta').textContent = metaMesObj.meta > 0 ? fmtBRL(metaMesObj.meta) : 'Meta não cadastrada';
       document.getElementById('mw-mes-feito').textContent = fmtBRL(metaMesObj.realizado);
       document.getElementById('mw-mes-pct').textContent = metaMesObj.meta > 0 ? fmtPct(metaMesObj.percentual) : 'N/D';
@@ -2545,99 +2567,192 @@
 
       const barMes = document.getElementById('mw-mes-bar');
       if (metaMesObj.meta === 0) {
-          barMes.style.width = '0%';
-          barMes.className = 'h-4 rounded-full transition-all duration-500 bg-stone-300';
+        barMes.style.width = '0%';
+        barMes.className = 'h-4 rounded-full transition-all duration-500 bg-stone-300';
       } else {
-          barMes.style.width = Math.min(metaMesObj.percentual, 100) + '%';
-          if (metaMesObj.percentual >= 100) barMes.className = 'h-4 rounded-full transition-all duration-500 bg-cg_green';
-          else if (metaMesObj.percentual >= 70) barMes.className = 'h-4 rounded-full transition-all duration-500 bg-cg_gold';
-          else barMes.className = 'h-4 rounded-full transition-all duration-500 bg-cg_rust';
+        barMes.style.width = Math.min(metaMesObj.percentual, 100) + '%';
+        if (metaMesObj.percentual >= 100) barMes.className = 'h-4 rounded-full transition-all duration-500 bg-cg_green';
+        else if (metaMesObj.percentual >= 70) barMes.className = 'h-4 rounded-full transition-all duration-500 bg-cg_gold';
+        else barMes.className = 'h-4 rounded-full transition-all duration-500 bg-cg_rust';
       }
 
       const projMesEl = document.getElementById('mw-mes-proj');
       const projMesStatus = document.getElementById('mw-mes-proj-status');
-      if (projMesEl) {
-          projMesEl.innerHTML = `<span>Projeção Mês: <strong>${fmtBRL(metaMesObj.projecao)}</strong></span>`;
-          if (metaMesObj.meta > 0 && metaMesObj.projecao >= metaMesObj.meta) {
-              projMesStatus.className = 'text-cg_green font-black';
-              projMesStatus.textContent = '✓ No alvo';
-          } else {
-              projMesStatus.className = 'text-cg_rust font-black';
-              projMesStatus.textContent = '⚠️ Projeção abaixo';
-          }
+      if (projMesEl && projMesStatus) {
+        projMesEl.innerHTML = `<span>Projeção Mês: <strong>${fmtBRL(metaMesObj.projecao)}</strong></span>`;
+        if (metaMesObj.meta > 0 && metaMesObj.projecao >= metaMesObj.meta) {
+          projMesStatus.className = 'text-cg_green font-black';
+          projMesStatus.textContent = '✓ No alvo';
+        } else {
+          projMesStatus.className = 'text-cg_rust font-black';
+          projMesStatus.textContent = '⚠️ Projeção abaixo';
+        }
       }
 
-      // 4. Calcular Tabela de Comissão Projetada
-      let mb = metaMesObj.realizado > 0 ? ((metaMesObj.realizado - (metaMesObj.realizado * 0.78)) / metaMesObj.realizado) * 100 : 0; // Aproximação temporária da MB geral do mês
-      let aliq = 0.005;
-      let fText = "15% a 15,99%";
-      if (mb >= 25) { aliq = 0.020; fText = "Acima de 25%"; }
-      else if (mb >= 20) { aliq = 0.015; fText = "20% a 24,99%"; }
-      else if (mb >= 16) { aliq = 0.010; fText = "16% a 19,99%"; }
-      else if (mb < 15) { aliq = 0; fText = "Abaixo de 15% (Zero)"; }
-      
+      // 4. Calcular Comissão Real do Período Selecionado com base na Margem Bruta Real (MONTHLY_RECORDS)
+      const mb = metaMesObj.mb;
+      let aliq = 0;
+      let fText = 'Abaixo de 15% (Trava)';
+      let activeFaixaId = 'com-faixa-0';
+      let badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-red-100 text-red-800';
+      let valColorClass = 'text-2xl font-black text-red-600 mt-1';
+
+      if (metaMesObj.realizado <= 0) {
+        aliq = 0;
+        fText = 'Sem faturamento no período';
+        activeFaixaId = '';
+        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-stone-600';
+        valColorClass = 'text-2xl font-black text-stone-500 mt-1';
+      } else if (mb >= 25) {
+        aliq = 0.020;
+        fText = '25% ou Acima';
+        activeFaixaId = 'com-faixa-20';
+        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-cg_dark text-cg_gold';
+        valColorClass = 'text-2xl font-black text-cg_green mt-1';
+      } else if (mb >= 20) {
+        aliq = 0.015;
+        fText = '20% a 24,99%';
+        activeFaixaId = 'com-faixa-15';
+        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800';
+        valColorClass = 'text-2xl font-black text-cg_green mt-1';
+      } else if (mb >= 16) {
+        aliq = 0.010;
+        fText = '16% a 19,99%';
+        activeFaixaId = 'com-faixa-10';
+        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800';
+        valColorClass = 'text-2xl font-black text-amber-700 mt-1';
+      } else if (mb >= 15) {
+        aliq = 0.005;
+        fText = '15% a 15,99%';
+        activeFaixaId = 'com-faixa-05';
+        badgeClass = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-200 text-stone-800';
+        valColorClass = 'text-2xl font-black text-cg_dark mt-1';
+      }
+
+      const comissaoReal = metaMesObj.realizado * aliq;
+      const comissaoProjetada = metaMesObj.projecao * aliq;
+
+      const elLblCom = document.getElementById('m-lbl-com');
+      const elBadgeCom = document.getElementById('m-badge-com');
       const elCom = document.getElementById('m-val-com');
       const elSubCom = document.getElementById('m-sub-com');
+      const elExtraCom = document.getElementById('m-extra-com');
+
+      if (elLblCom) elLblCom.textContent = `Comissão Apurada — ${periodoLabel}`;
+      if (elBadgeCom) {
+        elBadgeCom.textContent = `Alíquota ${fmtPct(aliq * 100)}`;
+        elBadgeCom.className = badgeClass;
+      }
       if (elCom) {
-          elCom.textContent = fmtBRL(metaMesObj.realizado * aliq);
-          elSubCom.textContent = `Margem simulada: ${fmtPct(mb)} (Alíquota ${fmtPct(aliq*100)} - ${fText})`;
+        elCom.textContent = fmtBRL(comissaoReal);
+        elCom.className = valColorClass;
+      }
+      if (elSubCom) {
+        elSubCom.innerHTML = `Margem Real: <strong>${fmtPct(mb)}</strong> (${fText}) • Sobre Fat. <strong>${fmtBRL(metaMesObj.realizado)}</strong>`;
+      }
+      if (elExtraCom) {
+        if (metaMesObj.realizado > 0) {
+          elExtraCom.innerHTML = `Lucro Bruto: <strong class="text-cg_dark">${fmtBRL(metaMesObj.lucro)}</strong> • ${metaMesObj.pedidos} pedidos • Projeção fechamento: <strong class="text-cg_green">${fmtBRL(comissaoProjetada)}</strong>`;
+        } else {
+          elExtraCom.textContent = 'Nenhuma venda registrada neste filtro.';
+        }
       }
 
-      // 5. Renderizar Tabela Vertical Oficial
+      // Destacar a faixa ativa na Tabela Oficial de Comissionamento por Pedido
+      ['com-faixa-0', 'com-faixa-05', 'com-faixa-10', 'com-faixa-15', 'com-faixa-20'].forEach(fid => {
+        const card = document.getElementById(fid);
+        if (!card) return;
+        if (fid === activeFaixaId) {
+          card.classList.add('ring-2', 'ring-cg_rust', 'shadow-md', 'scale-[1.02]');
+        } else {
+          card.classList.remove('ring-2', 'ring-cg_rust', 'shadow-md', 'scale-[1.02]');
+        }
+      });
+      const faixaLbl = document.getElementById('m-faixa-ativa-lbl');
+      if (faixaLbl) {
+        faixaLbl.textContent = metaMesObj.realizado > 0
+          ? `${periodoLabel}: MB ${fmtPct(mb)} → Faixa ${fText} (${fmtPct(aliq * 100)})`
+          : 'Selecione um mês com faturamento para destacar a faixa';
+      }
+
+      // 4B. Atualizar Card Campanha Reserva One (3 Paletes) com o realizado real de Pão de Alho no período
+      const elPaoBadge = document.getElementById('m-pao-badge');
+      const elPaoVal = document.getElementById('m-pao-val');
+      const elPaoSub = document.getElementById('m-pao-sub');
+      if (elPaoVal && elPaoSub) {
+        if (metaMesObj.paoFat > 0 || metaMesObj.paoCx > 0) {
+          const pctCampanha = (metaMesObj.paoCx / 210) * 100;
+          if (elPaoBadge) elPaoBadge.textContent = `${metaMesObj.paoCx.toFixed(1).replace('.', ',')} / 210 cx (${fmtPct(pctCampanha)})`;
+          elPaoVal.textContent = fmtBRL(metaMesObj.paoFat);
+          elPaoSub.innerHTML = `Realizado em <strong>${periodoLabel}</strong> (${metaMesObj.paoCx.toFixed(1).replace('.', ',')} cx) • Alvo 3 Paletes: R$ 21.571,20 (210 cx • 2,0%)`;
+        } else {
+          if (elPaoBadge) elPaoBadge.textContent = 'Alvo: 210 cx (3 Paletes)';
+          elPaoVal.textContent = 'R$ 21.571,20';
+          elPaoSub.innerHTML = `Sem vendas de Pão de Alho em <strong>${periodoLabel}</strong> • Alvo 3 Paletes: 210 cx • Comissão 2,0%`;
+        }
+      }
+
+      // 5. Renderizar Tabela Vertical Oficial (clicável e reativa)
       const tbodyMetas = document.getElementById('tbody-tabela-metas');
       if (tbodyMetas) {
-          let htmlTabela = '';
-          const mesesOrder = ['01','02','03','04','05','06','07','08','09','10','11','12'];
-          mesesOrder.forEach(m => {
-              const valor = OFFICIAL_METAS_2026[m];
-              const isActive = (mesesEscopo.includes(m) || mesesEscopo.includes('TODOS')) ? 'bg-amber-50 font-bold' : '';
-              const textValor = (valor > 0) ? fmtBRL(valor) : '<span class="text-stone-400">Não cadastrada</span>';
-              htmlTabela += `<tr class="${isActive} border-b border-stone-100 hover:bg-stone-50"><td class="p-2">${nomesMeses[m]}</td><td class="p-2 text-right text-cg_dark">${textValor}</td></tr>`;
-          });
-          htmlTabela += `<tr class="bg-cg_dark text-white font-black"><td class="p-2">TOTAL ANO</td><td class="p-2 text-right">${fmtBRL(metaAnoObj.meta)}</td></tr>`;
-          tbodyMetas.innerHTML = htmlTabela;
+        let htmlTabela = '';
+        const mesesOrder = ['01','02','03','04','05','06','07','08','09','10','11','12'];
+        mesesOrder.forEach(m => {
+          const valor = OFFICIAL_METAS_2026[m];
+          const isSelectedSingle = (fMes === m);
+          const rowClass = isSelectedSingle
+            ? 'bg-amber-100 font-black text-cg_dark ring-1 ring-inset ring-cg_gold'
+            : (fMes === 'TODOS' ? 'bg-amber-50/40 font-semibold' : 'hover:bg-stone-50');
+          const textValor = (valor > 0) ? fmtBRL(valor) : '<span class="text-stone-400">Não cadastrada</span>';
+          const badgeSel = isSelectedSingle ? '<span class="ml-1.5 px-1.5 py-0.2 rounded bg-cg_rust text-white text-[9px] font-black">ATIVO</span>' : '';
+          htmlTabela += `<tr onclick="selectCarouselMonth('${m}')" class="${rowClass} border-b border-stone-100 cursor-pointer transition-colors"><td class="p-2">${nomesMeses[m]}${badgeSel}</td><td class="p-2 text-right text-cg_dark">${textValor}</td></tr>`;
+        });
+        const totalRowClass = (fMes === 'TODOS')
+          ? 'bg-cg_dark text-cg_gold font-black cursor-pointer'
+          : 'bg-cg_dark text-white font-black cursor-pointer hover:bg-stone-800';
+        htmlTabela += `<tr onclick="selectCarouselMonth('TODOS')" class="${totalRowClass}"><td class="p-2">TOTAL ANO (Clique p/ Consolidar)</td><td class="p-2 text-right">${fmtBRL(metaAnoObj.meta)}</td></tr>`;
+        tbodyMetas.innerHTML = htmlTabela;
       }
 
       renderMetaCarousel();
       updateGlobalHeaderMeta();
     }
-    
+
     function updateGlobalHeaderMeta() {
-        const today = new Date();
-        const curMonth = String(today.getMonth() + 1).padStart(2, '0');
-        const nomesCurtos = {'01':'JAN','02':'FEV','03':'MAR','04':'ABR','05':'MAI','06':'JUN','07':'JUL','08':'AGO','09':'SET','10':'OUT','11':'NOV','12':'DEZ'};
-        
-        let metaAnoObj = calculateMeta('2026', ['TODOS']);
-        let metaMesObj = calculateMeta('2026', [curMonth]);
+      const today = new Date();
+      const curMonth = String(today.getMonth() + 1).padStart(2, '0');
+      const nomesCurtos = {'01':'JAN','02':'FEV','03':'MAR','04':'ABR','05':'MAI','06':'JUN','07':'JUL','08':'AGO','09':'SET','10':'OUT','11':'NOV','12':'DEZ'};
 
-        const elAnoPct = document.getElementById('hdr-ano-pct');
-        const elAnoBar = document.getElementById('hdr-ano-bar');
-        if (elAnoPct) {
-            elAnoPct.textContent = fmtPct(metaAnoObj.percentual);
-            elAnoBar.style.width = Math.min(metaAnoObj.percentual, 100) + '%';
-            if (metaAnoObj.percentual >= 100) elAnoPct.className = 'text-cg_green';
-            else elAnoPct.className = 'text-cg_gold';
-        }
+      let metaAnoObj = calculateMeta('2026', ['TODOS']);
+      let metaMesObj = calculateMeta('2026', [curMonth]);
 
-        const elMesLbl = document.getElementById('hdr-mes-label');
-        const elMesPct = document.getElementById('hdr-mes-pct');
-        const elMesBar = document.getElementById('hdr-mes-bar');
-        
-        if (elMesLbl) {
-            elMesLbl.innerHTML = `${nomesCurtos[curMonth]}/26: <strong id="hdr-mes-pct" class="text-cg_green">${fmtPct(metaMesObj.percentual)}</strong>`;
-            const novoMesPct = document.getElementById('hdr-mes-pct');
-            if(metaMesObj.meta === 0) {
-                novoMesPct.textContent = 'N/D';
-                novoMesPct.className = 'text-stone-500';
-                elMesBar.style.width = '0%';
-                elMesBar.className = 'h-1 bg-stone-500';
-            } else {
-                elMesBar.style.width = Math.min(metaMesObj.percentual, 100) + '%';
-                if (metaMesObj.percentual >= 100) { novoMesPct.className = 'text-cg_green'; elMesBar.className = 'h-1 bg-cg_green'; }
-                else if (metaMesObj.percentual >= 70) { novoMesPct.className = 'text-cg_gold'; elMesBar.className = 'h-1 bg-cg_gold'; }
-                else { novoMesPct.className = 'text-cg_rust'; elMesBar.className = 'h-1 bg-cg_rust'; }
-            }
+      const elAnoPct = document.getElementById('hdr-ano-pct');
+      const elAnoBar = document.getElementById('hdr-ano-bar');
+      if (elAnoPct) {
+        elAnoPct.textContent = fmtPct(metaAnoObj.percentual);
+        elAnoBar.style.width = Math.min(metaAnoObj.percentual, 100) + '%';
+        if (metaAnoObj.percentual >= 100) elAnoPct.className = 'text-cg_green';
+        else elAnoPct.className = 'text-cg_gold';
+      }
+
+      const elMesLbl = document.getElementById('hdr-mes-label');
+      const elMesBar = document.getElementById('hdr-mes-bar');
+
+      if (elMesLbl) {
+        elMesLbl.innerHTML = `${nomesCurtos[curMonth]}/26: <strong id="hdr-mes-pct" class="text-cg_green">${fmtPct(metaMesObj.percentual)}</strong>`;
+        const novoMesPct = document.getElementById('hdr-mes-pct');
+        if (metaMesObj.meta === 0) {
+          novoMesPct.textContent = 'N/D';
+          novoMesPct.className = 'text-stone-500';
+          elMesBar.style.width = '0%';
+          elMesBar.className = 'h-1 bg-stone-500';
+        } else {
+          elMesBar.style.width = Math.min(metaMesObj.percentual, 100) + '%';
+          if (metaMesObj.percentual >= 100) { novoMesPct.className = 'text-cg_green'; elMesBar.className = 'h-1 bg-cg_green'; }
+          else if (metaMesObj.percentual >= 70) { novoMesPct.className = 'text-cg_gold'; elMesBar.className = 'h-1 bg-cg_gold'; }
+          else { novoMesPct.className = 'text-cg_rust'; elMesBar.className = 'h-1 bg-cg_rust'; }
         }
+      }
     }
 
     // --- TABELA OFICIAL DE METAS (ÚNICA FONTE DE VERDADE) ---
@@ -2659,61 +2774,107 @@
     function calculateMeta(periodoFiltro, escopoMeses) {
       let totalMeta = 0;
       let totalRealizado = 0;
+      let totalCusto = 0;
+      let totalLucro = 0;
+      let totalPedidos = 0;
       let mesesSemMeta = [];
 
       let targetMonths = [];
       if (escopoMeses.includes('TODOS')) {
-          targetMonths = ['01','02','03','04','05','06','07','08','09','10','11','12'];
+        targetMonths = ['01','02','03','04','05','06','07','08','09','10','11','12'];
       } else {
-          targetMonths = escopoMeses;
+        targetMonths = escopoMeses;
       }
 
       targetMonths.forEach(m => {
-          let mMeta = OFFICIAL_METAS_2026[m];
-          if (!mMeta || isNaN(mMeta) || mMeta <= 0) {
-              mesesSemMeta.push(m);
-          } else {
-              totalMeta += mMeta;
+        let mMeta = OFFICIAL_METAS_2026[m];
+        if (!mMeta || isNaN(mMeta) || mMeta <= 0) {
+          mesesSemMeta.push(m);
+        } else {
+          totalMeta += mMeta;
+        }
+      });
+
+      const matchedIndices = new Set();
+      let matchedRecords = MONTHLY_RECORDS.filter((r, idx) => {
+        if (periodoFiltro !== 'TODOS' && r.ano !== periodoFiltro) return false;
+        if (!escopoMeses.includes('TODOS') && !escopoMeses.includes(r.mes)) return false;
+        matchedIndices.add(idx);
+        return true;
+      });
+
+      totalRealizado = matchedRecords.reduce((s, r) => s + Number(r.fat || 0), 0);
+      totalCusto = matchedRecords.reduce((s, r) => s + Number(r.custo || 0), 0);
+      totalLucro = matchedRecords.reduce((s, r) => s + Number(r.lucro || 0), 0);
+      totalPedidos = matchedRecords.reduce((s, r) => s + Number(r.pedidos || 0), 0);
+
+      // Calcular volume e faturamento de Pão de Alho Reserva One no período filtrado
+      let paoFat = 0;
+      let paoCx = 0;
+      if (typeof SALES_RAW !== 'undefined' && Array.isArray(SALES_RAW) && typeof ALL_PRODUCTS_STATS !== 'undefined') {
+        for (let i = 0; i < SALES_RAW.length; i++) {
+          const row = SALES_RAW[i];
+          if (!matchedIndices.has(row[0])) continue;
+          const ps = ALL_PRODUCTS_STATS[row[3]];
+          if (!ps) continue;
+          const cod = String(ps.codigo || '').toUpperCase();
+          const cat = String(ps.cat || '').toUpperCase();
+          if (cod.startsWith('PAO') || cod === '1246' || cod === '1248' || cat.includes('ALHO')) {
+            paoCx += Number(row[5] || 0);
+            paoFat += Number(row[9] || 0);
           }
-      });
+        }
+      }
 
-      let matchedRecords = MONTHLY_RECORDS.filter(r => {
-          if (periodoFiltro !== 'TODOS' && r.ano !== periodoFiltro) return false;
-          if (!escopoMeses.includes('TODOS') && !escopoMeses.includes(r.mes)) return false;
-          return true;
-      });
-
-      totalRealizado = matchedRecords.reduce((s, r) => s + r.fat, 0);
+      const mb = totalRealizado > 0 ? (totalLucro / totalRealizado) * 100 : 0;
 
       let diasUteisTotais = 22;
       let diasUteisDecorridos = 15;
       let projecao = totalRealizado;
 
+      const today = new Date();
+      const curMonthStr = String(today.getMonth() + 1).padStart(2, '0');
+      const curYearStr = String(today.getFullYear());
+
       if (targetMonths.length === 1 && totalRealizado > 0) {
+        if (periodoFiltro === curYearStr && targetMonths[0] === curMonthStr) {
           projecao = (totalRealizado / diasUteisDecorridos) * diasUteisTotais;
+        } else {
+          projecao = totalRealizado;
+        }
       } else if (targetMonths.length > 1 && totalRealizado > 0) {
-          let mElapsed = new Date().getMonth() + 1; // months elapsed this year
-          projecao = (totalRealizado / Math.max(1, mElapsed)) * 12;
+        let mElapsed = today.getMonth() + 1;
+        projecao = (totalRealizado / Math.max(1, mElapsed)) * 12;
       }
 
       const percentual = totalMeta > 0 ? (totalRealizado / totalMeta) * 100 : 0;
       const faltante = Math.max(0, totalMeta - totalRealizado);
 
       return {
-          meta: totalMeta,
-          realizado: totalRealizado,
-          percentual: percentual,
-          faltante: faltante,
-          projecao: projecao,
-          mesesSemMeta: mesesSemMeta
+        meta: totalMeta,
+        realizado: totalRealizado,
+        custo: totalCusto,
+        lucro: totalLucro,
+        mb: mb,
+        pedidos: totalPedidos,
+        paoFat: paoFat,
+        paoCx: paoCx,
+        percentual: percentual,
+        faltante: faltante,
+        projecao: projecao,
+        mesesSemMeta: mesesSemMeta
       };
     }
 
-    let metaCarouselIndex = 0;
-    
+    let metaCarouselInitialized = false;
+
     function renderMetaCarousel() {
       const container = document.getElementById('meta-carousel-cards');
       if (!container) return;
+
+      const prevScrollLeft = container.scrollLeft;
+      const selectedMes = document.getElementById('meta-mes') ? document.getElementById('meta-mes').value : 'TODOS';
+
       const mesesList = [
         {id:'01', nome:'Jan/26'}, {id:'02', nome:'Fev/26'}, {id:'03', nome:'Mar/26'},
         {id:'04', nome:'Abr/26'}, {id:'05', nome:'Mai/26'}, {id:'06', nome:'Jun/26'},
@@ -2723,10 +2884,18 @@
 
       // Card Acumulado Ano no Início
       let anoObj = calculateMeta('2026', ['TODOS']);
+      const isAnoSelected = selectedMes === 'TODOS';
+      const anoBorder = isAnoSelected
+        ? 'border-2 border-cg_gold ring-2 ring-cg_gold/40 shadow-md'
+        : 'border-2 border-stone-700 opacity-90 hover:opacity-100';
+
       let htmlCards = `
-        <div onclick="selectCarouselMonth('TODOS')" class="shrink-0 w-52 p-3.5 rounded-xl bg-stone-900 text-white border-2 border-cg_gold cursor-pointer hover:scale-102 transition flex flex-col justify-between shadow-sm">
+        <div onclick="selectCarouselMonth('TODOS')" class="shrink-0 w-52 p-3.5 rounded-xl bg-stone-900 text-white ${anoBorder} cursor-pointer transition flex flex-col justify-between">
           <div>
-            <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-cg_gold text-cg_dark">ACUMULADO ANO</span>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-cg_gold text-cg_dark">ACUMULADO ANO</span>
+              ${isAnoSelected ? '<span class="text-[9px] font-black text-cg_gold">● ATIVO</span>' : ''}
+            </div>
             <p class="text-xs font-black mt-2">Visão Geral 2026</p>
             <p class="text-[11px] text-stone-300 mt-1">Meta: <strong>${fmtBRL(anoObj.meta)}</strong></p>
             <p class="text-[11px] text-stone-300">Feito: <strong class="text-cg_green">${fmtBRL(anoObj.realizado)}</strong></p>
@@ -2745,8 +2914,10 @@
         let mMeta = OFFICIAL_METAS_2026[m.id] || 0;
         let rec = MONTHLY_RECORDS.find(r => r.ano === '2026' && r.mes === m.id);
         let realizado = rec ? rec.fat : 0;
+        let mbMes = rec ? rec.mb : 0;
         let pct = mMeta > 0 ? (realizado / mMeta) * 100 : 0;
-        
+
+        let isSelected = selectedMes === m.id;
         let isCurrent = m.id === currentMonthId;
         let isClosed = parseInt(m.id) < parseInt(currentMonthId);
 
@@ -2756,21 +2927,27 @@
         let badgeTxt = 'Fechado';
 
         if (isCurrent) {
-            borderClass = 'border-2 border-cg_rust shadow-md';
-            bgClass = 'bg-white ring-2 ring-cg_rust/20';
-            badgeBg = 'bg-cg_rust text-white';
-            badgeTxt = 'Mês Corrente';
+          badgeBg = 'bg-cg_rust text-white';
+          badgeTxt = 'Mês Corrente';
         } else if (isClosed) {
-            if (pct >= 100) {
-                badgeBg = 'bg-emerald-100 text-emerald-800';
-                badgeTxt = 'Meta Batida ✓';
-            } else {
-                badgeBg = 'bg-red-100 text-red-800';
-                badgeTxt = 'Não Batida ✕';
-            }
+          if (pct >= 100) {
+            badgeBg = 'bg-emerald-100 text-emerald-800';
+            badgeTxt = 'Meta Batida ✓';
+          } else {
+            badgeBg = 'bg-red-100 text-red-800';
+            badgeTxt = 'Não Batida ✕';
+          }
         } else {
-            badgeBg = 'bg-stone-200 text-stone-600';
-            badgeTxt = 'Futuro';
+          badgeBg = 'bg-stone-200 text-stone-600';
+          badgeTxt = 'Futuro';
+        }
+
+        if (isSelected) {
+          borderClass = 'border-2 border-cg_rust shadow-md';
+          bgClass = 'bg-amber-50/60 ring-2 ring-cg_rust/30';
+        } else if (isCurrent) {
+          borderClass = 'border border-cg_rust/60';
+          bgClass = 'bg-white';
         }
 
         htmlCards += `
@@ -2783,9 +2960,10 @@
               <div class="mt-2 text-[11px] space-y-0.5">
                 <div class="flex justify-between text-stone-500"><span>Meta:</span><strong>${mMeta > 0 ? fmtBRL(mMeta) : 'Não cadastr.'}</strong></div>
                 <div class="flex justify-between text-stone-700"><span>Realizado:</span><strong>${fmtBRL(realizado)}</strong></div>
+                <div class="flex justify-between text-stone-500"><span>Margem Real:</span><strong class="text-cg_dark">${realizado > 0 ? fmtPct(mbMes) : '—'}</strong></div>
               </div>
             </div>
-            <div class="mt-3 pt-2 border-t border-stone-200 text-[11px]">
+            <div class="mt-2.5 pt-2 border-t border-stone-200 text-[11px]">
               <div class="flex justify-between items-center">
                 <span class="text-stone-500 font-bold">Atingido:</span>
                 <strong class="${pct >= 100 ? 'text-cg_green' : (pct >= 70 ? 'text-amber-600' : 'text-red-600')}">${mMeta > 0 ? fmtPct(pct) : 'N/D'}</strong>
@@ -2800,27 +2978,31 @@
 
       container.innerHTML = htmlCards;
 
-      if (metaCarouselIndex === 0) {
-          const currentIdx = mesesList.findIndex(m => m.id === currentMonthId);
-          if (currentIdx > 0) {
-              setTimeout(() => {
-                  container.scrollLeft = currentIdx * 200;
-                  metaCarouselIndex = currentIdx;
-              }, 100);
-          }
+      if (!metaCarouselInitialized) {
+        metaCarouselInitialized = true;
+        const targetIdx = mesesList.findIndex(m => m.id === (selectedMes !== 'TODOS' ? selectedMes : currentMonthId));
+        if (targetIdx > 0) {
+          setTimeout(() => {
+            container.scrollLeft = targetIdx * 195;
+          }, 80);
+        }
+      } else {
+        container.scrollLeft = prevScrollLeft;
       }
     }
 
     function selectCarouselMonth(mesId) {
-      document.getElementById('meta-ano').value = '2026';
-      document.getElementById('meta-mes').value = mesId;
+      const anoEl = document.getElementById('meta-ano');
+      const mesEl = document.getElementById('meta-mes');
+      if (anoEl) anoEl.value = '2026';
+      if (mesEl) mesEl.value = mesId;
       renderMetas();
     }
 
     function moveMetaCarousel(dir) {
       const container = document.getElementById('meta-carousel-cards');
       if (container) {
-          container.scrollBy({ left: dir * 220, behavior: 'smooth' });
+        container.scrollBy({ left: dir * 220, behavior: 'smooth' });
       }
     }
 
