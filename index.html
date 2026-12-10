@@ -384,7 +384,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 53</p>
+          <p id="app-version-label">Versão 54</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -1537,75 +1537,45 @@
           </div>
         </div>
 
-        <!-- CARD 05: Margem do cliente (Independente) -->
-        <div class="rounded-2xl bg-[#FDFBF9] border border-stone-200/90 shadow-sm overflow-hidden">
+        <!-- CARD 04: Margem & Markup do Cliente (Preço que eu vendi + Preço na Gôndola -> Margem % e Markup %) -->
+        <div class="lg:col-span-2 rounded-2xl bg-[#FDFBF9] border border-stone-200/90 shadow-sm overflow-hidden">
           <div class="px-5 py-3.5 border-b border-stone-200/70 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3">
-              <span class="w-8 h-8 rounded-xl bg-[#8B151B] text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0">05</span>
+              <span class="w-8 h-8 rounded-xl bg-[#8B151B] text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0">04</span>
               <div>
-                <h3 class="text-sm font-black text-cg_dark">Margem do cliente</h3>
-                <p class="text-[10px] text-stone-400">Rentabilidade real do PDV: (Preço PDV − Custo) ÷ Preço PDV</p>
+                <h3 class="text-sm font-black text-cg_dark">Margem &amp; Markup do Cliente (Gôndola PDV)</h3>
+                <p class="text-[10px] text-stone-400">Informe o preço vendido ao cliente e o preço que está na gôndola para ver a Margem (%) e o Markup (%) do cliente</p>
               </div>
             </div>
-            <button type="button" onclick="quickAddFromPricingCard('05')" title="Salvar leitura de gôndola na Pesquisa de Preço" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-black text-base flex items-center justify-center transition shadow-xs">+</button>
+            <button type="button" onclick="quickAddFromPricingCard('04cli')" title="Salvar leitura de gôndola na Pesquisa de Preço" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-black text-base flex items-center justify-center transition shadow-xs">+</button>
           </div>
           <div class="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-4">
-              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Custo</label>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Preço que eu vendi</label>
               <div class="flex items-center gap-1.5 rounded-2xl border border-stone-200 bg-white px-3.5 py-2.5 focus-within:border-cg_gold focus-within:ring-2 focus-within:ring-cg_gold/20">
                 <span class="text-xs font-bold text-stone-400">R$</span>
-                <input type="text" inputmode="decimal" id="prc-05-custo" value="" placeholder="0,00" oninput="onPricingInput('05')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
+                <input type="text" inputmode="decimal" id="prc-04cli-venda" value="" placeholder="0,00" oninput="onPricingInput('04cli')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
               </div>
             </div>
-            <div class="sm:col-span-4">
-              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Preço PDV</label>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Preço na Gôndola (PDV)</label>
               <div class="flex items-center gap-1.5 rounded-2xl border border-amber-300 bg-white px-3.5 py-2.5 focus-within:border-cg_gold focus-within:ring-2 focus-within:ring-cg_gold/20">
                 <span class="text-xs font-bold text-stone-400">R$</span>
-                <input type="text" inputmode="decimal" id="prc-05-pdv" value="" placeholder="0,00" oninput="onPricingInput('05')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
+                <input type="text" inputmode="decimal" id="prc-04cli-pdv" value="" placeholder="0,00" oninput="onPricingInput('04cli')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
               </div>
             </div>
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-3">
               <div class="rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[58px] flex flex-col justify-center shadow-sm">
-                <span class="text-[10px] font-semibold text-stone-300">Margem</span>
-                <span id="prc-05-out" class="text-lg font-black tracking-tight text-white mt-0.5">0,00%</span>
-                <span id="prc-05-sub" class="text-[9px] text-emerald-400 font-semibold mt-0.5">Markup equiv. 0,00%</span>
+                <span class="text-[10px] font-semibold text-stone-300">Margem do Cliente</span>
+                <span id="prc-04cli-mg-out" class="text-lg font-black tracking-tight text-white mt-0.5">0,00%</span>
+                <span id="prc-04cli-mg-sub" class="text-[9px] text-emerald-400 font-semibold mt-0.5">(Gôndola − Venda) ÷ Gôndola</span>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- CARD 06: Markup cliente (Independente) -->
-        <div class="rounded-2xl bg-[#FDFBF9] border border-stone-200/90 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-stone-200/70 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <span class="w-8 h-8 rounded-xl bg-[#8B151B] text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0">06</span>
-              <div>
-                <h3 class="text-sm font-black text-cg_dark">Markup cliente</h3>
-                <p class="text-[10px] text-stone-400">Índice aplicado sobre o custo: (Preço PDV − Custo) ÷ Custo</p>
-              </div>
-            </div>
-            <button type="button" onclick="quickAddFromPricingCard('06')" title="Salvar leitura de gôndola na Pesquisa de Preço" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-black text-base flex items-center justify-center transition shadow-xs">+</button>
-          </div>
-          <div class="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-4">
-              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Custo</label>
-              <div class="flex items-center gap-1.5 rounded-2xl border border-stone-200 bg-white px-3.5 py-2.5 focus-within:border-cg_gold focus-within:ring-2 focus-within:ring-cg_gold/20">
-                <span class="text-xs font-bold text-stone-400">R$</span>
-                <input type="text" inputmode="decimal" id="prc-06-custo" value="" placeholder="0,00" oninput="onPricingInput('06')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
-              </div>
-            </div>
-            <div class="sm:col-span-4">
-              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Preço PDV</label>
-              <div class="flex items-center gap-1.5 rounded-2xl border border-stone-200 bg-white px-3.5 py-2.5 focus-within:border-cg_gold focus-within:ring-2 focus-within:ring-cg_gold/20">
-                <span class="text-xs font-bold text-stone-400">R$</span>
-                <input type="text" inputmode="decimal" id="prc-06-pdv" value="" placeholder="0,00" oninput="onPricingInput('06')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
-              </div>
-            </div>
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-3">
               <div class="rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[58px] flex flex-col justify-center shadow-sm">
-                <span class="text-[10px] font-semibold text-stone-300">Markup</span>
-                <span id="prc-06-out" class="text-lg font-black tracking-tight text-white mt-0.5">0,00%</span>
-                <span id="prc-06-sub" class="text-[9px] text-cg_gold font-semibold mt-0.5">Margem equiv. 0,00%</span>
+                <span class="text-[10px] font-semibold text-stone-300">Markup do Cliente</span>
+                <span id="prc-04cli-mk-out" class="text-lg font-black tracking-tight text-cg_gold mt-0.5">0,00%</span>
+                <span id="prc-04cli-mk-sub" class="text-[9px] text-stone-300 font-semibold mt-0.5">(Gôndola − Venda) ÷ Venda</span>
               </div>
             </div>
           </div>
@@ -1616,34 +1586,34 @@
       <div id="prc-distributor-section" class="rounded-2xl bg-emerald-50/40 border border-emerald-200/80 shadow-sm overflow-hidden">
         <div class="px-5 py-3.5 border-b border-emerald-200/60 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-cg_green text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0">04</span>
+            <span class="w-8 h-8 rounded-xl bg-cg_green text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0">05</span>
             <div>
               <h3 class="text-sm font-black text-cg_dark">Indicadores Percentuais Casagrande (Margem Bruta &amp; Markup)</h3>
               <p class="text-[10px] text-stone-500">Simule o preço de venda negociado para o SKU selecionado e veja apenas os percentuais</p>
             </div>
           </div>
-          <span id="prc-04-comm-badge" class="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-stone-200 text-stone-700">Selecione um SKU acima</span>
+          <span id="prc-05dist-comm-badge" class="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-stone-200 text-stone-700">Selecione um SKU acima</span>
         </div>
         <div class="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-4">
             <label class="block text-[11px] font-semibold text-stone-500 mb-1">Preço Venda Negociado (R$)</label>
             <div class="flex items-center gap-1.5 rounded-2xl border border-stone-200 bg-white px-3.5 py-2.5 focus-within:border-cg_green">
               <span class="text-xs font-bold text-stone-400">R$</span>
-              <input type="text" inputmode="decimal" id="prc-04-venda" value="" placeholder="0,00" oninput="onPricingInput('04')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
+              <input type="text" inputmode="decimal" id="prc-05dist-venda" value="" placeholder="0,00" oninput="onPricingInput('05dist')" class="w-full text-sm font-black text-cg_dark bg-transparent focus:outline-none" />
             </div>
           </div>
           <div class="sm:col-span-4">
             <div class="rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[58px] flex flex-col justify-center shadow-sm">
               <span class="text-[10px] font-semibold text-stone-300">Margem Bruta (%)</span>
-              <span id="prc-04-mb-out" class="text-lg font-black tracking-tight text-white mt-0.5">—</span>
-              <span id="prc-04-mb-sub" class="text-[9px] text-emerald-400 font-semibold mt-0.5">Sobre o preço de venda</span>
+              <span id="prc-05dist-mb-out" class="text-lg font-black tracking-tight text-white mt-0.5">—</span>
+              <span id="prc-05dist-mb-sub" class="text-[9px] text-emerald-400 font-semibold mt-0.5">Sobre o preço de venda</span>
             </div>
           </div>
           <div class="sm:col-span-4">
             <div class="rounded-2xl bg-[#1E2428] text-white px-4 py-2.5 min-h-[58px] flex flex-col justify-center shadow-sm">
               <span class="text-[10px] font-semibold text-stone-300">Markup (%)</span>
-              <span id="prc-04-mk-out" class="text-lg font-black tracking-tight text-cg_gold mt-0.5">—</span>
-              <span id="prc-04-mk-sub" class="text-[9px] text-stone-300 font-semibold mt-0.5">Índice percentual</span>
+              <span id="prc-05dist-mk-out" class="text-lg font-black tracking-tight text-cg_gold mt-0.5">—</span>
+              <span id="prc-05dist-mk-sub" class="text-[9px] text-stone-300 font-semibold mt-0.5">Índice percentual</span>
             </div>
           </div>
         </div>
@@ -3042,7 +3012,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '53';
+    const APP_VERSION = '54';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -8927,7 +8897,7 @@
       if (cliSel) cliSel.value = '';
       if (munSel) munSel.value = 'TODAS';
 
-      ['prc-01-custo', 'prc-01-margem', 'prc-02-custo', 'prc-02-markup', 'prc-03tax-custo', 'prc-03tax-margem', 'prc-04-venda', 'prc-05-custo', 'prc-05-pdv', 'prc-06-custo', 'prc-06-pdv', 'prc-log-custo', 'prc-log-pdv', 'prc-log-cliente', 'prc-log-produto', 'prc-log-obs'].forEach(id => {
+      ['prc-01-custo', 'prc-01-margem', 'prc-02-custo', 'prc-02-markup', 'prc-03tax-custo', 'prc-03tax-margem', 'prc-04cli-venda', 'prc-04cli-pdv', 'prc-05dist-venda', 'prc-log-custo', 'prc-log-pdv', 'prc-log-cliente', 'prc-log-produto', 'prc-log-obs'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -8958,7 +8928,7 @@
 
       pricingRegionalComparePrice = null;
       updatePricingContextStrip();
-      recalcCard04DistributorPct();
+      recalcCard05DistributorPct();
       renderPricingRegionalComparison();
     }
 
@@ -9063,7 +9033,7 @@
       }
 
       updatePricingContextStrip();
-      recalcCard04DistributorPct();
+      recalcCard05DistributorPct();
       renderPricingRegionalComparison();
     }
 
@@ -9092,12 +9062,11 @@
       if (cardId === '01') recalcCard01();
       else if (cardId === '02') recalcCard02();
       else if (cardId === '03tax') recalcCard03Tax();
-      else if (cardId === '04') recalcCard04DistributorPct();
-      else if (cardId === '05') {
-        recalcCard05();
+      else if (cardId === '04cli') {
+        recalcCard04Client();
         renderPricingRegionalComparison();
       }
-      else if (cardId === '06') recalcCard06();
+      else if (cardId === '05dist') recalcCard05DistributorPct();
     }
 
     function recalcCard01() {
@@ -9149,45 +9118,44 @@
       }
     }
 
-    function recalcCard05() {
-      const c05 = parsePtNumber(document.getElementById('prc-05-custo')?.value);
-      const pdv05 = parsePtNumber(document.getElementById('prc-05-pdv')?.value);
-      const out05 = document.getElementById('prc-05-out');
-      const sub05 = document.getElementById('prc-05-sub');
-      if (!out05 || !sub05) return;
-      const lucro05 = pdv05 - c05;
-      const mg05 = pdv05 > 0 ? (lucro05 / pdv05) * 100 : 0;
-      const mk05 = c05 > 0 ? (lucro05 / c05) * 100 : 0;
-      out05.textContent = fmtPct(mg05);
-      out05.className = `text-lg font-black tracking-tight mt-0.5 ${mg05 < 0 ? 'text-red-400' : 'text-white'}`;
-      sub05.textContent = `Markup equiv. ${fmtPct(mk05)}`;
-      sub05.className = `text-[9px] font-semibold mt-0.5 ${mg05 < 0 ? 'text-red-300' : 'text-emerald-400'}`;
+    // Card 04: Margem & Markup do Cliente simultâneos a partir do Preço Vendido e Preço na Gôndola
+    function recalcCard04Client() {
+      const venda = parsePtNumber(document.getElementById('prc-04cli-venda')?.value);
+      const pdv = parsePtNumber(document.getElementById('prc-04cli-pdv')?.value);
+      const mgOut = document.getElementById('prc-04cli-mg-out');
+      const mgSub = document.getElementById('prc-04cli-mg-sub');
+      const mkOut = document.getElementById('prc-04cli-mk-out');
+      const mkSub = document.getElementById('prc-04cli-mk-sub');
+      if (!mgOut || !mkOut) return;
+
+      const diff = pdv - venda;
+      const mgPct = (pdv > 0 && venda > 0) ? (diff / pdv) * 100 : 0;
+      const mkPct = (venda > 0 && pdv > 0) ? (diff / venda) * 100 : 0;
+
+      mgOut.textContent = fmtPct(mgPct);
+      mgOut.className = `text-lg font-black tracking-tight mt-0.5 ${mgPct < 0 ? 'text-red-400' : 'text-white'}`;
+      if (mgSub) {
+        mgSub.textContent = (pdv > 0 && venda > 0) ? 'Rentabilidade sobre gôndola' : '(Gôndola − Venda) ÷ Gôndola';
+        mgSub.className = `text-[9px] font-semibold mt-0.5 ${mgPct < 0 ? 'text-red-300' : 'text-emerald-400'}`;
+      }
+
+      mkOut.textContent = fmtPct(mkPct);
+      mkOut.className = `text-lg font-black tracking-tight mt-0.5 ${mkPct < 0 ? 'text-red-400' : 'text-cg_gold'}`;
+      if (mkSub) {
+        mkSub.textContent = (pdv > 0 && venda > 0) ? 'Índice sobre preço vendido' : '(Gôndola − Venda) ÷ Venda';
+        mkSub.className = `text-[9px] font-semibold mt-0.5 ${mkPct < 0 ? 'text-red-300' : 'text-stone-300'}`;
+      }
     }
 
-    function recalcCard06() {
-      const c06 = parsePtNumber(document.getElementById('prc-06-custo')?.value);
-      const pdv06 = parsePtNumber(document.getElementById('prc-06-pdv')?.value);
-      const out06 = document.getElementById('prc-06-out');
-      const sub06 = document.getElementById('prc-06-sub');
-      if (!out06 || !sub06) return;
-      const lucro06 = pdv06 - c06;
-      const mk06 = c06 > 0 ? (lucro06 / c06) * 100 : 0;
-      const mgEquiv06 = pdv06 > 0 ? (lucro06 / pdv06) * 100 : 0;
-      out06.textContent = fmtPct(mk06);
-      out06.className = `text-lg font-black tracking-tight mt-0.5 ${mk06 < 0 ? 'text-red-400' : 'text-white'}`;
-      sub06.textContent = `Margem equiv. ${fmtPct(mgEquiv06)}`;
-      sub06.className = `text-[9px] font-semibold mt-0.5 ${mgEquiv06 < 0 ? 'text-red-300' : 'text-cg_gold'}`;
-    }
-
-    // Card 04: Calcula apenas os percentuais (Margem Bruta %, Markup %, Comissão %) sem mostrar valores em R$
-    function recalcCard04DistributorPct() {
+    // Card 05: Calcula apenas os percentuais Casagrande (Margem Bruta %, Markup %, Comissão %) sem mostrar valores em R$
+    function recalcCard05DistributorPct() {
       const prodId = parseInt(document.getElementById('prc-prod-select')?.value || '0');
       const prod = (prodId && typeof PRODUTOS !== 'undefined') ? PRODUTOS.find(p => p.id === prodId) : null;
-      const mbOut = document.getElementById('prc-04-mb-out');
-      const mbSub = document.getElementById('prc-04-mb-sub');
-      const mkOut = document.getElementById('prc-04-mk-out');
-      const mkSub = document.getElementById('prc-04-mk-sub');
-      const badge04 = document.getElementById('prc-04-comm-badge');
+      const mbOut = document.getElementById('prc-05dist-mb-out');
+      const mbSub = document.getElementById('prc-05dist-mb-sub');
+      const mkOut = document.getElementById('prc-05dist-mk-out');
+      const mkSub = document.getElementById('prc-05dist-mk-sub');
+      const badge05 = document.getElementById('prc-05dist-comm-badge');
       if (!mbOut || !mkOut) return;
 
       if (!prod) {
@@ -9195,15 +9163,15 @@
         if (mbSub) mbSub.textContent = 'Selecione um SKU acima';
         mkOut.textContent = '—';
         if (mkSub) mkSub.textContent = 'Selecione um SKU acima';
-        if (badge04) {
-          badge04.textContent = 'Selecione um SKU acima';
-          badge04.className = 'px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-stone-200 text-stone-700';
+        if (badge05) {
+          badge05.textContent = 'Selecione um SKU acima';
+          badge05.className = 'px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-stone-200 text-stone-700';
         }
         return;
       }
 
       const custoInterno = Number(prod.custo || 0);
-      const vendaInput = parsePtNumber(document.getElementById('prc-04-venda')?.value);
+      const vendaInput = parsePtNumber(document.getElementById('prc-05dist-venda')?.value);
       const precoRef = vendaInput > 0 ? vendaInput : Number(prod[pricingActiveChannel] || prod.redes || 0);
       const origemLabel = vendaInput > 0 ? 'Preço digitado' : `Tabela ${pricingActiveChannel.toUpperCase()}`;
 
@@ -9219,9 +9187,9 @@
       mkOut.textContent = fmtPct(mkPct);
       if (mkSub) mkSub.textContent = `Faixa comissão: ${bkt.label}`;
 
-      if (badge04) {
-        badge04.textContent = `Comissão ${bkt.label}`;
-        badge04.className = `px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase ${bkt.badgeClass}`;
+      if (badge05) {
+        badge05.textContent = `Comissão ${bkt.label}`;
+        badge05.className = `px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase ${bkt.badgeClass}`;
       }
     }
 
@@ -9229,9 +9197,8 @@
       recalcCard01();
       recalcCard02();
       recalcCard03Tax();
-      recalcCard04DistributorPct();
-      recalcCard05();
-      recalcCard06();
+      recalcCard04Client();
+      recalcCard05DistributorPct();
     }
 
     function renderPricingRegionalComparison() {
@@ -9258,7 +9225,7 @@
 
       const prod = (prodId && typeof PRODUTOS !== 'undefined') ? PRODUTOS.find(p => p.id === prodId) : null;
       const activeCli = (cliVal !== '' && cliVal !== undefined && typeof CLIENTS_DB !== 'undefined') ? CLIENTS_DB[parseInt(cliVal)] : null;
-      const currentClientPdv = parsePtNumber(document.getElementById('prc-05-pdv')?.value);
+      const currentClientPdv = parsePtNumber(document.getElementById('prc-04cli-pdv')?.value);
 
       kpiPdvEl.textContent = currentClientPdv > 0 ? fmtBRL(currentClientPdv) : '—';
 
@@ -9487,9 +9454,9 @@
         pdv = (custo > 0 && (m + imp) < 100) ? custo / (1 - (m + imp) / 100) : 0;
         obsOrigem = `Simulação Card 03 (Margem Líq. ${fmtPct(m)} + Impostos ${fmtPct(imp)})`;
       } else {
-        custo = parsePtNumber(document.getElementById(`prc-${cardId}-custo`)?.value);
-        pdv = parsePtNumber(document.getElementById(`prc-${cardId}-pdv`)?.value);
-        obsOrigem = `Leitura PDV (Card ${cardId})`;
+        custo = parsePtNumber(document.getElementById('prc-04cli-venda')?.value);
+        pdv = parsePtNumber(document.getElementById('prc-04cli-pdv')?.value);
+        obsOrigem = 'Leitura PDV (Card 04 — Margem & Markup Cliente)';
       }
 
       if (pdv <= 0) {
@@ -9575,9 +9542,9 @@
     function loadPricingEntryIntoCalculators(id) {
       const item = pricingResearchItems.find(x => x.id === id);
       if (!item) return;
-      document.getElementById('prc-05-custo').value = fmtNumBR(item.custo, 2);
-      document.getElementById('prc-05-pdv').value = fmtNumBR(item.pdv, 2);
-      recalcCard05();
+      document.getElementById('prc-04cli-venda').value = fmtNumBR(item.custo, 2);
+      document.getElementById('prc-04cli-pdv').value = fmtNumBR(item.pdv, 2);
+      recalcCard04Client();
       renderPricingRegionalComparison();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
