@@ -370,7 +370,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 45</p>
+          <p id="app-version-label">Versão 47</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -807,11 +807,11 @@
           </div>
         </div>
 
-        <!-- Painel Reativo: SKUs Já Vendidos & Histórico dos Últimos 3 Pedidos do Cliente -->
+        <!-- Painel Reativo: SKUs Já Vendidos, Últimos 3 Pedidos, Mix Não Comprado & Pedidos Salvos do Cliente -->
         <div id="sim-client-history-panel" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] font-black uppercase text-cg_dark">📊 Histórico Comercial do Cliente</span>
+              <span class="text-[11px] font-black uppercase text-cg_dark">📊 Histórico Comercial &amp; Oportunidades do Cliente</span>
               <span id="sim-hist-summary-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cg_dark text-cg_gold">0 pedidos • R$ 0,00</span>
             </div>
             <button type="button" onclick="toggleSimClientHistoryBody()" id="btn-toggle-sim-hist" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-white border border-stone-300 text-cg_dark hover:bg-stone-100">
@@ -823,13 +823,48 @@
             <!-- KPIs Resumidos do Cliente -->
             <div id="sim-hist-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
 
+            <!-- Pedidos Simulados Salvos Vinculados ao Cliente -->
+            <div id="sim-hist-saved-orders-box" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-black uppercase text-emerald-950">💾 Pedidos Salvos deste Cliente (<span id="sim-hist-saved-count">0</span>)</span>
+                  <span class="text-[10px] font-semibold text-emerald-700">• Simulações salvas neste aparelho</span>
+                </div>
+              </div>
+              <div id="sim-hist-saved-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+            </div>
+
+            <!-- Alerta de Recuperação: SKUs que o cliente comprava e parou de pedir (60+ dias) + Botão WhatsApp -->
+            <div id="sim-hist-inactive-alert" class="hidden rounded-xl bg-red-50/80 border border-red-200 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-black uppercase text-red-900">🔔 Alerta de Recompra: SKUs Parados há 60+ Dias (<span id="sim-hist-inactive-count">0</span>)</span>
+                  <span class="text-[10px] font-semibold text-red-700">• Clique para pré-preencher qtd.</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="copyInactiveSkusWhatsApp(this)" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
+                    📲 Copiar Msg WhatsApp Recompra
+                  </button>
+                  <button type="button" onclick="toggleSimInactiveExpand()" id="btn-toggle-sim-inactive" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-white border border-red-200 text-red-800 hover:bg-red-100">
+                    Ver todos ▼
+                  </button>
+                </div>
+              </div>
+              <div id="sim-hist-inactive-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+            </div>
+
             <!-- Grid 2 Colunas: Esquerda = SKUs Já Vendidos | Direita = Últimos 3 Pedidos -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div id="sim-hist-erp-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <!-- Bloco 1: SKUs que já vendeu para este cliente -->
               <div class="bg-white rounded-xl border border-stone-200 p-3 flex flex-col">
                 <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
                   <span class="text-[11px] font-black uppercase text-cg_dark">🏷️ SKUs Já Vendidos (<span id="sim-hist-sku-count">0</span>)</span>
-                  <input type="text" id="sim-hist-sku-filter" oninput="filterSimClientSkus()" placeholder="Filtrar SKU..." class="border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold w-36 bg-stone-50 focus:bg-white focus:outline-none focus:border-cg_rust" />
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-sim-hist-only-inactive" onclick="toggleFilterOnlyInactiveSkus()" class="px-2 py-1 rounded-lg text-[10px] font-extrabold border border-stone-300 bg-stone-50 text-stone-700 hover:bg-amber-50">
+                      Parados 60d+
+                    </button>
+                    <input type="text" id="sim-hist-sku-filter" oninput="filterSimClientSkus()" placeholder="Filtrar SKU..." class="border border-stone-300 rounded-lg px-2 py-1 text-[11px] font-semibold w-32 bg-stone-50 focus:bg-white focus:outline-none focus:border-cg_rust" />
+                  </div>
                 </div>
                 <div id="sim-hist-skus-list" class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5"></div>
               </div>
@@ -842,6 +877,20 @@
                 </div>
                 <div id="sim-hist-orders-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
               </div>
+            </div>
+
+            <!-- Bloco 3: Sugestão de Mix Não Comprado (Campeões de Venda que o Cliente Ainda Não Compra) -->
+            <div id="sim-hist-unbought-box" class="hidden bg-white rounded-xl border border-amber-300/80 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-black uppercase text-cg_dark">🚀 Oportunidade de Mix: Campeões de Venda Ainda Não Comprados (<span id="sim-hist-unbought-count">0</span>)</span>
+                  <span class="text-[10px] font-semibold text-stone-500">• Produtos líderes na distribuidora fora do mix deste cliente</span>
+                </div>
+                <button type="button" onclick="toggleSimUnboughtExpand()" id="btn-toggle-sim-unbought" class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-amber-100 border border-amber-300 text-amber-900 hover:bg-amber-200">
+                  Ver mais ▼
+                </button>
+              </div>
+              <div id="sim-hist-unbought-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2"></div>
             </div>
           </div>
         </div>
@@ -2415,7 +2464,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '45';
+    const APP_VERSION = '47';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -4427,7 +4476,12 @@
 
     const ALL_CLIENTS = [{"nome":"ATACAREJO COMERCIAL CARNES","cidade":"Campinas","bairro":"Jardim Londres","endereco":"","telefone":"(19) 8733-3269","curva":"Curva C"},{"nome":"BALAN SUPERMERCADOS","cidade":"Santa Bárbara Doeste","bairro":"Centro","endereco":"","telefone":"(19) 3463-2814","curva":"Curva C"},{"nome":"BERTON SUPERMERCADOS","cidade":"Cosmópolis","bairro":"Parque Residencial Rossetti","endereco":"Avenida da Saudade 1847","telefone":"(11) 2575-1800","curva":"Curva C"},{"nome":"BOM PREÇO LJ 01 - SALTINHO","cidade":"Saltinho","bairro":"Jardim Nova Colina","endereco":"ECIO BIFFE CAVALLARI 50","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 02 - RIO DAS PEDRAS","cidade":"Rio Das Pedras","bairro":"Centro","endereco":"PRUDENTE DE MORAES 235","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 03 - CONCHAS","cidade":"Conchas","bairro":"Centro","endereco":"CEARA 112","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 04 - SOROCABA","cidade":"Sorocaba","bairro":"Jardim Zulmira","endereco":"HUMBERTO DE CAMPOS 871","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 05 - RIO DAS PEDRAS","cidade":"Rio Das Pedras","bairro":"Parque Residencial Cambará","endereco":"Avenida Prefeito Nicolau Marino 1100","telefone":"1930110103","curva":"Curva A"},{"nome":"BOMMIX SUPERMERCADO - LIMEIRA","cidade":"Limeira","bairro":"Jardim Aquarius","endereco":"MARIA THEREZA SILVEIRA DE BARROS CAMARGO 432","telefone":"1934042424","curva":"Curva A"},{"nome":"BOMMIX SUPERMERCADO - SALTO","cidade":"Salto","bairro":"Centro","endereco":"JOSE WEISSOHN 170","telefone":"1934524949","curva":"Curva A"},{"nome":"BOULANGERIE ALECRIM","cidade":"Hortolândia","bairro":"Jardim Interlagos","endereco":"","telefone":"(19) 9853-9413","curva":"Curva C"},{"nome":"CAMARGO CARNES","cidade":"Hortolândia","bairro":"Jardim Amanda","endereco":"","telefone":"(19) 3909-6085","curva":"Curva C"},{"nome":"CASA DE CARNE 3 N - JARDIM INDIANOPOLIS","cidade":"Campinas","bairro":"Jardim Indianopolis","endereco":"WALDEMAR JOSE STRAZACAPPA 360","telefone":"1932770171","curva":"Curva A"},{"nome":"CASA DE CARNE 3 N - JARDIM NOVA EUROPA","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"SAO JOSE DOS CAMPOS 1422","telefone":"1145212993","curva":"Curva B"},{"nome":"COMERCIAL FERREIRA","cidade":"Campinas","bairro":"Jardim Antonio Von Zuben","endereco":"","telefone":"(19) 3253-4840","curva":"Curva C"},{"nome":"D' ROMA FRIOS & ALIMENTOS","cidade":"Americana","bairro":"Parque Residencial Jaguari","endereco":"","telefone":"(19) 3604-1861","curva":"Curva C"},{"nome":"DE CASA LJ 01 - PIRACICABA","cidade":"Piracicaba","bairro":"Santa Terezinha","endereco":"CORCOVADO 70","telefone":"1934532840","curva":"Curva A"},{"nome":"DE CASA LJ 02 - LIMEIRA","cidade":"Limeira","bairro":"Residencial Villa Do Sol","endereco":"DOUTOR LAURO CORREA DA SILVA 5300","telefone":"1934532840","curva":"Curva A"},{"nome":"DELICIA DOS PAES 3","cidade":"Sumaré","bairro":"Jardim Sao Francisco (Nova Veneza)","endereco":"DANIEL MOREIRA 333","telefone":"19987328034","curva":"Curva C"},{"nome":"DELICIAS DOS PAES 1","cidade":"Sumaré","bairro":"Jardim Dos Ipes","endereco":"","telefone":"(19) 98268-1992","curva":"Curva C"},{"nome":"DELICIAS DOS PAES 2","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 3114-1249","curva":"Curva C"},{"nome":"DELLA VILLE PAES E DOCES","cidade":"Hortolândia","bairro":"Loteamento Interlagos","endereco":"RIO ITAPECURUMIRIM 200","telefone":"19987081175","curva":"Curva B"},{"nome":"DINO CARNES","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 9757-1262","curva":"Curva C"},{"nome":"DREAMS COOKIES","cidade":"Hortolândia","bairro":"Jardim Das Figueiras Ii","endereco":"","telefone":"(19) 8901-2028","curva":"Curva C"},{"nome":"EMPORIO 3 MARIAS","cidade":"Campinas","bairro":"Bosque Das Palmeiras","endereco":"CARLOS FRANCA 8","telefone":"1997111788","curva":"Curva A"},{"nome":"EMPORIO JAMBEIRO","cidade":"Campinas","bairro":"Parque Jambeiro","endereco":"PAULO CORREA VIANA 441","telefone":"1998019423","curva":"Curva B"},{"nome":"ESTRELA AZUL SUPERMERCADO","cidade":"Americana","bairro":"Parque Liberdade","endereco":"","telefone":"(19) 3405-6225","curva":"Curva C"},{"nome":"FIFÃO CAMPINAS","cidade":"Campinas","bairro":"Ponte Preta","endereco":"WASHINGTON LUIS 6","telefone":"1330237000","curva":"Curva A"},{"nome":"FRUTARIA BROTTO","cidade":"Campinas","bairro":"Jardim Dos Oliveiras","endereco":"JORGE TIBIRICA 1404","telefone":"19995244292","curva":"Curva B"},{"nome":"HIKITA SUPERMERCADOS","cidade":"Sumaré","bairro":"Jardim Dos Ipes","endereco":"JOAREZ ANTUNES DA SILVA 25","telefone":"1974010805","curva":"Curva B"},{"nome":"KS HORTIFRUTI","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 3233-5877","curva":"Curva C"},{"nome":"LEVE MAIS","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"","telefone":"(19) 9527-0836","curva":"Curva C"},{"nome":"Liderança Max Loja 01 | Aeroporto","cidade":"Limeira","bairro":"Pq Residencial Aeroporto","endereco":"PAULO CEZAR FENGA DE MORAES 63","telefone":"1934461259","curva":"Curva A"},{"nome":"Liderança Max Loja 02 | Morro Branco","cidade":"Limeira","bairro":"Jardim Morro Branco","endereco":"DOUTOR JOSE DE CAMPOS CAMARGO 750","telefone":"1934440919","curva":"Curva A"},{"nome":"Liderança Max Loja 03 | Vista Alegre","cidade":"Limeira","bairro":"Jardim Vista Alegre","endereco":"PEDRO ELIAS 1265","telefone":"1934428720","curva":"Curva A"},{"nome":"LOJAO POPULAR","cidade":"Campinas","bairro":"Jardim Carlos Lourenco","endereco":"","telefone":"(19) 3832-6259","curva":"Curva C"},{"nome":"LOJÃO HORTIFRUT LJ 01","cidade":"Americana","bairro":"Vila Molon","endereco":"Rua Iacanga 1505","telefone":"1934067627","curva":"Curva A"},{"nome":"LOJÃO HORTIFRUTI LJ 03","cidade":"Americana","bairro":"Antônio Zanaga Ii","endereco":"Rua Conselheiro Antônio 400","telefone":"1991986234","curva":"Curva A"},{"nome":"Marcelo Borssato Okazaki Júnior","cidade":"Hortolândia","bairro":"","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MARIA ANGELICA AGUIAR BRAGA","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"","telefone":"(19) 3294-5339","curva":"Curva C"},{"nome":"MECEARIA ELBA","cidade":"Salto","bairro":"Jd Santo Antonio","endereco":"","telefone":"(11) 8528-9613","curva":"Curva C"},{"nome":"MERCADINHO DO MINEIRO","cidade":"Americana","bairro":"Residencial Vale Das Nogueiras","endereco":"","telefone":"(19) 8263-2080","curva":"Curva C"},{"nome":"MERCADINHO DORE LJ 01","cidade":"Santa Bárbara Doeste","bairro":"Vila Mollon Iv","endereco":"DO IRIDIO 944","telefone":"19978297681","curva":"Curva B"},{"nome":"MERCADINHO G G","cidade":"Campinas","bairro":"Jardim Samambaia","endereco":"MONSENHOR BRUNO NARDINI 260","telefone":"19991903024","curva":"Curva A"},{"nome":"MERCADINHO LM","cidade":"Hortolândia","bairro":"Jardim Boa Esperanca","endereco":"","telefone":"(19) 97114-1897","curva":"Curva C"},{"nome":"MERCADINHO LM - JD. AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda Ii","endereco":"","telefone":"(19) 7419-2474","curva":"Curva C"},{"nome":"MERCADINHO VAN VAN","cidade":"Campinas","bairro":"Parque Cidade Campinas","endereco":"","telefone":"(19) 8170-4308","curva":"Curva C"},{"nome":"MERCADO 3N - SWISS PARKS","cidade":"Campinas","bairro":"Swiss Park","endereco":"FRANCISCO ALFREDO JUNIOR 427","telefone":"1932770171","curva":"Curva A"},{"nome":"MERCADO 3W","cidade":"Sumaré","bairro":"Jd.Santa Carolina","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MERCADO ALVES LJ 01 - CAMPO GRANDE","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"ARMANDO MARIO TOZZI 165","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 02 - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Santo Antonio","endereco":"ANTONIO FERNANDES LEITE 87","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 03 - OZIEL","cidade":"Campinas","bairro":"Loteamento Monte Cristo E Parque Oziel","endereco":"ENGENHEIRO SYLVIO ANTONIO ZUFFO GRIECCO 48","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 04 - SUMARE","cidade":"Sumaré","bairro":"Jardim Bom Retiro (Nova Veneza)","endereco":"ENGENHEIRO JAIME PINHEIRO ULHOA CINTRA 1865","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 05 - CENTRO","cidade":"Campinas","bairro":"Centro","endereco":"","telefone":"(19) 3231-2333","curva":"Curva C"},{"nome":"MERCADO ANTUNES - SUMARE","cidade":"Sumaré","bairro":"Jardim Sao Geronimo (Nova Veneza)","endereco":"EMILIO BOSCO 516","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO BALTAZAR","cidade":"Campinas","bairro":"Jardim Proenca I","endereco":"BARRA BONITA 25","telefone":"1989137180","curva":"Curva B"},{"nome":"MERCADO BRASIL","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora De Fatima","endereco":"","telefone":"(19) 7418-4624","curva":"Curva C"},{"nome":"MERCADO CACIMBA LJ 01","cidade":"Campinas","bairro":"Residencial Burato","endereco":"Rua Gilberto Pattaro 201","telefone":"1997935344","curva":"Curva B"},{"nome":"MERCADO CACIMBA LJ 02","cidade":"Campinas","bairro":"Jardim Flamboyant","endereco":"JOSE BONIFACIO 853","telefone":"1932511773","curva":"Curva A"},{"nome":"MERCADO CAMILO´S","cidade":"Sumaré","bairro":"Jardim Denadai (Nova Veneza)","endereco":"Rua Filomeno Gonçalves de Souza 726","telefone":"1982368881","curva":"Curva C"},{"nome":"MERCADO CATEDRAL - CAMPO GRANDE","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"EDSON LUIZ RIGONATTO 1239","telefone":"1996681618","curva":"Curva B"},{"nome":"MERCADO CC","cidade":"Monte Mor","bairro":"Jd Bela Vista","endereco":"","telefone":"(13) 3023-7000","curva":"Curva C"},{"nome":"MERCADO CENTRAL LJ 2 - JD AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"","telefone":"(19) 3237-4294","curva":"Curva C"},{"nome":"MERCADO CONQUISTA","cidade":"Campinas","bairro":"Centro","endereco":"FRANCISCO GLICERIO 878","telefone":"1997492503","curva":"Curva B"},{"nome":"MERCADO EFATA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"","telefone":"(19) 7421-5035","curva":"Curva C"},{"nome":"MERCADO FALCARI LJ 02","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"Avenida das Andorinhas 484","telefone":"19997247113","curva":"Curva B"},{"nome":"MERCADO FLORESTA","cidade":"Campinas","bairro":"","endereco":"","telefone":"","curva":"Curva B"},{"nome":"MERCADO G.J","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"","telefone":"(19) 9740-2485","curva":"Curva C"},{"nome":"MERCADO GLICERIO - CENTRO","cidade":"Campinas","bairro":"Centro","endereco":"","telefone":"(11) 4210-1264","curva":"Curva C"},{"nome":"MERCADO GLICERIO - VILA AEROPORTO","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"","telefone":"(19) 98996-3132","curva":"Curva C"},{"nome":"MERCADO J S","cidade":"Campinas","bairro":"Jardim Itatiaia","endereco":"FLUMINENSE 443","telefone":"1930293526","curva":"Curva B"},{"nome":"MERCADO JONELD","cidade":"Hortolândia","bairro":"Jardim Novo Angulo","endereco":"","telefone":"(19) 3887-5217","curva":"Curva C"},{"nome":"MERCADO MAGALHAES","cidade":"Hortolândia","bairro":"Jardim Santa Fe","endereco":"","telefone":"(19) 3865-4353","curva":"Curva C"},{"nome":"MERCADO MIGRANTES","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 150","telefone":"1938739945","curva":"Curva A"},{"nome":"MERCADO MOREIRA","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"","telefone":"(15) 3227-4974","curva":"Curva C"},{"nome":"MERCADO NOBRE","cidade":"Campinas","bairro":"Recanto Do Sol I","endereco":"","telefone":"(19) 98152-3797","curva":"Curva C"},{"nome":"MERCADO NOVA ALIANCA","cidade":"Hortolândia","bairro":"Parque Orestes Ongaro","endereco":"RIO PARANAPANEMA 145","telefone":"1991926741","curva":"Curva A"},{"nome":"MERCADO SAO JORGE","cidade":"Hortolândia","bairro":"Jardim Sao Jorge","endereco":"","telefone":"(19) 99875-4330","curva":"Curva C"},{"nome":"MERCADO SERAFIM","cidade":"Campinas","bairro":"Jardim Carlos Lourenco","endereco":"JOSE BURGHI 154","telefone":"1989686005","curva":"Curva C"},{"nome":"MERCADO SOUZA","cidade":"Santa Bárbara Doeste","bairro":"Cidade Nova Ii","endereco":"","telefone":"(19) 3458-3393","curva":"Curva C"},{"nome":"MERCADO SUPER VIVA","cidade":"Campinas","bairro":"","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MERCADO SÃO BERNARDO","cidade":"Campinas","bairro":"Sao Bernardo","endereco":"DR.ALVES DO BANHO 695","telefone":"1932035258","curva":"Curva B"},{"nome":"MERCADO TELES","cidade":"Salto","bairro":"Bela Vista","endereco":"EMILIO RIBAS 271","telefone":"1144529812","curva":"Curva B"},{"nome":"MERCADO TUNUSSI","cidade":"Santa Bárbara Doeste","bairro":"Jardim Paulista","endereco":"JOSE ALEXANDRE DE BARROS 39","telefone":"1934634555","curva":"Curva B"},{"nome":"MERCADO VILA PROGRESSO","cidade":"Campinas","bairro":"Vila Progresso","endereco":"","telefone":"(19) 9858-5040","curva":"Curva C"},{"nome":"MERCADO VITORIA","cidade":"Campinas","bairro":"Jardim Flamboyant","endereco":"MOGI GUACU 1632","telefone":"1921216820","curva":"Curva A"},{"nome":"MERCADO WM","cidade":"Hortolândia","bairro":"Jardim Das Colinas","endereco":"ELISA FERREIRA DE MELO RALDI 25","telefone":"1997802650","curva":"Curva B"},{"nome":"MERCEARIA FALCARI LJ 01","cidade":"Campinas","bairro":"Jardim Santa Genebra","endereco":"","telefone":"(19) 99613-1966","curva":"Curva C"},{"nome":"MINI CUSTO - JD AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MINI MERCADO HOPE - AVALON","cidade":"Hortolândia","bairro":"Vila São Francisco","endereco":"","telefone":"(19) 9999-9999","curva":"Curva C"},{"nome":"MINI MERCADO HOPE - OLIVIO FRANCESCHINI","cidade":"Hortolândia","bairro":"Parque Olivio Franceschini","endereco":"KALANCHOE 215","telefone":"1932269800","curva":"Curva A"},{"nome":"MINI MERCADO HOPE - VILA FLORA","cidade":"Hortolândia","bairro":"Jardim Interlagos","endereco":"JOAQUIM MARCELINO LEITE 425","telefone":"1188800000","curva":"Curva A"},{"nome":"MINI MERCADO MACEDO","cidade":"Hortolândia","bairro":"Jardim Stella","endereco":"","telefone":"(19) 3897-1604","curva":"Curva B"},{"nome":"MINI MERCADO SACOLÃO CHEIA","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 9133-1585","curva":"Curva C"},{"nome":"MINI MERCADO T.J.","cidade":"Hortolândia","bairro":"Jd Sao Sebastiao","endereco":"VITORIA REGIA 35","telefone":"1939092333","curva":"Curva A"},{"nome":"MINIMERCADO LM","cidade":"Hortolândia","bairro":"Loteamento Recanto Do Sol","endereco":"","telefone":"(19) 9113-5155","curva":"Curva C"},{"nome":"MK MERCADOS","cidade":"Campinas","bairro":"Vila Boa Vista","endereco":"DAS ACACIAS 888","telefone":"1991118465","curva":"Curva A"},{"nome":"NAKA MIX","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 3281-2036","curva":"Curva C"},{"nome":"Nova Europa Super","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"","telefone":"(61) 9152-1695","curva":"Curva C"},{"nome":"NOVAES MINIMERCADO","cidade":"Hortolândia","bairro":"Jardim Adelaide","endereco":"","telefone":"(19) 8816-0907","curva":"Curva C"},{"nome":"PADARIA ALVORADA","cidade":"Hortolândia","bairro":"Jardim Nova Alvorada","endereco":"","telefone":"(19) 98838-5276","curva":"Curva C"},{"nome":"PADARIA DOCE SABOR","cidade":"Santa Bárbara Doeste","bairro":"Parque Residencial Santa Rosa Ii","endereco":"","telefone":"(19) 8823-4662","curva":"Curva C"},{"nome":"PADARIA TAMOIO","cidade":"Campinas","bairro":"Jardim Tamoio","endereco":"","telefone":"(19) 3877-1578","curva":"Curva C"},{"nome":"PADOKA MIX REFEICOES","cidade":"Vinhedo","bairro":"Capela","endereco":"","telefone":"(19) 3886-8538","curva":"Curva C"},{"nome":"PANIFICADORA BOM DIA","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 300","telefone":"1938094373","curva":"Curva A"},{"nome":"PANIFICADORA ELISA","cidade":"Sumaré","bairro":"Jardim Maria Antonia","endereco":"","telefone":"(19) 3864-1285","curva":"Curva C"},{"nome":"PANIFICADORA Q-LUZ","cidade":"Campinas","bairro":"Pq.Campinas","endereco":"","telefone":"(19) 3243-8325","curva":"Curva C"},{"nome":"PANIFICADORA SANTA RITA","cidade":"Campinas","bairro":"Jardim Antonio Von Zubem","endereco":"ANTONIO MARQUES SERRA 586","telefone":"1932799111","curva":"Curva B"},{"nome":"POGERE FRIOS","cidade":"Hortolândia","bairro":"Jardim Santo Andre","endereco":"","telefone":"(19) 3504-3719","curva":"Curva C"},{"nome":"PRIMAVERA SUPERMERCADO - LEME","cidade":"Leme","bairro":"Vila Joest","endereco":"MAXIMIANO VILLA RIOS 1120","telefone":"1998836868","curva":"Curva A"},{"nome":"QUALIT MAIS SUPERMERCADOS","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"","telefone":"(19) 9711-8084","curva":"Curva C"},{"nome":"QUALITY MAIS","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"","telefone":"(19) 3000-0000","curva":"Curva C"},{"nome":"QUALYMAX - JARDIM AMANDA I","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"ASSIS BRASIL 525","telefone":"1142265175","curva":"Curva A"},{"nome":"QUALYMAX - JD NS SR FATIMA","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora De Fatima","endereco":"EDUARDO JOAO ZANOTTO 45","telefone":"1142265175","curva":"Curva A"},{"nome":"QUINTA DO MARQUES - CAMPINAS","cidade":"Campinas","bairro":"Jardim Eulina","endereco":"ANTONIO TEPEDINO PAGANO 70","telefone":"1146891100","curva":"Curva B"},{"nome":"REDE BRASIL DE SUPERMERCADOS - LJ 01","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"LUIZ PANTANO 391","telefone":"1934422526","curva":"Curva B"},{"nome":"REDE BRASIL DE SUPERMERCADOS - LJ 02","cidade":"Limeira","bairro":"Parque Residencial Santa Eulalia","endereco":"HERBERT JOSE DE SOUZA 235","telefone":"1934422526","curva":"Curva C"},{"nome":"S MERCADO AVENIDA","cidade":"Engenheiro Coelho","bairro":"Jardim Do Lago Ii","endereco":"ANGELO FORNER 394","telefone":"1997361573","curva":"Curva B"},{"nome":"SEMPRE TOP SUPERMERCADOS - CAMPINAS","cidade":"Campinas","bairro":"Conjunto Mauro Marcondes","endereco":"","telefone":"(19) 7401-6601","curva":"Curva C"},{"nome":"SEMPRE TOP SUPERMERCADOS - SUMARE","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"FREI DAMIAO DE BOZZANO 221","telefone":"1974016601","curva":"Curva B"},{"nome":"SK SUPERMERCADOS - JARDIM ITATINGA","cidade":"Campinas","bairro":"Jardim Itatinga","endereco":"ELDORADO 1516","telefone":"1932266600","curva":"Curva A"},{"nome":"SK SUPERMERCADOS - PARQUE UNIVERSITÁRIO","cidade":"Campinas","bairro":"Parque Universitario De Viracopos","endereco":"CAMUCIM 316","telefone":"1932266600","curva":"Curva B"},{"nome":"SUP. GALASSI LJ 01 - ANTONIO F.P. SOUZA","cidade":"Campinas","bairro":"Jd Sao Vicente","endereco":"ENG ANTONIO F P SOUZA 3471","telefone":"1932765461","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 02 - SAUDADE","cidade":"Campinas","bairro":"Ponte Preta","endereco":"DA SAUDADE 960","telefone":"19323192601","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 03 - SULESTE","cidade":"Campinas","bairro":"Jardim Bandeirantes","endereco":"ANTONIO VILELA JUNIOR 33","telefone":"1932121739","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 04 - SOUSAS","cidade":"Campinas","bairro":"Jd Conceicao","endereco":"21 180","telefone":"1932765461","curva":"Curva A"},{"nome":"SUP. ITALIA LJ 02 - SANTA BARBARA","cidade":"Santa Bárbara Doeste","bairro":"Jardim Sao Francisco","endereco":"","telefone":"(19) 3455-5881","curva":"Curva C"},{"nome":"SUPER SETE LJ 01","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"JUPARA 07","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 04","cidade":"Campinas","bairro":"Jardim Planalto De Viracopos","endereco":"MARIO TREVENSOLLI 1336","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 06","cidade":"Campinas","bairro":"Jardim Novo Maracana","endereco":"EDSON LUIZ RIGONATO 877","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 07","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"JACAUNA 410","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPERMERCADO ANDRADE MINI PRECO LJ 02","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora Auxiliadora","endereco":"","telefone":"(19) 3826-2260","curva":"Curva C"},{"nome":"SUPERMERCADO CAMARGO LJ 01","cidade":"Iracemápolis","bairro":"Jardim Herminio Demarchi","endereco":"PADRE ELIAS FADUL 68","telefone":"1934521354","curva":"Curva A"},{"nome":"SUPERMERCADO COMPRE MAIS - COSMOPOLIS","cidade":"Cosmópolis","bairro":"Extinta Estacao Experimental De Sericultura","endereco":"","telefone":"(11) 4384-0761","curva":"Curva C"},{"nome":"SUPERMERCADO DORE LJ02","cidade":"Americana","bairro":"Jardim America","endereco":"PEDRO SANTAROSA 70","telefone":"1981128386","curva":"Curva B"},{"nome":"SUPERMERCADO EULINA","cidade":"Campinas","bairro":"Jardim Eulina","endereco":"PROFESSOR NORBERTO SOUSA PINTO 185","telefone":"1996815162","curva":"Curva A"},{"nome":"SUPERMERCADO FALCARI - JARDIM OLIVEIRAS","cidade":"Campinas","bairro":"Jardim Oliveiras","endereco":"","telefone":"(19) 3276-0611","curva":"Curva C"},{"nome":"SUPERMERCADO FELTRIN","cidade":"Campinas","bairro":"Jd Santana","endereco":"LAFAIETE ARRUDA CAMARGO 116","telefone":"","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO CD - SUMARE","cidade":"Sumaré","bairro":"Parque Yolanda (Nova Veneza)","endereco":"","telefone":"(13) 3023-7000","curva":"Curva C"},{"nome":"SUPERMERCADO GENEROSO LJ 01","cidade":"Campinas","bairro":"Jd Do Lago","endereco":"RUA PASCHOAL CARLOS MAGNO 60","telefone":"1925174001","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 02","cidade":"Campinas","bairro":"Jardim Maracana","endereco":"IZIDORO BOSNARDO 05","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 03","cidade":"Campinas","bairro":"Jardim Campo Belo","endereco":"JERONIMO MENDONCA 349","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO LJ 04","cidade":"Campinas","bairro":"Jardim Campo Belo","endereco":"DOUTOR MATHIAS JOSE DE BARROS PONIKWAR 228","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO LJ 05","cidade":"Campinas","bairro":"Jardim Fernanda - Continuacao","endereco":"LAERCIO DE OLIVEIRA 150","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 06","cidade":"Campinas","bairro":"Vila Paraiso","endereco":"FRANCISCO DE ANGELIS 651","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GUARA LJ 01","cidade":"Campinas","bairro":"Chacara Santa Margarida / Guara","endereco":"Rua Jose Pugliesi Filho 886","telefone":"1932875355","curva":"Curva A"},{"nome":"SUPERMERCADO GUARANY","cidade":"Campinas","bairro":"J Eulina","endereco":"SARG JOAO B SARUBI 96","telefone":"","curva":"Curva A"},{"nome":"SUPERMERCADO HORTOMIXX","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 495","telefone":"1133000000","curva":"Curva B"},{"nome":"SUPERMERCADO JM","cidade":"Sumaré","bairro":"Jardim Santiago","endereco":"PEDRO RODRIGUES DOS SANTOS 115","telefone":"1938651479","curva":"Curva B"},{"nome":"SUPERMERCADO MERCAIRAM LJ 1","cidade":"Campinas","bairro":"Jd. Sao Fernando","endereco":"Rua Serra das Lavas 22","telefone":"1932944429","curva":"Curva B"},{"nome":"SUPERMERCADO MORETE LOJA 1","cidade":"Hortolândia","bairro":"Chacaras Faz Do Coelho","endereco":"JOAO COELHO 361","telefone":"1938873350","curva":"Curva A"},{"nome":"SUPERMERCADO MORETE LOJA 2","cidade":"Sumaré","bairro":"","endereco":"","telefone":"","curva":"Curva C"},{"nome":"SUPERMERCADO MORETE LOJA 3","cidade":"Hortolândia","bairro":"Jardim Das Colinas","endereco":"THEREZA ANA CECON BREDA 1.681","telefone":"1125751800","curva":"Curva A"},{"nome":"SUPERMERCADO MORETE LOJA 4","cidade":"Hortolândia","bairro":"Jardim Villagio Ghiraldelli","endereco":"SEBASTIAO DA SILVA 506","telefone":"1125751800","curva":"Curva A"},{"nome":"SUPERMERCADO NOVO TUPY","cidade":"Campinas","bairro":"Jardim São Gabriel","endereco":"","telefone":"(19) 3251-1773","curva":"Curva C"},{"nome":"SUPERMERCADO PEG MAIS","cidade":"Iracemápolis","bairro":"Jd Carolina Ometto","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO PEROLA LJ 01","cidade":"Santa Bárbara Doeste","bairro":"Jardim Laudissi   Ii","endereco":"PROFETA ESDRAS 495","telefone":"1934551294","curva":"Curva B"},{"nome":"SUPERMERCADO PEROLA LJ 03","cidade":"Americana","bairro":"Cidade Jardim Ii","endereco":"DOS GIRASSOIS 659","telefone":"1934551294","curva":"Curva B"},{"nome":"SUPERMERCADO PEROLA LJ 04","cidade":"Santa Bárbara Doeste","bairro":"Bairro Barrocao","endereco":"","telefone":"(19) 3455-1294","curva":"Curva C"},{"nome":"SUPERMERCADO PIONEIRO","cidade":"Hortolândia","bairro":"Jardim Nova América","endereco":"Rua Maringa 710","telefone":"1938090531","curva":"Curva A"},{"nome":"SUPERMERCADO PONTEL","cidade":"Campinas","bairro":"Parque Dom Pedro Ii","endereco":"ANHANGA 199","telefone":"19993160443","curva":"Curva A"},{"nome":"SUPERMERCADO PRIMAVERA - MONTE MOR","cidade":"Monte Mor","bairro":"Jd Paulista","endereco":"BENEDITO JUSTINO 169","telefone":"1938795850","curva":"Curva A"},{"nome":"SUPERMERCADO PROVERA - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"Rua Santos Dumont 10","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - JD FERNANDA","cidade":"Campinas","bairro":"Jardim Fernanda","endereco":"Avenida Sid Guimarães Leme 275","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - JD JAMBEIRO","cidade":"Campinas","bairro":"Parque Jambeiro","endereco":"Rua Olavo Barbosa de Oliveira 126B","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - PQ FAZENDINHA","cidade":"Campinas","bairro":"Parque Fazendinha","endereco":"","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - PUC","cidade":"Campinas","bairro":"PUC","endereco":"","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO RENDE MAIS","cidade":"Americana","bairro":"Jardim America Ii","endereco":"","telefone":"(19) 3645-0472","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA CAROLINA","cidade":"Sumaré","bairro":"Jardim Santa Carolina (Nova Veneza)","endereco":"TEREZA MARTINS GONCALVES 208","telefone":"1996685729","curva":"Curva A"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 01","cidade":"Sumaré","bairro":"Vila Santa Terezinha","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 02","cidade":"Monte Mor","bairro":"Centro","endereco":"","telefone":"(19) 3873-2918","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 03","cidade":"Sumaré","bairro":"Parque Bandeirantes I (Nova Veneza)","endereco":"","telefone":"(11) 4696-3484","curva":"Curva C"},{"nome":"SUPERMERCADO SANTANA","cidade":"Sumaré","bairro":"Jardim Picerno Ii","endereco":"FUAD ASSEF MALUF 963","telefone":"19997889203","curva":"Curva B"},{"nome":"SUPERMERCADO SECULO 21","cidade":"Piracicaba","bairro":"Vl Industrial","endereco":"LUIZ RALF BENATTI 242","telefone":"1934227277","curva":"Curva B"},{"nome":"SUPERMERCADO SELETO","cidade":"Salto","bairro":"Jardim Das Nacoes","endereco":"FLORIANO PEIXOTO 2708","telefone":"1146021213","curva":"Curva B"},{"nome":"SUPERMERCADO SEMPRE DIA","cidade":"Hortolândia","bairro":"Jardim São Sebastião","endereco":"Rua Gerânio 91","telefone":"1938652393","curva":"Curva A"},{"nome":"SUPERMERCADO SEMPRE DIA - LJ 02","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"Rua Camburiú 230","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO SHIMOZONO","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"RICARDO MORO 247","telefone":"1932387100","curva":"Curva A"},{"nome":"SUPERMERCADO SILVEIRA","cidade":"Campinas","bairro":"Jd Ademar De Barros","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO SILVESTRE","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 8320-4712","curva":"Curva C"},{"nome":"SUPERMERCADO TAQUARAL","cidade":"Campinas","bairro":"Taquaral","endereco":"NOSSA SENHORA DE FATIMA 586","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO ULLIAN","cidade":"Santa Bárbara Doeste","bairro":"Jardim Perola","endereco":"DO ALGODAO 585","telefone":"1934063866","curva":"Curva B"},{"nome":"SUPERMERCADO UNIÃO WENG - COSMOPOLIS","cidade":"Cosmópolis","bairro":"Chacara Horizonte","endereco":"DA SAUDADE 32","telefone":"1142265175","curva":"Curva B"},{"nome":"SUPERMERCADO VIA NORTE","cidade":"Campinas","bairro":"Parque Via Norte","endereco":"MARIA EDNA VILAGELIN ZAKIA 515","telefone":"1941414059","curva":"Curva A"},{"nome":"SUPERMERCADO WENG","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"ARMANDO MARIO TOZZI 19","telefone":"1138383815","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 1","cidade":"Campinas","bairro":"Jardim Yeda","endereco":"DOUTORA JOANA ZANAGA ABOIM GOMES 697","telefone":"1932237460","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 2","cidade":"Campinas","bairro":"Pq. Eldorado","endereco":"CYNIRA APARECIDA TANGE MATTOS 412","telefone":"1938541903","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 3","cidade":"Campinas","bairro":"Dic Ii (Conj Habitacional Doutor Antonio Mendonca","endereco":"MOYSES STRACHMAN 295","telefone":"1921210622","curva":"Curva B"},{"nome":"SUPERMERCADO ZARGON LJ 01","cidade":"Limeira","bairro":"Jardim Santa Eulalia","endereco":"SALVADOR SILVA CASTRO 235","telefone":"1934414305","curva":"Curva A"},{"nome":"SUPERMERCADO ZARGON LJ 02","cidade":"Limeira","bairro":"Jardim Ouro Branco","endereco":"JULIO BAGNATO 349","telefone":"1934955064","curva":"Curva B"},{"nome":"SUPERMERCADO ZARGON LJ 03","cidade":"Limeira","bairro":"Jardim Nova Suica","endereco":"MOACYR CAMARGO SILVEIRA 310","telefone":"1934539105","curva":"Curva A"},{"nome":"SUPERMERCADO ZARGON LJ 04","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"LUIZ PANTANO 946","telefone":"1934422526","curva":"Curva A"},{"nome":"SUPERMERCADOS ANDRADE MINI PRECO LJ 01","cidade":"Sumaré","bairro":"Jardim Campo Belo","endereco":"","telefone":"(19) 3883-8530","curva":"Curva C"},{"nome":"SUPERMERCADOS SAO CAMILO","cidade":"Santa Bárbara Doeste","bairro":"Jardim Dona Regina","endereco":"","telefone":"(19) 99797-3035","curva":"Curva C"},{"nome":"VAREJAO BELA VISTA","cidade":"Salto","bairro":"Bela Vista","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"VEST CASA ATACADAO - PIRACICABA","cidade":"Piracicaba","bairro":"Água Branca","endereco":"Rua Carlos Alberto Piffer Morato 61","telefone":"","curva":"Curva B"},{"nome":"VILA  SUPERMERCADO LJ 01","cidade":"Campinas","bairro":"Vila Industrial","endereco":"DOUTOR SALES DE OLIVEIRA 2051","telefone":"1932429976","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 02","cidade":"Campinas","bairro":"Vila Padre Manoel De Nobrega","endereco":"PERIQUITO 32","telefone":"1932429976","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 03","cidade":"Campinas","bairro":"Vila Costa E Silva","endereco":"DOS IMARES 317","telefone":"1932090289","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 04","cidade":"Campinas","bairro":"Vila Teixeira","endereco":"RUA JOSE MARIA LISBOA 33","telefone":"1922080141","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 01","cidade":"Campinas","bairro":"VILA INDUSTRIAL","endereco":"DOUTOR SALES DE OLIVEIRA 2051","telefone":"(19) 3242-9976","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 02","cidade":"Campinas","bairro":"VILA PADRE MANOEL DE NOBREGA","endereco":"PERIQUITO 32","telefone":"(19) 3242-9976","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 03","cidade":"Campinas","bairro":"VILA COSTA E SILVA","endereco":"DOS IMARES 317","telefone":"(19) 3209-0289","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 04","cidade":"Campinas","bairro":"VILA TEIXEIRA","endereco":"RUA JOSE MARIA LISBOA 33","telefone":"(19) 2208-0141","curva":"Curva A"},{"nome":"VIVA MAIS MERCADO","cidade":"Cosmópolis","bairro":"Centro","endereco":"","telefone":"(19) 9965-6366","curva":"Curva C"},{"nome":"VIZINHO LJ 01 - SANTA BARBARA","cidade":"Santa Bárbara Doeste","bairro":"Jardim Paulista","endereco":"TUPIS 638","telefone":"1934422526","curva":"Curva A"},{"nome":"VIZINHO LJ 02 - ARTUR NOGUEIRA","cidade":"Artur Nogueira","bairro":"Centro","endereco":"1º DE JANEIRO 1516","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 03 - IRACEMAPOLIS","cidade":"Iracemápolis","bairro":"Jardim Carolina Ometto Pavan","endereco":"JERONYMO OMETTO 361","telefone":"1934422526","curva":"Curva A"},{"nome":"VIZINHO LJ 04 - LEME","cidade":"Leme","bairro":"Jardim Santa Rita","endereco":"FERNAO DIAS PAES LEME 202","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 05 - LIMEIRA","cidade":"Limeira","bairro":"Jardim Residencial Victorio Lucato","endereco":"NELSON APARECIDO NASCIMENTO 1246","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 06 - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Sumarezinho","endereco":"ALBERTO MUNIZ DA SILVA SN","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 07 - SANTO ANTONIO DE POSSE","cidade":"Santo Antônio De Posse","bairro":"São Judas Tadeu","endereco":"Rua Cynira Marques Cezar 100","telefone":"","curva":"Curva B"},{"nome":"VIZINHO LJ 08 - PEDREIRA","cidade":"Pedreira","bairro":"Vila São José","endereco":"","telefone":"Sem telefone","curva":"Curva B"},{"nome":"VIZINHO LJ 09 - VINHEDO","cidade":"Vinhedo","bairro":"Nova Vinhedo","endereco":"","telefone":"Sem telefone","curva":"Curva B"},{"nome":"VIZINHO LJ 10 - PORTO FERREIRA","cidade":"Porto Ferreira","bairro":"Jardim Primavera","endereco":"Rua Indalécio Rezende 734","telefone":"(19) 3453-2840","curva":"Curva C"}];
 
+    let simActiveClientNome = 'Pedido Avulso / Balcão';
+    let simActiveClientCidade = '';
+
     function setActiveOrderClient(nome, cidade, curva, telefone, autoCanal) {
+      simActiveClientNome = nome || 'Pedido Avulso / Balcão';
+      simActiveClientCidade = cidade || '';
       currentClient = cidade ? `${nome} (${cidade})` : nome;
       document.getElementById('sim-cliente-label').textContent = `Cliente Atual: ${currentClient}`;
       const cartResumo = document.getElementById('cart-cliente-resumo');
@@ -4462,6 +4516,46 @@
 
     let simCurrentClientHistory = null;
     let simHistoryCollapsed = false;
+    let simInactiveExpanded = false;
+    let simUnboughtExpanded = false;
+    let simOnlyInactiveFilter = false;
+    let simRefDateMs = null;
+
+    function getSimReferenceDateMs() {
+      if (simRefDateMs !== null) return simRefDateMs;
+      let maxIso = '';
+      if (typeof ORDER_META === 'object' && ORDER_META) {
+        const vals = Object.values(ORDER_META);
+        for (let i = 0; i < vals.length; i++) {
+          const dt = vals[i] && vals[i].dt ? String(vals[i].dt) : '';
+          if (dt > maxIso) maxIso = dt;
+        }
+      }
+      if (maxIso) {
+        const p = maxIso.split('-');
+        if (p.length === 3) {
+          simRefDateMs = Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+          return simRefDateMs;
+        }
+      }
+      const now = new Date();
+      simRefDateMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      return simRefDateMs;
+    }
+
+    function calcDaysSinceIso(iso, refMs) {
+      if (!iso) return 0;
+      const p = String(iso).split('-');
+      if (p.length !== 3) return 0;
+      const dtMs = Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      return Math.max(0, Math.round((refMs - dtMs) / 86400000));
+    }
+
+    function formatSimQtd(q) {
+      const n = Number(q || 0);
+      if (Number.isInteger(n)) return String(n);
+      return n.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+    }
 
     function normSimText(s) {
       return String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
@@ -4509,15 +4603,334 @@
       if (btn) btn.textContent = simHistoryCollapsed ? 'Expandir Histórico ▼' : 'Recolher Histórico ▲';
     }
 
+    function toggleSimInactiveExpand() {
+      simInactiveExpanded = !simInactiveExpanded;
+      if (simCurrentClientHistory) {
+        renderSimInactiveSkusAlert(simCurrentClientHistory.inactiveSkus);
+      }
+    }
+
+    function toggleSimUnboughtExpand() {
+      simUnboughtExpanded = !simUnboughtExpanded;
+      renderSimUnboughtChampions();
+    }
+
+    function toggleFilterOnlyInactiveSkus() {
+      simOnlyInactiveFilter = !simOnlyInactiveFilter;
+      const btn = document.getElementById('btn-sim-hist-only-inactive');
+      if (btn) {
+        btn.className = simOnlyInactiveFilter
+          ? 'px-2 py-1 rounded-lg text-[10px] font-extrabold border border-red-300 bg-red-600 text-white'
+          : 'px-2 py-1 rounded-lg text-[10px] font-extrabold border border-stone-300 bg-stone-50 text-stone-700 hover:bg-amber-50';
+      }
+      filterSimClientSkus();
+    }
+
+    function getSavedOrdersForClient(nome, cidade) {
+      let saved = [];
+      try {
+        saved = JSON.parse(localStorage.getItem('cg_orders_v5') || '[]');
+      } catch (e) {
+        saved = [];
+      }
+      const normFull = normSimText(cidade ? `${nome} (${cidade})` : nome);
+      const normNome = normSimText(nome);
+      const normCid = normSimText(cidade);
+
+      return saved
+        .map((o, rawIdx) => ({ ...o, _rawIdx: rawIdx }))
+        .filter(o => {
+          const oCli = normSimText(o.cliente);
+          const oBase = normSimText(o.clienteBase);
+          const oCid = normSimText(o.clienteCidade);
+          if (oCli === normFull) return true;
+          if (oBase && oBase === normNome) {
+            if (!normCid || !oCid || oCid === normCid) return true;
+          }
+          if (normNome && oCli.startsWith(normNome + ' (')) return true;
+          return false;
+        });
+    }
+
+    function renderSimSavedOrdersForClient(nome, cidade) {
+      const targetNome = nome !== undefined ? nome : simActiveClientNome;
+      const targetCidade = cidade !== undefined ? cidade : simActiveClientCidade;
+      const box = document.getElementById('sim-hist-saved-orders-box');
+      const listEl = document.getElementById('sim-hist-saved-orders-list');
+      const countEl = document.getElementById('sim-hist-saved-count');
+      if (!box || !listEl) return [];
+
+      const clientSaved = getSavedOrdersForClient(targetNome, targetCidade);
+      if (clientSaved.length === 0) {
+        box.classList.add('hidden');
+        return [];
+      }
+
+      box.classList.remove('hidden');
+      if (countEl) countEl.textContent = clientSaved.length;
+
+      const canalLabelMap = { varejo: 'Varejo', super: 'Supermercado', redes: 'Grandes Redes' };
+
+      listEl.innerHTML = clientSaved.map((ord, idx) => {
+        const hasItems = Array.isArray(ord.items) && ord.items.length > 0;
+        const itemsPreview = hasItems
+          ? ord.items.map(it => `
+              <div class="flex items-center justify-between gap-2 text-[10px] py-0.5 border-t border-emerald-200/60">
+                <span class="text-stone-700 truncate" title="${escapeSimHtml(it.nome)}">${escapeSimHtml(it.nome)}</span>
+                <span class="font-bold text-stone-600 whitespace-nowrap shrink-0">${formatSimQtd(it.qtd)} × ${fmtBRL(it.preco)} = <strong class="text-cg_dark">${fmtBRL(it.vendaTotal)}</strong></span>
+              </div>
+            `).join('')
+          : `<p class="text-[10px] text-stone-500 pt-1 border-t border-emerald-200/60">Resumo salvo com ${ord.itens} ${ord.itens === 1 ? 'item' : 'itens'} (salvo antes do detalhamento).</p>`;
+
+        const loadBtn = hasItems
+          ? `<button type="button" onclick="loadSavedClientOrder(${ord._rawIdx})" title="Carregar este pedido salvo no simulador" class="px-2 py-0.5 rounded bg-cg_dark hover:bg-stone-700 text-white text-[10px] font-extrabold">↻ Carregar</button>`
+          : '';
+
+        return `
+          <div class="p-2.5 rounded-lg bg-white border border-emerald-200 text-[11px]">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[9px] font-black">Salvo #${idx + 1}</span>
+                <strong class="text-cg_dark text-[10px]">${escapeSimHtml(ord.data)}</strong>
+                ${ord.canal ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">${canalLabelMap[ord.canal] || ord.canal}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-black text-cg_green">${fmtBRL(ord.total)}</span>
+                ${!hideCosts && ord.margem !== undefined ? `<span class="text-[10px] font-bold text-stone-500">(${fmtPct(ord.margem)})</span>` : ''}
+                ${loadBtn}
+                <button type="button" onclick="deleteSavedClientOrder(${ord._rawIdx})" title="Excluir este pedido salvo" class="px-1.5 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-600 text-[10px] font-black">✕</button>
+              </div>
+            </div>
+            <div class="space-y-0.5">${itemsPreview}</div>
+          </div>
+        `;
+      }).join('');
+
+      return clientSaved;
+    }
+
+    function loadSavedClientOrder(rawIdx) {
+      let saved = [];
+      try {
+        saved = JSON.parse(localStorage.getItem('cg_orders_v5') || '[]');
+      } catch (e) {
+        saved = [];
+      }
+      const ord = saved[rawIdx];
+      if (!ord || !Array.isArray(ord.items) || ord.items.length === 0) return;
+
+      if (cart.length > 0) {
+        if (!confirm(`Substituir os ${cart.length} itens atuais do pedido pelos itens salvos em ${ord.data}?`)) {
+          return;
+        }
+      }
+
+      if (ord.canal && ['varejo', 'super', 'redes'].includes(ord.canal)) {
+        setCanal(ord.canal);
+      }
+
+      cart = ord.items.map(it => {
+        const qtd = Number(it.qtd) || 1;
+        const preco = Number(it.preco) || 0;
+        const custo = Number(it.custo) || 0;
+        return {
+          uid: Date.now() + Math.random(),
+          sku: it.sku || '',
+          prodId: it.prodId || null,
+          nome: it.nome,
+          qtd: qtd,
+          preco: preco,
+          custo: custo,
+          vendaTotal: qtd * preco,
+          custoTotal: qtd * custo
+        };
+      });
+
+      renderCart();
+      const cartTbody = document.getElementById('cart-tbody');
+      if (cartTbody) cartTbody.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function deleteSavedClientOrder(rawIdx) {
+      let saved = [];
+      try {
+        saved = JSON.parse(localStorage.getItem('cg_orders_v5') || '[]');
+      } catch (e) {
+        saved = [];
+      }
+      if (!saved[rawIdx]) return;
+      if (!confirm('Remover este pedido salvo do histórico do cliente?')) return;
+      saved.splice(rawIdx, 1);
+      localStorage.setItem('cg_orders_v5', JSON.stringify(saved));
+      renderSimClientHistory(simActiveClientNome, simActiveClientCidade);
+      renderAdmin();
+    }
+
+    function computeUnboughtChampionProducts(boughtProdIdsSet, boughtSkuCodesSet) {
+      if (typeof ALL_PRODUCTS_STATS === 'undefined' || !Array.isArray(ALL_PRODUCTS_STATS)) return [];
+      const sortedStats = [...ALL_PRODUCTS_STATS].sort((a, b) => Number(b.fat || 0) - Number(a.fat || 0));
+      const seenProdIds = new Set();
+      const champions = [];
+
+      for (let i = 0; i < sortedStats.length; i++) {
+        const ps = sortedStats[i];
+        const codStr = String(ps.codigo).trim();
+        if (boughtSkuCodesSet.has(codStr)) continue;
+
+        const simProd = mapSalesSkuToSimProd(ps);
+        if (!simProd) continue;
+        if (boughtProdIdsSet.has(simProd.id) || seenProdIds.has(simProd.id)) continue;
+
+        seenProdIds.add(simProd.id);
+        champions.push({
+          rank: ps.rank_venda || (i + 1),
+          codigo: ps.codigo,
+          cat: ps.cat,
+          fatGeral: Number(ps.fat || 0),
+          clientesCompradores: Number(ps.clientes || 0),
+          pedidosGerais: Number(ps.pedidos || 0),
+          simProd: simProd
+        });
+      }
+      return champions;
+    }
+
+    function renderSimUnboughtChampions() {
+      const box = document.getElementById('sim-hist-unbought-box');
+      const listEl = document.getElementById('sim-hist-unbought-list');
+      const countEl = document.getElementById('sim-hist-unbought-count');
+      const toggleBtn = document.getElementById('btn-toggle-sim-unbought');
+      if (!box || !listEl) return;
+
+      const list = simCurrentClientHistory && Array.isArray(simCurrentClientHistory.unboughtChampions)
+        ? simCurrentClientHistory.unboughtChampions
+        : [];
+
+      if (list.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      if (countEl) countEl.textContent = list.length;
+
+      const limit = simUnboughtExpanded ? list.length : Math.min(6, list.length);
+      if (toggleBtn) {
+        if (list.length <= 6) {
+          toggleBtn.classList.add('hidden');
+        } else {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.textContent = simUnboughtExpanded
+            ? 'Mostrar menos ▲'
+            : `Ver mais (${list.length}) ▼`;
+        }
+      }
+
+      listEl.innerHTML = list.slice(0, limit).map(item => {
+        const p = item.simProd;
+        const precoSug = Number(p[currentCanal] || p.super || 0);
+        return `
+          <div class="p-2 rounded-lg bg-amber-50/50 border border-amber-200/90 hover:border-cg_rust flex items-center justify-between gap-2 text-[11px]">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1">
+                <span class="px-1.5 py-0.2 rounded bg-cg_gold text-cg_dark text-[9px] font-black shrink-0">Top #${item.rank}</span>
+                <span class="font-bold text-cg_dark truncate" title="[${escapeSimHtml(p.sku)}] ${escapeSimHtml(p.nome)}">
+                  <span class="text-[10px] font-black text-cg_rust">[${escapeSimHtml(p.sku)}]</span> ${escapeSimHtml(p.nome)}
+                </span>
+              </div>
+              <div class="text-[10px] text-stone-600 mt-0.5 flex flex-wrap items-center gap-x-2">
+                <span><strong>${item.clientesCompradores}</strong> clientes compram</span>
+                <span>• Tab.: <strong class="text-cg_green">${fmtBRL(precoSug)}</strong></span>
+              </div>
+            </div>
+            <button type="button" onclick="selectHistoricalSku(${p.id}, null, 1)" title="Selecionar este produto campeão no simulador" class="px-2 py-1 rounded-lg bg-cg_rust hover:opacity-90 text-white text-[10px] font-extrabold shrink-0">
+              + Ofertar
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyInactiveSkusWhatsApp(btn) {
+      if (!simCurrentClientHistory || !Array.isArray(simCurrentClientHistory.inactiveSkus) || simCurrentClientHistory.inactiveSkus.length === 0) {
+        alert('Este cliente não possui SKUs parados há 60+ dias para gerar mensagem.');
+        return;
+      }
+
+      const cliName = simCurrentClientHistory.cliente || simActiveClientNome || 'Cliente';
+      const vendedorNome = (typeof currentUser !== 'undefined' && currentUser && currentUser.nome)
+        ? currentUser.nome.split(' ')[0]
+        : 'Raul';
+
+      const topStopped = simCurrentClientHistory.inactiveSkus.slice(0, 6);
+      const linhas = topStopped.map(s => {
+        const precoRef = s.simProd ? Number(s.simProd[currentCanal] || s.lastUnitPrice) : s.lastUnitPrice;
+        const qtdRef = formatSimQtd(s.lastOrderQtd || 1);
+        return `• *${s.nome}* (último pedido: ${qtdRef} un — ref. ${fmtBRL(precoRef)})`;
+      }).join('\n');
+
+      const msg =
+        `Olá, pessoal do *${cliName}*! Aqui é o *${vendedorNome}* da *Distribuidora Casagrande*. Tudo bem?\n\n` +
+        `Notei aqui no histórico de vocês alguns itens que costumavam girar bem na loja e já faz um tempinho que não repomos:\n\n` +
+        `${linhas}\n\n` +
+        `Estou fechando a rota de entregas da região. Vamos incluir esses itens na reposição desta semana para não faltar na gôndola?`;
+
+      const markCopied = () => {
+        if (!btn) return;
+        const oldText = btn.textContent;
+        btn.textContent = '✓ Mensagem Copiada!';
+        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        btn.classList.add('bg-cg_dark');
+        setTimeout(() => {
+          btn.textContent = oldText;
+          btn.classList.remove('bg-cg_dark');
+          btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        }, 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(markCopied).catch(() => {
+          fallbackCopyTextToClipboard(msg);
+          markCopied();
+        });
+      } else {
+        fallbackCopyTextToClipboard(msg);
+        markCopied();
+      }
+    }
+
+    function fallbackCopyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
     function renderSimClientHistory(nome, cidade) {
       const panel = document.getElementById('sim-client-history-panel');
       if (!panel) return;
 
       const normNome = normSimText(nome);
       const normCid = normSimText(cidade);
+      const savedOrders = renderSimSavedOrdersForClient(nome, cidade);
+
       if (!normNome || normNome === 'PEDIDO AVULSO / BALCÃO') {
         simCurrentClientHistory = null;
-        panel.classList.add('hidden');
+        if (savedOrders.length > 0) {
+          document.getElementById('sim-hist-summary-badge').textContent = `${savedOrders.length} ${savedOrders.length === 1 ? 'salvo' : 'salvos'}`;
+          document.getElementById('sim-hist-kpis').classList.add('hidden');
+          document.getElementById('sim-hist-inactive-alert').classList.add('hidden');
+          document.getElementById('sim-hist-erp-grid').classList.add('hidden');
+          document.getElementById('sim-hist-unbought-box').classList.add('hidden');
+          panel.classList.remove('hidden');
+        } else {
+          panel.classList.add('hidden');
+        }
         return;
       }
 
@@ -4531,12 +4944,27 @@
 
       if (!cliDb) {
         simCurrentClientHistory = null;
-        panel.classList.add('hidden');
+        if (savedOrders.length > 0) {
+          document.getElementById('sim-hist-summary-badge').textContent = `${savedOrders.length} ${savedOrders.length === 1 ? 'pedido salvo' : 'pedidos salvos'}`;
+          document.getElementById('sim-hist-kpis').classList.add('hidden');
+          document.getElementById('sim-hist-inactive-alert').classList.add('hidden');
+          document.getElementById('sim-hist-erp-grid').classList.add('hidden');
+          document.getElementById('sim-hist-unbought-box').classList.add('hidden');
+          panel.classList.remove('hidden');
+        } else {
+          panel.classList.add('hidden');
+        }
         return;
       }
 
+      document.getElementById('sim-hist-kpis').classList.remove('hidden');
+      document.getElementById('sim-hist-erp-grid').classList.remove('hidden');
+
+      const refMs = getSimReferenceDateMs();
       const skuMap = new Map();
       const ordersMap = new Map();
+      const boughtSkuCodesSet = new Set();
+      const boughtProdIdsSet = new Set();
       let totalFat = 0;
 
       for (let i = 0; i < SALES_RAW.length; i++) {
@@ -4557,6 +4985,10 @@
         const meta = ORDER_META[String(numVenda)] || { dt: (mObj ? mObj.ano_mes + '-01' : ''), nf: '' };
         const dt = meta.dt || '';
         const unitPrice = qtd > 0 ? (total / qtd) : 0;
+        const mappedProd = mapSalesSkuToSimProd(ps);
+
+        boughtSkuCodesSet.add(String(ps.codigo).trim());
+        if (mappedProd) boughtProdIdsSet.add(mappedProd.id);
 
         totalFat += total;
 
@@ -4575,7 +5007,8 @@
             lastDt: '',
             lastOrder: -1,
             lastUnitPrice: 0,
-            simProd: mapSalesSkuToSimProd(ps)
+            lastOrderQtd: 0,
+            simProd: mappedProd
           });
         }
         const sEntry = skuMap.get(skuIdx);
@@ -4583,10 +5016,17 @@
         sEntry.cx += cx;
         sEntry.fat += total;
         sEntry.pedidosSet.add(numVenda);
-        if (dt > sEntry.lastDt || (dt === sEntry.lastDt && Number(numVenda) >= sEntry.lastOrder)) {
+        const numVendaInt = Number(numVenda);
+        if (dt > sEntry.lastDt || (dt === sEntry.lastDt && numVendaInt > sEntry.lastOrder)) {
           sEntry.lastDt = dt;
-          sEntry.lastOrder = Number(numVenda);
+          sEntry.lastOrder = numVendaInt;
           sEntry.lastUnitPrice = unitPrice;
+          sEntry.lastOrderQtd = qtd;
+        } else if (dt === sEntry.lastDt && numVendaInt === sEntry.lastOrder) {
+          sEntry.lastOrderQtd += qtd;
+          if (sEntry.lastOrderQtd > 0) {
+            sEntry.lastUnitPrice = unitPrice;
+          }
         }
 
         // Aggregate Order
@@ -4609,11 +5049,30 @@
           cx: cx,
           unitPrice: unitPrice,
           total: total,
-          simProd: mapSalesSkuToSimProd(ps)
+          simProd: mappedProd
         });
       }
 
-      const skusArr = Array.from(skuMap.values()).sort((a, b) => b.fat - a.fat);
+      const skusArr = Array.from(skuMap.values()).map(s => {
+        const daysInactive = calcDaysSinceIso(s.lastDt, refMs);
+        const avgOrderQtd = s.pedidosSet.size > 0 ? (s.qtd / s.pedidosSet.size) : s.lastOrderQtd;
+        return {
+          ...s,
+          daysInactive: daysInactive,
+          isInactive: daysInactive >= 60,
+          avgOrderQtd: avgOrderQtd
+        };
+      }).sort((a, b) => b.fat - a.fat);
+
+      const inactiveSkus = skusArr
+        .filter(s => s.isInactive)
+        .sort((a, b) => {
+          if (b.pedidosSet.size !== a.pedidosSet.size) return b.pedidosSet.size - a.pedidosSet.size;
+          return b.fat - a.fat;
+        });
+
+      const unboughtChampions = computeUnboughtChampionProducts(boughtProdIdsSet, boughtSkuCodesSet);
+
       const ordersArr = Array.from(ordersMap.values()).sort((a, b) => {
         if (b.dt !== a.dt) return b.dt.localeCompare(a.dt);
         return Number(b.numVenda) - Number(a.numVenda);
@@ -4624,19 +5083,31 @@
       const ticketMedio = totalPedidos > 0 ? totalFat / totalPedidos : 0;
       const ultimaCompraDt = last3Orders.length > 0 ? formatIsoDateBR(last3Orders[0].dt) : '—';
 
+      simInactiveExpanded = false;
+      simUnboughtExpanded = false;
+      simOnlyInactiveFilter = false;
+      const btnInactiveFilter = document.getElementById('btn-sim-hist-only-inactive');
+      if (btnInactiveFilter) {
+        btnInactiveFilter.className = 'px-2 py-1 rounded-lg text-[10px] font-extrabold border border-stone-300 bg-stone-50 text-stone-700 hover:bg-amber-50';
+      }
+
       simCurrentClientHistory = {
         cliente: cliDb.cliente,
         skus: skusArr,
+        inactiveSkus: inactiveSkus,
+        unboughtChampions: unboughtChampions,
         last3Orders: last3Orders
       };
 
       const filterInp = document.getElementById('sim-hist-sku-filter');
       if (filterInp) filterInp.value = '';
 
-      document.getElementById('sim-hist-summary-badge').textContent = `${totalPedidos} ${totalPedidos === 1 ? 'pedido' : 'pedidos'} • ${fmtBRL(totalFat)}`;
+      const savedSuffix = savedOrders.length > 0 ? ` • ${savedOrders.length} salvo${savedOrders.length > 1 ? 's' : ''}` : '';
+      document.getElementById('sim-hist-summary-badge').textContent = `${totalPedidos} ${totalPedidos === 1 ? 'pedido' : 'pedidos'} • ${fmtBRL(totalFat)}${savedSuffix}`;
       document.getElementById('sim-hist-sku-count').textContent = skusArr.length;
       document.getElementById('sim-hist-orders-caption').textContent = last3Orders.length > 0 ? `Exibindo ${last3Orders.length} de ${totalPedidos}` : 'Sem pedidos';
 
+      const activeSkuCount = skusArr.length - inactiveSkus.length;
       document.getElementById('sim-hist-kpis').innerHTML = `
         <div class="p-2 rounded-lg bg-white border border-stone-200">
           <span class="block text-[9px] font-bold uppercase text-stone-400">Faturamento Histórico</span>
@@ -4648,7 +5119,7 @@
         </div>
         <div class="p-2 rounded-lg bg-white border border-stone-200">
           <span class="block text-[9px] font-bold uppercase text-stone-400">Mix de SKUs</span>
-          <strong class="text-xs font-black text-cg_rust">${skusArr.length} SKUs ativos</strong>
+          <strong class="text-xs font-black text-cg_rust">${activeSkuCount} ativos • ${inactiveSkus.length} parados</strong>
         </div>
         <div class="p-2 rounded-lg bg-white border border-stone-200">
           <span class="block text-[9px] font-bold uppercase text-stone-400">Última Compra</span>
@@ -4656,22 +5127,85 @@
         </div>
       `;
 
+      renderSimInactiveSkusAlert(inactiveSkus);
       renderSimClientSkusList(skusArr);
       renderSimClientLastOrders(last3Orders);
+      renderSimUnboughtChampions();
 
       panel.classList.remove('hidden');
+    }
+
+    function renderSimInactiveSkusAlert(inactiveList) {
+      const alertBox = document.getElementById('sim-hist-inactive-alert');
+      const listEl = document.getElementById('sim-hist-inactive-list');
+      const countEl = document.getElementById('sim-hist-inactive-count');
+      const toggleBtn = document.getElementById('btn-toggle-sim-inactive');
+      if (!alertBox || !listEl) return;
+
+      if (!inactiveList || inactiveList.length === 0) {
+        alertBox.classList.add('hidden');
+        return;
+      }
+
+      alertBox.classList.remove('hidden');
+      if (countEl) countEl.textContent = inactiveList.length;
+
+      const limit = simInactiveExpanded ? inactiveList.length : Math.min(4, inactiveList.length);
+      if (toggleBtn) {
+        if (inactiveList.length <= 4) {
+          toggleBtn.classList.add('hidden');
+        } else {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.textContent = simInactiveExpanded
+            ? 'Mostrar menos ▲'
+            : `Ver todos (${inactiveList.length}) ▼`;
+        }
+      }
+
+      listEl.innerHTML = inactiveList.slice(0, limit).map(s => {
+        const qtdPed = s.pedidosSet.size;
+        const canSelect = Boolean(s.simProd);
+        const preQtd = Number(s.lastOrderQtd || 1);
+        const btnHtml = canSelect
+          ? `<div class="flex items-center gap-1 shrink-0">
+               <button type="button" onclick="selectHistoricalSku(${s.simProd.id}, null, ${preQtd})" title="Selecionar SKU e pré-preencher qtd. do último pedido (${formatSimQtd(preQtd)})" class="px-2 py-1 rounded-lg bg-cg_dark hover:bg-stone-700 text-white text-[10px] font-extrabold">+ Usar (${formatSimQtd(preQtd)})</button>
+               <button type="button" onclick="selectHistoricalSku(${s.simProd.id}, ${s.lastUnitPrice.toFixed(2)}, ${preQtd})" title="Aplicar último preço (${fmtBRL(s.lastUnitPrice)}) e qtd. (${formatSimQtd(preQtd)})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold">Últ. Preço</button>
+             </div>`
+          : `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 shrink-0">Fora de linha</span>`;
+
+        return `
+          <div class="p-2 rounded-lg bg-white border border-red-200/90 flex items-center justify-between gap-2 text-[11px]">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-cg_dark truncate" title="[${escapeSimHtml(s.codigo)}] ${escapeSimHtml(s.nome)}">
+                <span class="text-[10px] font-black text-red-700">[${escapeSimHtml(s.codigo)}]</span> ${escapeSimHtml(s.nome)}
+              </div>
+              <div class="text-[10px] text-stone-600 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span class="px-1.5 py-0.2 rounded bg-red-100 text-red-800 font-black">Parado há ${s.daysInactive}d</span>
+                <span><strong>${qtdPed}x</strong> ${qtdPed === 1 ? 'pedido' : 'pedidos'}</span>
+                <span>• Últ. Qtd: <strong class="text-cg_dark">${formatSimQtd(s.lastOrderQtd)}</strong></span>
+                <span>• Últ.: <strong class="text-cg_green">${fmtBRL(s.lastUnitPrice)}</strong></span>
+              </div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join('');
     }
 
     function filterSimClientSkus() {
       if (!simCurrentClientHistory) return;
       const q = (document.getElementById('sim-hist-sku-filter')?.value || '').trim().toLowerCase();
-      const list = !q
-        ? simCurrentClientHistory.skus
-        : simCurrentClientHistory.skus.filter(s =>
-            String(s.codigo).toLowerCase().includes(q) ||
-            String(s.nome).toLowerCase().includes(q) ||
-            String(s.cat).toLowerCase().includes(q)
-          );
+      let list = simCurrentClientHistory.skus;
+      if (simOnlyInactiveFilter) {
+        list = list.filter(s => s.isInactive);
+      }
+      if (q) {
+        list = list.filter(s =>
+          String(s.codigo).toLowerCase().includes(q) ||
+          String(s.nome).toLowerCase().includes(q) ||
+          String(s.cat).toLowerCase().includes(q)
+        );
+      }
       renderSimClientSkusList(list);
     }
 
@@ -4679,29 +5213,38 @@
       const container = document.getElementById('sim-hist-skus-list');
       if (!container) return;
       if (!list || list.length === 0) {
-        container.innerHTML = '<p class="text-[11px] text-stone-400 py-3 text-center">Nenhum SKU encontrado no histórico deste cliente.</p>';
+        container.innerHTML = '<p class="text-[11px] text-stone-400 py-3 text-center">Nenhum SKU encontrado com esse filtro.</p>';
         return;
       }
 
       container.innerHTML = list.map(s => {
         const qtdPed = s.pedidosSet.size;
         const canSelect = Boolean(s.simProd);
+        const preQtd = Number(s.lastOrderQtd || 1);
+        const inactiveBadge = s.isInactive
+          ? `<span class="px-1.5 py-0.2 rounded bg-red-100 text-red-800 text-[9px] font-black">⚠️ Parado ${s.daysInactive}d</span>`
+          : '';
+        const cardBorder = s.isInactive
+          ? 'bg-red-50/40 border-red-200/80 hover:border-red-400'
+          : 'bg-stone-50 border-stone-200/80 hover:border-cg_rust/50';
+
         const btnHtml = canSelect
           ? `<div class="flex items-center gap-1 shrink-0">
-               <button type="button" onclick="selectHistoricalSku(${s.simProd.id}, null)" title="Selecionar SKU com preço da tabela ativa" class="px-2 py-1 rounded-lg bg-cg_dark hover:bg-stone-700 text-white text-[10px] font-extrabold">+ Usar</button>
-               <button type="button" onclick="selectHistoricalSku(${s.simProd.id}, ${s.lastUnitPrice.toFixed(2)})" title="Selecionar SKU e aplicar o último preço praticado (${fmtBRL(s.lastUnitPrice)})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold">Últ. Preço</button>
+               <button type="button" onclick="selectHistoricalSku(${s.simProd.id}, null, ${preQtd})" title="Selecionar SKU com preço da tabela ativa e qtd. do último pedido (${formatSimQtd(preQtd)})" class="px-2 py-1 rounded-lg bg-cg_dark hover:bg-stone-700 text-white text-[10px] font-extrabold">+ Usar (${formatSimQtd(preQtd)})</button>
+               <button type="button" onclick="selectHistoricalSku(${s.simProd.id}, ${s.lastUnitPrice.toFixed(2)}, ${preQtd})" title="Selecionar SKU, aplicar último preço (${fmtBRL(s.lastUnitPrice)}) e qtd. (${formatSimQtd(preQtd)})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold">Últ. Preço</button>
              </div>`
           : `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-500 shrink-0">Fora de linha</span>`;
 
         return `
-          <div class="p-2 rounded-lg bg-stone-50 border border-stone-200/80 hover:border-cg_rust/50 flex items-center justify-between gap-2 text-[11px]">
+          <div class="p-2 rounded-lg border ${cardBorder} flex items-center justify-between gap-2 text-[11px]">
             <div class="min-w-0 flex-1">
               <div class="font-bold text-cg_dark truncate" title="[${escapeSimHtml(s.codigo)}] ${escapeSimHtml(s.nome)}">
                 <span class="text-[10px] font-black text-cg_rust">[${escapeSimHtml(s.codigo)}]</span> ${escapeSimHtml(s.nome)}
               </div>
-              <div class="text-[10px] text-stone-500 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
+              <div class="text-[10px] text-stone-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                ${inactiveBadge}
                 <span><strong>${qtdPed}x</strong> ${qtdPed === 1 ? 'pedido' : 'pedidos'}</span>
-                <span>• Total: <strong>${fmtBRL(s.fat)}</strong> (${s.cx.toFixed(1).replace('.', ',')} cx)</span>
+                <span>• Últ. Qtd: <strong class="text-cg_dark">${formatSimQtd(s.lastOrderQtd)}</strong></span>
                 <span>• Últ.: <strong class="text-cg_green">${fmtBRL(s.lastUnitPrice)}</strong> (${formatIsoDateBR(s.lastDt)})</span>
               </div>
             </div>
@@ -4726,7 +5269,7 @@
               <strong class="text-cg_dark">[${escapeSimHtml(it.codigo)}]</strong> ${escapeSimHtml(it.nome)}
             </span>
             <span class="font-bold text-stone-600 whitespace-nowrap shrink-0">
-              ${it.qtd} un × ${fmtBRL(it.unitPrice)} = <strong class="text-cg_dark">${fmtBRL(it.total)}</strong>
+              ${formatSimQtd(it.qtd)} un × ${fmtBRL(it.unitPrice)} = <strong class="text-cg_dark">${fmtBRL(it.total)}</strong>
             </span>
           </div>
         `).join('');
@@ -4752,7 +5295,7 @@
       }).join('');
     }
 
-    function selectHistoricalSku(prodId, customPrice) {
+    function selectHistoricalSku(prodId, customPrice, defaultQtd) {
       const catEl = document.getElementById('sim-prod-cat');
       const searchEl = document.getElementById('sim-prod-search');
       if (catEl) catEl.value = 'TODAS';
@@ -4764,18 +5307,24 @@
         sel.value = String(prodId);
         onProdChange();
       }
-      if (customPrice !== null && !isNaN(customPrice) && customPrice > 0) {
+      if (customPrice !== null && customPrice !== undefined && !isNaN(customPrice) && customPrice > 0) {
         const precoEl = document.getElementById('sim-preco');
         if (precoEl) {
           precoEl.value = Number(customPrice).toFixed(2);
-          updateLiveItemPreview();
         }
       }
       const qtdEl = document.getElementById('sim-qtd');
       if (qtdEl) {
+        if (defaultQtd !== null && defaultQtd !== undefined && !isNaN(defaultQtd) && Number(defaultQtd) > 0) {
+          const qNum = Number(defaultQtd);
+          qtdEl.value = Number.isInteger(qNum) ? String(qNum) : qNum.toFixed(2).replace(/\.?0+$/, '');
+        }
+        updateLiveItemPreview();
         qtdEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         qtdEl.focus();
         qtdEl.select();
+      } else {
+        updateLiveItemPreview();
       }
     }
 
@@ -4798,6 +5347,8 @@
         const preco = Number(it.unitPrice) > 0 ? Number(it.unitPrice.toFixed(2)) : it.simProd[currentCanal];
         newCart.push({
           uid: Date.now() + Math.random(),
+          sku: it.simProd.sku,
+          prodId: it.simProd.id,
           nome: it.simProd.nome,
           qtd: qtd,
           preco: preco,
@@ -4947,6 +5498,7 @@
       });
       // Atualiza os preços sugeridos exibidos na lista de todos os produtos e no campo Preço Praticado
       filterSimProducts();
+      if (typeof renderSimUnboughtChampions === 'function') renderSimUnboughtChampions();
     }
 
     function applySuggestedPrice(canalKey) {
@@ -5016,6 +5568,8 @@
 
       cart.push({
         uid: Date.now() + Math.random(),
+        sku: prod.sku,
+        prodId: prod.id,
         nome: prod.nome,
         qtd: qtd,
         preco: preco,
@@ -5231,17 +5785,32 @@
       const saved = JSON.parse(localStorage.getItem('cg_orders_v5') || '[]');
       const totVenda = cart.reduce((s, i) => s + i.vendaTotal, 0);
       const totCusto = cart.reduce((s, i) => s + i.custoTotal, 0);
-      const mb = ((totVenda - totCusto) / totVenda) * 100;
+      const mb = totVenda > 0 ? ((totVenda - totCusto) / totVenda) * 100 : 0;
       saved.unshift({
+        id: Date.now(),
         data: new Date().toLocaleString('pt-BR'),
         cliente: currentClient,
+        clienteBase: simActiveClientNome || currentClient,
+        clienteCidade: simActiveClientCidade || '',
+        canal: currentCanal,
         total: totVenda,
         margem: mb,
-        itens: cart.length
+        itens: cart.length,
+        items: cart.map(i => ({
+          sku: i.sku || '',
+          prodId: i.prodId || null,
+          nome: i.nome,
+          qtd: i.qtd,
+          preco: i.preco,
+          custo: i.custo,
+          vendaTotal: i.vendaTotal,
+          custoTotal: i.custoTotal
+        }))
       });
       localStorage.setItem('cg_orders_v5', JSON.stringify(saved));
-      alert('Pedido salvo com sucesso no histórico do aparelho!');
+      renderSimClientHistory(simActiveClientNome, simActiveClientCidade);
       renderAdmin();
+      alert(`Pedido salvo e vinculado ao cliente ${currentClient}!`);
     }
 
     function sendOrderWhatsApp() {
