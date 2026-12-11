@@ -1,4 +1,4 @@
-const CACHE_NAME = 'casagrande-app-nativo-v55';
+const CACHE_NAME = 'casagrande-app-nativo-v56';
 const ASSETS = [
   './',
   './index.html',
@@ -27,6 +27,26 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+});
+
+// Clique nas notificações diárias (Manhã, Meio do Dia, Fim do Dia, Versículo)
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const action = (event.notification.data && event.notification.data.action) || 'home';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({ type: 'CG_NOTIFICATION_CLICK', action });
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow('./index.html?cg_alert=' + encodeURIComponent(action));
+      }
+    })
+  );
 });
 
 // Estratégia Network-First: Sempre busca a versão mais nova da nuvem e atualiza todos os celulares instalados automaticamente!

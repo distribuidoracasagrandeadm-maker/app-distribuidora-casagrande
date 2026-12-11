@@ -258,7 +258,42 @@
     <!-- =======================================================================
          TELA INICIAL DE MENU (CARDS TIPO SISTEMA)
     ======================================================================== -->
-    <section id="sec-home" class="space-y-6">
+    <section id="sec-home" class="space-y-5">
+
+      <!-- =====================================================================
+           PAINEL DIÁRIO: SAUDAÇÃO, VERSÍCULO DO DIA & ALERTAS INTELIGENTES
+      ====================================================================== -->
+      <div id="home-daily-alert-banner" class="card p-4 md:p-5 border-l-4 border-l-cg_gold bg-gradient-to-r from-amber-50/90 via-white to-stone-50 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/70 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span id="daily-shift-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_gold text-cg_dark">🌅 Turno da Manhã</span>
+            <span id="daily-date-label" class="text-[11px] font-bold text-stone-500">Hoje</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="openDailyVerseModal(true)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-[11px] transition flex items-center gap-1">
+              <span>📖</span> Versículo do Dia
+            </button>
+            <button type="button" id="btn-enable-daily-alerts" onclick="requestDailyAlertsPermission()" class="px-2.5 py-1 rounded-lg bg-cg_dark hover:bg-stone-800 text-white font-extrabold text-[11px] transition flex items-center gap-1">
+              <span id="daily-alerts-status-dot">🔔</span> <span id="daily-alerts-btn-text">Ativar Alertas</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <h2 id="daily-alert-title" class="text-sm md:text-base font-black text-cg_dark">🌅 Bom dia! Boas vendas hoje!</h2>
+            <p id="daily-alert-body" class="text-xs text-stone-600 leading-relaxed">Verifique seus números, confira sua meta e analise seus clientes antes de iniciar as visitas.</p>
+          </div>
+          <div id="daily-alert-actions" class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="openMenu('metas')" class="px-3 py-2 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">
+              🎯 Ver Meus Números
+            </button>
+            <button type="button" onclick="openMenu('positivacao')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:opacity-95 text-white font-black text-xs shadow-sm transition">
+              ✅ Analisar Clientes
+            </button>
+          </div>
+        </div>
+      </div>
       
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         
@@ -2210,6 +2245,59 @@
         </div>
       </div>
 
+      <!-- 3.6 CHECK-INS DE FIM DE DIA, ALERTAS & DÚVIDAS DOS COLABORADORES -->
+      <div class="card p-5 border-l-4 border-l-cg_gold space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-black text-cg_dark uppercase">💬 Check-ins Diários, Versículo &amp; Alertas dos Colaboradores</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900">Manhã • Meio-dia • Fim do dia</span>
+            </div>
+            <p class="text-xs text-stone-500 mt-0.5">Acompanhe as respostas do check-in de fim de dia ("Utilizou a ferramenta? Tem alguma dúvida?") e teste os alertas.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="openDailyVerseModal(true)" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs transition">
+              📖 Ver Versículo Hoje
+            </button>
+            <button type="button" onclick="triggerTestDailyAlert('morning')" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-cg_dark font-bold text-xs transition">
+              🌅 Testar Manhã
+            </button>
+            <button type="button" onclick="triggerTestDailyAlert('midday')" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-cg_dark font-bold text-xs transition">
+              🔥 Testar Meio-dia
+            </button>
+            <button type="button" onclick="openEodCheckinModal(true)" class="px-2.5 py-1.5 rounded-lg bg-cg_rust hover:opacity-95 text-white font-bold text-xs shadow-sm transition">
+              🌙 Abrir Check-in Fim do Dia
+            </button>
+            <button type="button" onclick="loadDailyCheckinFeedbacks()" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
+              🔄 Atualizar
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-[11px] text-stone-600 flex flex-wrap items-center justify-between gap-2">
+          <span>⏰ <strong>Horários automáticos (Brasília):</strong> <strong>08:00</strong> Boas vendas &amp; números • <strong>13:30</strong> Motivação de vendas • <strong>17:30</strong> Pergunta de uso e dúvidas • <strong>1º Login do dia:</strong> Saudação + Versículo Bíblico diário.</span>
+          <button type="button" onclick="copyFeedbackTableSQL()" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-cg_dark font-bold text-[10px]">
+            📋 Copiar SQL Tabela Supabase
+          </button>
+        </div>
+
+        <div class="overflow-x-auto max-h-72 border border-stone-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="sticky top-0 bg-stone-100 text-stone-700 uppercase font-extrabold text-[10px] shadow-sm">
+              <tr>
+                <th class="p-2.5">Data / Hora</th>
+                <th class="p-2.5">Colaborador</th>
+                <th class="p-2.5">Utilizou Hoje?</th>
+                <th class="p-2.5">Dúvida / Comentário</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-eod-feedbacks" class="divide-y divide-stone-100 bg-white">
+              <tr><td colspan="4" class="p-4 text-center text-stone-400 font-semibold">Nenhum check-in registrado ainda.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- 4. GESTÃO DE LOGINS, SENHAS E PEDIDOS SALVOS -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="card p-4">
@@ -2949,6 +3037,10 @@
       }
       // Abre a Tela Inicial de Menu
       goHome();
+      // Atualiza banner diário, inicia agendador de alertas e exibe Versículo do Dia (1x ao dia)
+      updateDailyAlertBannerUI();
+      startDailyAlertsScheduler();
+      setTimeout(() => openDailyVerseModal(false), 350);
     }
 
     function toggleForgot() {
@@ -3046,7 +3138,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '55';
+    const APP_VERSION = '56';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -7635,6 +7727,7 @@
 
       syncSupabaseConfigInputs();
       loadSupabaseAccessLogs();
+      loadDailyCheckinFeedbacks();
     }
 
     function checkAppEnvironment() {
@@ -9863,6 +9956,586 @@
       }
     }
 
+
+    // =========================================================================
+    // SISTEMA DE VERSÍCULO DIÁRIO (1X AO DIA) & ALERTAS INTELIGENTES (MANHÃ/TARDE/NOITE)
+    // =========================================================================
+    const DAILY_BIBLE_VERSES = [
+      { ref: 'Provérbios 16:3', text: 'Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.' },
+      { ref: 'Josué 1:9', text: 'Seja forte e corajoso! Não se apavore nem desanime, pois o Senhor, o seu Deus, estará com você por onde você andar.' },
+      { ref: 'Filipenses 4:13', text: 'Tudo posso naquele que me fortalece.' },
+      { ref: 'Colossenses 3:23', text: 'Tudo o que fizerem, façam de todo o coração, como para o Senhor, e não para os homens.' },
+      { ref: 'Provérbios 21:5', text: 'Os planos bem elaborados levam à fartura; mas o apressado sempre acaba na miséria.' },
+      { ref: 'Salmos 37:5', text: 'Entregue o seu caminho ao Senhor; confie nele, e ele agirá.' },
+      { ref: 'Isaías 41:10', text: 'Não tenha medo, pois estou com você; não desanime, pois sou o seu Deus. Eu o fortalecerei e o ajudarei.' },
+      { ref: 'Provérbios 14:23', text: 'Todo trabalho árduo traz proveito, mas o só falar leva à pobreza.' },
+      { ref: 'Salmos 90:17', text: 'Seja sobre nós a bondade do nosso Deus; confirma sobre nós a obra das nossas mãos!' },
+      { ref: 'Tiago 1:5', text: 'Se algum de vocês tem falta de sabedoria, peça-a a Deus, que a todos dá livremente, de boa vontade; e lhe será concedida.' },
+      { ref: 'Provérbios 3:5-6', text: 'Confie no Senhor de todo o seu coração e não se apoie em seu próprio entendimento; reconheça o Senhor em todos os seus caminhos, e ele endireitará as suas veredas.' },
+      { ref: 'Salmos 118:24', text: 'Este é o dia em que o Senhor agiu; alegremo-nos e exultemos neste dia.' },
+      { ref: 'Gálatas 6:9', text: 'E não nos cansemos de fazer o bem, pois no tempo próprio colheremos, se não desanimarmos.' },
+      { ref: 'Provérbios 11:25', text: 'O generoso prosperará; quem dá alívio aos outros, alívio receberá.' },
+      { ref: 'Salmos 128:2', text: 'Você comerá do fruto do seu trabalho, e será feliz e próspero.' },
+      { ref: 'Mateus 6:33', text: 'Busquem, pois, em primeiro lugar o Reino de Deus e a sua justiça, e todas essas coisas lhes serão acrescentadas.' },
+      { ref: 'Romanos 12:11', text: 'Nunca lhes falte o zelo, sejam fervorosos no espírito, sirvam ao Senhor.' },
+      { ref: 'Provérbios 10:4', text: 'As mãos preguiçosas empobrecem o homem, porém as mãos diligentes lhe trazem riqueza.' },
+      { ref: 'Isaías 40:31', text: 'Mas aqueles que esperam no Senhor renovam as suas forças. Voam alto como águias; correm e não ficam exaustos, andam e não se cansam.' },
+      { ref: '1 Coríntios 15:58', text: 'Portanto, meus amados irmãos, mantenham-se firmes, e que nada os abale. Sejam sempre dedicados à obra do Senhor, pois vocês sabem que, no Senhor, o trabalho de vocês não será inútil.' },
+      { ref: 'Provérbios 22:29', text: 'Você já observou um homem habilidoso em seu trabalho? Será promovido ao serviço real.' },
+      { ref: 'Lucas 16:10', text: 'Quem é fiel no pouco, também é fiel no muito.' },
+      { ref: 'Jeremias 29:11', text: 'Porque sou eu que conheço os planos que tenho para vocês, diz o Senhor, planos de fazê-los prosperar e não de causar dano, planos de dar a vocês esperança e um futuro.' },
+      { ref: 'Eclesiastes 9:10', text: 'O que as suas mãos tiverem que fazer, que o façam com toda a sua força.' },
+      { ref: 'Salmos 23:1', text: 'O Senhor é o meu pastor; de nada terei falta.' },
+      { ref: 'Provérbios 13:4', text: 'O preguiçoso deseja e nada consegue, mas os desejos do diligente são amplamente satisfeitos.' },
+      { ref: '2 Timóteo 1:7', text: 'Pois Deus não nos deu espírito de covardia, mas de poder, de amor e de equilíbrio.' },
+      { ref: 'Salmos 1:3', text: 'É como árvore plantada à beira de águas correntes: dá fruto no tempo certo e suas folhas não murcham. Tudo o que ele faz prospera!' },
+      { ref: 'Provérbios 16:9', text: 'Em seu coração o homem planeja o seu caminho, mas o Senhor determina os seus passos.' },
+      { ref: 'Deuteronômio 28:12', text: 'O Senhor abrirá o céu, o depósito do seu tesouro, para enviar chuva à sua terra no devido tempo e para abençoar todo o trabalho das suas mãos.' },
+      { ref: 'Filipenses 4:6-7', text: 'Não andem ansiosos por coisa alguma, mas em tudo, pela oração e súplicas, e com ação de graças, apresentem seus pedidos a Deus.' },
+      { ref: 'Salmos 121:7-8', text: 'O Senhor o protegerá de todo o mal, protegerá a sua vida. O Senhor protegerá a sua saída e a sua chegada, desde agora e para sempre.' },
+      { ref: 'Provérbios 27:17', text: 'Assim como o ferro afia o ferro, o homem afia o seu companheiro.' },
+      { ref: 'Hebreus 11:1', text: 'Ora, a fé é a certeza daquilo que esperamos e a prova das coisas que não vemos.' },
+      { ref: 'Salmos 46:1', text: 'Deus é o nosso refúgio e a nossa fortaleza, auxílio sempre presente na adversidade.' },
+      { ref: 'Provérbios 4:23', text: 'Acima de tudo, guarde o seu coração, pois dele depende toda a sua vida.' },
+      { ref: 'Mateus 7:7', text: 'Peçam, e lhes será dado; busquem, e encontrarão; batam, e a porta lhes será aberta.' },
+      { ref: 'Salmos 34:8', text: 'Provem e vejam como o Senhor é bom. Como é feliz o homem que nele se refugia!' },
+      { ref: 'Provérbios 18:15', text: 'O coração do que tem discernimento adquire conhecimento; os ouvidos dos sábios saem à sua procura.' },
+      { ref: 'Romanos 8:28', text: 'Sabemos que Deus age em todas as coisas para o bem daqueles que o amam.' }
+    ];
+
+    const MIDDAY_MOTIVATION_MESSAGES = [
+      'Cada "não" na rota te deixa mais perto do próximo "sim". Já conferiu quais clientes Curva C estão sem pedido neste mês?',
+      'Meta batida se constrói pedido a pedido! Aproveite a tarde para oferecer o mix completo e elevar o ticket médio.',
+      'Um bom atendimento pós-venda abre portas para a recompra recorrente. Revise seus clientes positivados hoje!',
+      'Foco total na execução: confira sua Positivação por Município e ataque as cidades com maior potencial nesta tarde.',
+      'Quem planeja a rota vende mais e roda menos. Use o Painel de Pedidos para simular margem e comissão na hora!',
+      'Não deixe para amanhã o pedido que você pode fechar hoje à tarde. Mande uma mensagem para 5 clientes da Curva C agora!',
+      'Consistência vence intensidade: manter o ritmo diário de visitas e contatos garante sua comissão lá em cima.',
+      'Cliente bem atendido compra de novo e indica. Mostre os diferenciais da linha Casagrande em cada visita!',
+      'Metade do dia já foi! Olhe seus números no painel de Metas e veja quanto falta para bater o próximo degrau de comissão.',
+      'Oportunidade não espera: verifique se algum cliente habitual pulou o ciclo de compra e faça contato hoje.'
+    ];
+
+    let selectedEodUsage = '';
+    let dailyAlertIntervalId = null;
+
+    function getBrasiliaTimeInfo(dateObj = new Date()) {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(dateObj);
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+      const isoDate = `${map.year}-${map.month}-${map.day}`;
+      const dataBr = `${map.day}/${map.month}/${map.year}`;
+      const horaBr = `${map.hour}:${map.minute}:${map.second}`;
+      const hour = parseInt(map.hour, 10) || 0;
+      const minute = parseInt(map.minute, 10) || 0;
+
+      // Calcula dia do ano para alternar versículo diariamente
+      const utcDate = Date.UTC(parseInt(map.year, 10), parseInt(map.month, 10) - 1, parseInt(map.day, 10));
+      const utcStart = Date.UTC(parseInt(map.year, 10), 0, 0);
+      const dayOfYear = Math.floor((utcDate - utcStart) / 86400000);
+
+      const prettyDate = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        weekday: 'long',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      }).format(dateObj);
+
+      return { isoDate, dataBr, horaBr, hour, minute, dayOfYear, prettyDate };
+    }
+
+    function getTodayBibleVerse() {
+      const info = getBrasiliaTimeInfo();
+      const idx = Math.abs(info.dayOfYear) % DAILY_BIBLE_VERSES.length;
+      return DAILY_BIBLE_VERSES[idx];
+    }
+
+    function getTodayMiddayMotivation() {
+      const info = getBrasiliaTimeInfo();
+      const idx = Math.abs(info.dayOfYear) % MIDDAY_MOTIVATION_MESSAGES.length;
+      return MIDDAY_MOTIVATION_MESSAGES[idx];
+    }
+
+    function getGreetingByHour(hour) {
+      if (hour < 12) return 'Bom dia';
+      if (hour < 18) return 'Boa tarde';
+      return 'Boa noite';
+    }
+
+    function openDailyVerseModal(forceOpen = false) {
+      if (!currentUser) return;
+      const info = getBrasiliaTimeInfo();
+      const seenKey = `cg_daily_verse_seen_${currentUser.user}_${info.isoDate}`;
+      if (!forceOpen && localStorage.getItem(seenKey) === '1') {
+        return;
+      }
+
+      const verse = getTodayBibleVerse();
+      const firstName = String(currentUser.nome || currentUser.user || 'Colaborador').split(' ')[0];
+      const greet = getGreetingByHour(info.hour);
+
+      document.getElementById('verse-modal-greeting').textContent = `${greet}, ${firstName}!`;
+      document.getElementById('verse-modal-date').textContent = info.prettyDate.charAt(0).toUpperCase() + info.prettyDate.slice(1);
+      document.getElementById('verse-modal-text').textContent = `"${verse.text}"`;
+      document.getElementById('verse-modal-ref').textContent = `— ${verse.ref}`;
+
+      localStorage.setItem(seenKey, '1');
+      document.getElementById('daily-verse-modal').classList.remove('hidden');
+    }
+
+    function closeDailyVerseModal(askNotifPermission = false) {
+      document.getElementById('daily-verse-modal').classList.add('hidden');
+      if (askNotifPermission && 'Notification' in window && Notification.permission === 'default') {
+        requestDailyAlertsPermission(true);
+      }
+      // Após fechar versículo, se já for >= 17h e ainda não respondeu check-in do dia, mostra check-in
+      const info = getBrasiliaTimeInfo();
+      if (info.hour >= 17) {
+        setTimeout(() => checkAndOpenEodAutoPrompt(), 500);
+      }
+    }
+
+    function copyDailyVerseToClipboard() {
+      const verse = getTodayBibleVerse();
+      const text = `📖 *Palavra do Dia — Casagrande*
+
+_"${verse.text}"_
+*${verse.ref}*
+
+Boas vendas hoje! 🚀`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert('Versículo copiado! Pronto para colar no WhatsApp.'));
+      } else {
+        prompt('Copie o versículo abaixo:', text);
+      }
+    }
+
+    function updateDailyAlertBannerUI() {
+      if (!currentUser) return;
+      const info = getBrasiliaTimeInfo();
+      const firstName = String(currentUser.nome || currentUser.user || '').split(' ')[0];
+      const banner = document.getElementById('home-daily-alert-banner');
+      const badge = document.getElementById('daily-shift-badge');
+      const dateEl = document.getElementById('daily-date-label');
+      const titleEl = document.getElementById('daily-alert-title');
+      const bodyEl = document.getElementById('daily-alert-body');
+      const actionsEl = document.getElementById('daily-alert-actions');
+      if (!banner || !badge || !titleEl || !bodyEl || !actionsEl) return;
+
+      dateEl.textContent = info.dataBr;
+
+      // Atualiza status do botão de notificação do navegador/celular
+      const btnText = document.getElementById('daily-alerts-btn-text');
+      const dot = document.getElementById('daily-alerts-status-dot');
+      if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+          if (btnText) btnText.textContent = 'Alertas Ativos';
+          if (dot) dot.textContent = '🟢';
+        } else if (Notification.permission === 'denied') {
+          if (btnText) btnText.textContent = 'Alertas Bloqueados';
+          if (dot) dot.textContent = '🔴';
+        } else {
+          if (btnText) btnText.textContent = 'Ativar Alertas';
+          if (dot) dot.textContent = '🔔';
+        }
+      }
+
+      if (info.hour < 12) {
+        // MANHÃ: Boas vendas + números + analisar clientes
+        banner.className = 'card p-4 md:p-5 border-l-4 border-l-cg_gold bg-gradient-to-r from-amber-50/90 via-white to-stone-50 shadow-sm space-y-3';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_gold text-cg_dark';
+        badge.textContent = '🌅 Alerta da Manhã • Boas Vendas';
+        titleEl.textContent = `🌅 Bom dia, ${firstName}! Boas vendas hoje!`;
+        bodyEl.textContent = 'Verifique seus números, acompanhe sua meta do mês e analise seus clientes antes de iniciar as visitas.';
+        actionsEl.innerHTML = `
+          <button type="button" onclick="openMenu('metas')" class="px-3 py-2 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">🎯 Ver Meus Números</button>
+          <button type="button" onclick="openMenu('positivacao')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:opacity-95 text-white font-black text-xs shadow-sm transition">✅ Analisar Clientes</button>
+        `;
+      } else if (info.hour < 17) {
+        // MEIO DO DIA: Motivação de vendas
+        banner.className = 'card p-4 md:p-5 border-l-4 border-l-cg_rust bg-gradient-to-r from-orange-50/90 via-white to-amber-50/40 shadow-sm space-y-3';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_rust text-white';
+        badge.textContent = '🔥 Motivação de Vendas • Meio do Dia';
+        titleEl.textContent = `🔥 Bora acelerar nas vendas, ${firstName}!`;
+        bodyEl.textContent = getTodayMiddayMotivation();
+        actionsEl.innerHTML = `
+          <button type="button" onclick="openMenu('sim')" class="px-3 py-2 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">🛒 Tirar Pedido</button>
+          <button type="button" onclick="openMenu('curvac')" class="px-3 py-2 rounded-xl bg-blue-600 hover:opacity-95 text-white font-black text-xs shadow-sm transition">📲 Disparo Curva C</button>
+        `;
+      } else {
+        // FIM DO DIA: Check-in de uso e dúvidas
+        const alreadyDone = localStorage.getItem(`cg_eod_checkin_done_${currentUser.user}_${info.isoDate}`) === '1';
+        banner.className = 'card p-4 md:p-5 border-l-4 border-l-cg_green bg-gradient-to-r from-emerald-50/90 via-white to-stone-50 shadow-sm space-y-3';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_green text-white';
+        badge.textContent = alreadyDone ? '✅ Check-in de Hoje Respondido' : '🌙 Check-in de Fim de Dia';
+        titleEl.textContent = `🌙 E aí, ${firstName}, como foi utilizar a ferramenta hoje?`;
+        bodyEl.textContent = alreadyDone
+          ? 'Obrigado pelo seu retorno de hoje! Se surgir alguma dúvida ou sugestão, você pode atualizar sua resposta a qualquer momento.'
+          : 'Utilizou o aplicativo hoje? Tem alguma dúvida ou sugestão? Responda rapidinho em 10 segundos.';
+        actionsEl.innerHTML = `
+          <button type="button" onclick="openEodCheckinModal(true)" class="px-3.5 py-2 rounded-xl bg-cg_green hover:opacity-95 text-white font-black text-xs shadow-sm transition">
+            ${alreadyDone ? '✏️ Editar Check-in' : '💬 Responder Agora'}
+          </button>
+        `;
+      }
+    }
+
+    async function requestDailyAlertsPermission(silentIfUnsupported = false) {
+      if (!('Notification' in window)) {
+        if (!silentIfUnsupported) alert('Este navegador não suporta notificações nativas, mas os alertas aparecerão automaticamente dentro do aplicativo!');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        updateDailyAlertBannerUI();
+        if (!silentIfUnsupported) {
+          sendSystemNotification(
+            '🔔 Alertas Diários Casagrande Ativos!',
+            'Você receberá lembretes de boas vendas pela manhã (08:00), motivação à tarde (13:30) e check-in no fim do dia (17:30).',
+            'home'
+          );
+        }
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateDailyAlertBannerUI();
+      if (perm === 'granted') {
+        sendSystemNotification(
+          '✅ Alertas Ativados com Sucesso!',
+          'Bom trabalho! Seus lembretes diários da Casagrande já estão configurados.',
+          'home'
+        );
+      } else if (!silentIfUnsupported) {
+        alert('As notificações na barra do celular não foram liberadas. Sem problemas: os avisos e o check-in diário continuarão aparecendo dentro do próprio aplicativo!');
+      }
+    }
+
+    async function sendSystemNotification(title, body, action = 'home', tag = 'cg-daily-alert') {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, {
+              body,
+              icon: 'icon-192.png',
+              badge: 'icon-192.png',
+              tag,
+              renotify: true,
+              vibrate: [200, 100, 200],
+              data: { action }
+            });
+            return true;
+          }
+        }
+        const n = new Notification(title, { body, icon: 'icon-192.png', tag });
+        n.onclick = () => {
+          window.focus();
+          handleAlertNavigationAction(action);
+        };
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function handleAlertNavigationAction(action) {
+      if (!currentUser) return;
+      if (action === 'morning') openMenu('positivacao');
+      else if (action === 'midday') openMenu('sim');
+      else if (action === 'evening') openEodCheckinModal(true);
+      else if (action === 'verse') openDailyVerseModal(true);
+      else goHome();
+    }
+
+    function triggerTestDailyAlert(slot) {
+      const firstName = currentUser ? String(currentUser.nome || currentUser.user).split(' ')[0] : 'Colaborador';
+      if (slot === 'morning') {
+        sendSystemNotification(
+          `🌅 Bom dia, ${firstName}! Boas vendas hoje!`,
+          'Verifique seus números, confira sua meta do mês e analise seus clientes antes de iniciar a rota.',
+          'morning',
+          'cg-test-morning'
+        );
+        alert('Alerta da Manhã disparado! (Se as notificações estiverem ativas no celular, ele aparece na barra superior agora.)');
+      } else if (slot === 'midday') {
+        sendSystemNotification(
+          `🔥 Bora acelerar nas vendas, ${firstName}!`,
+          getTodayMiddayMotivation(),
+          'midday',
+          'cg-test-midday'
+        );
+        alert('Alerta de Motivação (Meio do Dia) disparado!');
+      } else if (slot === 'evening') {
+        sendSystemNotification(
+          `🌙 E aí, ${firstName}, como foi utilizar a ferramenta hoje?`,
+          'Utilizou o aplicativo hoje? Tem alguma dúvida? Toque para responder.',
+          'evening',
+          'cg-test-evening'
+        );
+        openEodCheckinModal(true);
+      }
+    }
+
+    function evaluateScheduledDailyAlerts() {
+      if (!currentUser) return;
+      const info = getBrasiliaTimeInfo();
+      const firstName = String(currentUser.nome || currentUser.user || '').split(' ')[0];
+      const userKey = currentUser.user;
+
+      updateDailyAlertBannerUI();
+
+      // 1. Manhã (08:00 até 11:59)
+      if (info.hour >= 8 && info.hour < 12) {
+        const kMorning = `cg_alert_sent_morning_${userKey}_${info.isoDate}`;
+        if (!localStorage.getItem(kMorning)) {
+          localStorage.setItem(kMorning, '1');
+          sendSystemNotification(
+            `🌅 Bom dia, ${firstName}! Boas vendas hoje!`,
+            'Verifique seus números, confira sua meta e analise seus clientes da rota antes da primeira visita.',
+            'morning',
+            `cg-morning-${info.isoDate}`
+          );
+        }
+      }
+
+      // 2. Meio do dia (13:30 até 16:59)
+      if ((info.hour === 13 && info.minute >= 30) || (info.hour >= 14 && info.hour < 17)) {
+        const kMid = `cg_alert_sent_midday_${userKey}_${info.isoDate}`;
+        if (!localStorage.getItem(kMid)) {
+          localStorage.setItem(kMid, '1');
+          sendSystemNotification(
+            `🔥 Motivação de Vendas, ${firstName}!`,
+            getTodayMiddayMotivation(),
+            'midday',
+            `cg-midday-${info.isoDate}`
+          );
+        }
+      }
+
+      // 3. Fim do dia (17:30 em diante)
+      if ((info.hour === 17 && info.minute >= 30) || info.hour >= 18) {
+        const kEve = `cg_alert_sent_evening_${userKey}_${info.isoDate}`;
+        if (!localStorage.getItem(kEve)) {
+          localStorage.setItem(kEve, '1');
+          sendSystemNotification(
+            `🌙 E aí, ${firstName}, como foi utilizar a ferramenta?`,
+            'Utilizou hoje? Tem alguma dúvida? Toque para responder em 10 segundos.',
+            'evening',
+            `cg-evening-${info.isoDate}`
+          );
+        }
+        checkAndOpenEodAutoPrompt();
+      }
+    }
+
+    function startDailyAlertsScheduler() {
+      if (dailyAlertIntervalId) clearInterval(dailyAlertIntervalId);
+      evaluateScheduledDailyAlerts();
+      dailyAlertIntervalId = setInterval(evaluateScheduledDailyAlerts, 30000);
+    }
+
+    // =========================================================================
+    // CHECK-IN INTERATIVO DE FIM DE DIA (USO & DÚVIDAS)
+    // =========================================================================
+    function checkAndOpenEodAutoPrompt() {
+      if (!currentUser) return;
+      const info = getBrasiliaTimeInfo();
+      const doneKey = `cg_eod_checkin_done_${currentUser.user}_${info.isoDate}`;
+      const promptedKey = `cg_eod_checkin_prompted_${currentUser.user}_${info.isoDate}`;
+      if (localStorage.getItem(doneKey) === '1' || localStorage.getItem(promptedKey) === '1') return;
+      // Só abre automaticamente se o modal de versículo não estiver aberto agora
+      const verseModal = document.getElementById('daily-verse-modal');
+      if (verseModal && !verseModal.classList.contains('hidden')) return;
+      localStorage.setItem(promptedKey, '1');
+      openEodCheckinModal(false);
+    }
+
+    function openEodCheckinModal(manual = false) {
+      if (!currentUser) return;
+      const firstName = String(currentUser.nome || currentUser.user || '').split(' ')[0];
+      document.getElementById('eod-modal-title').textContent = `E aí, ${firstName}, como foi utilizar a ferramenta hoje?`;
+      selectedEodUsage = '';
+      document.querySelectorAll('.eod-opt-btn').forEach(btn => {
+        btn.classList.remove('border-cg_green', 'border-cg_gold', 'border-cg_rust', 'bg-amber-50');
+        btn.querySelector('.eod-check')?.classList.add('hidden');
+      });
+      document.getElementById('eod-doubt-input').value = '';
+      document.getElementById('eod-checkin-modal').classList.remove('hidden');
+    }
+
+    function closeEodCheckinModal() {
+      document.getElementById('eod-checkin-modal').classList.add('hidden');
+    }
+
+    function selectEodUsage(btnEl) {
+      selectedEodUsage = btnEl.getAttribute('data-val') || '';
+      document.querySelectorAll('.eod-opt-btn').forEach(btn => {
+        btn.classList.remove('border-cg_green', 'border-cg_gold', 'border-cg_rust', 'bg-amber-50');
+        btn.querySelector('.eod-check')?.classList.add('hidden');
+      });
+      btnEl.classList.add('border-cg_rust', 'bg-amber-50');
+      btnEl.querySelector('.eod-check')?.classList.remove('hidden');
+    }
+
+    async function submitEodCheckin(alsoWhatsApp = false) {
+      if (!currentUser) return;
+      if (!selectedEodUsage) {
+        alert('Por favor, selecione uma das opções sobre o uso da ferramenta hoje.');
+        return;
+      }
+      const doubtTxt = (document.getElementById('eod-doubt-input').value || '').trim();
+      const dt = getBrasiliaDateTimeParts(new Date());
+      const info = getBrasiliaTimeInfo();
+
+      const record = {
+        usuario: String(currentUser.user || '').toLowerCase(),
+        nome: String(currentUser.nome || currentUser.user || ''),
+        perfil: String(currentUser.role || 'vendedor'),
+        utilizou: selectedEodUsage,
+        duvida: doubtTxt || 'Sem dúvidas relatadas.',
+        data_br: dt.data_br,
+        hora_br: dt.hora_br,
+        versao_app: 'v' + APP_VERSION,
+        created_at: dt.created_at
+      };
+
+      // Salva localmente para histórico imediato
+      let localList = [];
+      try {
+        localList = JSON.parse(localStorage.getItem('cg_eod_feedback_logs_v1') || '[]');
+      } catch (e) {}
+      localList.unshift(record);
+      if (localList.length > 200) localList = localList.slice(0, 200);
+      localStorage.setItem('cg_eod_feedback_logs_v1', JSON.stringify(localList));
+      localStorage.setItem(`cg_eod_checkin_done_${currentUser.user}_${info.isoDate}`, '1');
+
+      // Envia para Supabase se configurado (tabela app_feedback_logs)
+      const cfg = getSupabaseConfig();
+      if (cfg.url && cfg.anonKey) {
+        try {
+          await fetch(`${cfg.url}/rest/v1/app_feedback_logs`, {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+              'apikey': cfg.anonKey,
+              'Authorization': `Bearer ${cfg.anonKey}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify(record)
+          });
+        } catch (e) {}
+      }
+
+      closeEodCheckinModal();
+      updateDailyAlertBannerUI();
+
+      if (alsoWhatsApp) {
+        const waMsg = [
+          '*🌙 CHECK-IN DIÁRIO — APP CASAGRANDE*',
+          `👤 *Colaborador:* ${record.nome}`,
+          `📅 *Data:* ${record.data_br} às ${record.hora_br.slice(0, 5)}`,
+          `📱 *Utilizou hoje:* ${record.utilizou}`,
+          `💬 *Dúvida / Obs:* ${record.duvida}`
+        ].join('
+');
+        window.open(`https://wa.me/?text=${encodeURIComponent(waMsg)}`, '_blank');
+      } else {
+        alert('✅ Check-in registrado com sucesso! Obrigado pelo seu retorno de hoje.');
+      }
+    }
+
+    async function loadDailyCheckinFeedbacks() {
+      const tbody = document.getElementById('tbody-eod-feedbacks');
+      if (!tbody) return;
+
+      let rows = [];
+      try {
+        rows = JSON.parse(localStorage.getItem('cg_eod_feedback_logs_v1') || '[]');
+      } catch (e) {}
+
+      const cfg = getSupabaseConfig();
+      if (cfg.url && cfg.anonKey) {
+        try {
+          const res = await fetch(`${cfg.url}/rest/v1/app_feedback_logs?select=*&order=created_at.desc&limit=100`, {
+            headers: {
+              'apikey': cfg.anonKey,
+              'Authorization': `Bearer ${cfg.anonKey}`
+            }
+          });
+          if (res.ok) {
+            const remoteRows = await res.json();
+            if (Array.isArray(remoteRows) && remoteRows.length) {
+              rows = remoteRows;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-stone-400 font-semibold">Nenhum check-in de fim de dia registrado ainda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const badgeCls = String(r.utilizou || '').startsWith('Sim')
+          ? 'bg-emerald-100 text-emerald-800'
+          : String(r.utilizou || '').startsWith('Utilizei')
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-red-100 text-red-800';
+        return `
+          <tr class="hover:bg-stone-50">
+            <td class="p-2.5 whitespace-nowrap font-bold text-cg_dark">${r.data_br || ''} <span class="text-stone-400 font-normal">${(r.hora_br || '').slice(0,5)}</span></td>
+            <td class="p-2.5 font-black text-cg_dark">${r.nome || r.usuario || '-'}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeCls}">${r.utilizou || '-'}</span></td>
+            <td class="p-2.5 text-stone-600">${r.duvida || 'Sem dúvidas.'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function copyFeedbackTableSQL() {
+      const sql = `create table if not exists public.app_feedback_logs (
+  id bigint generated always as identity primary key,
+  usuario text not null,
+  nome text,
+  perfil text,
+  utilizou text not null,
+  duvida text,
+  data_br text,
+  hora_br text,
+  versao_app text,
+  created_at timestamptz default now()
+);
+alter table public.app_feedback_logs enable row level security;
+create policy "Permitir insert anon feedback" on public.app_feedback_logs for insert to anon with check (true);
+create policy "Permitir select anon feedback" on public.app_feedback_logs for select to anon using (true);`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(sql).then(() => alert('SQL da tabela app_feedback_logs copiado! Cole no SQL Editor do Supabase e clique em Run.'));
+      } else {
+        prompt('Copie o SQL abaixo:', sql);
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'CG_NOTIFICATION_CLICK') {
+          handleAlertNavigationAction(event.data.action);
+        }
+      });
+    }
+
+
     window.onload = () => {
       checkAppEnvironment();
       renderDashboard();
@@ -9873,5 +10546,110 @@
       updateGlobalHeaderMeta();
     };
   </script>
+
+  <!-- =========================================================================
+       MODAL 1: SAUDAÇÃO DIÁRIA COM VERSÍCULO BÍBLICO (1X AO DIA NO 1º LOGIN)
+  ========================================================================== -->
+  <div id="daily-verse-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="card max-w-md w-full overflow-hidden border-t-4 border-t-cg_gold shadow-2xl animate-fade-in">
+      <div class="bg-cg_dark text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-cg_gold text-cg_dark flex items-center justify-center text-xl font-black shadow">📖</div>
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-cg_gold">Palavra do Dia • Casagrande</p>
+            <h3 id="verse-modal-greeting" class="text-base font-black leading-tight">Bom dia!</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeDailyVerseModal()" class="text-stone-300 hover:text-white text-lg font-black px-1">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 bg-cg_cream">
+        <div class="flex items-center justify-between text-[11px] font-bold text-stone-500">
+          <span id="verse-modal-date">Hoje</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black">1º Acesso do Dia</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white border border-amber-200 shadow-sm space-y-2.5 relative">
+          <p id="verse-modal-text" class="text-sm md:text-[15px] font-semibold text-cg_dark italic leading-relaxed">
+            "Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos."
+          </p>
+          <p id="verse-modal-ref" class="text-xs font-black text-cg_rust text-right">
+            — Provérbios 16:3
+          </p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+          <p class="font-bold">🚀 Dica rápida para começar bem:</p>
+          <p class="text-[11px] mt-0.5">Confira sua meta do mês e veja quais clientes ainda não positivaram nesta semana!</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <button type="button" onclick="copyDailyVerseToClipboard()" class="sm:w-2/5 py-2.5 px-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-cg_dark font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+            <span>📋</span> Copiar Versículo
+          </button>
+          <button type="button" onclick="closeDailyVerseModal(true)" class="sm:w-3/5 py-2.5 px-4 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-md transition flex items-center justify-center gap-1.5">
+            <span>🔥</span> Vamos às Vendas!
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: CHECK-IN DE FIM DE DIA (USO DA FERRAMENTA & DÚVIDAS)
+  ========================================================================== -->
+  <div id="eod-checkin-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="card max-w-md w-full overflow-hidden border-t-4 border-t-cg_rust shadow-2xl">
+      <div class="bg-cg_dark text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-cg_rust text-white flex items-center justify-center text-xl shadow">🌙</div>
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-cg_gold">Check-in Rápido de Fim de Dia</p>
+            <h3 id="eod-modal-title" class="text-sm md:text-base font-black leading-tight">E aí, como foi utilizar a ferramenta hoje?</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeEodCheckinModal()" class="text-stone-300 hover:text-white text-lg font-black px-1">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 bg-cg_cream">
+        <p class="text-xs text-stone-600 font-medium leading-relaxed">
+          Sua opinião ajuda a melhorar o aplicativo da <strong>Casagrande</strong> todos os dias. Responda em 10 segundos:
+        </p>
+
+        <div class="space-y-2">
+          <label class="block text-[11px] font-black uppercase text-cg_dark">1. Você utilizou o aplicativo hoje?</label>
+          <div class="grid grid-cols-1 gap-2" id="eod-usage-options">
+            <button type="button" data-val="Sim, utilizei hoje!" onclick="selectEodUsage(this)" class="eod-opt-btn text-left px-3.5 py-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-cg_green font-bold text-xs text-cg_dark transition flex items-center justify-between">
+              <span>✅ Sim, utilizei hoje nas vendas/consultas!</span>
+              <span class="eod-check hidden text-cg_green font-black">●</span>
+            </button>
+            <button type="button" data-val="Utilizei parcialmente" onclick="selectEodUsage(this)" class="eod-opt-btn text-left px-3.5 py-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-cg_gold font-bold text-xs text-cg_dark transition flex items-center justify-between">
+              <span>⚡ Utilizei só um pouco hoje</span>
+              <span class="eod-check hidden text-cg_gold font-black">●</span>
+            </button>
+            <button type="button" data-val="Não consegui utilizar hoje" onclick="selectEodUsage(this)" class="eod-opt-btn text-left px-3.5 py-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-cg_rust font-bold text-xs text-cg_dark transition flex items-center justify-between">
+              <span>❌ Não consegui utilizar hoje</span>
+              <span class="eod-check hidden text-cg_rust font-black">●</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="eod-doubt-input" class="block text-[11px] font-black uppercase text-cg_dark">2. Tem alguma dúvida, dificuldade ou sugestão?</label>
+          <textarea id="eod-doubt-input" rows="3" placeholder="Ex: Nenhuma dúvida, tudo certo! Ou escreva aqui se travou em algo, dúvida de preço, cliente, etc..." class="w-full border border-stone-300 rounded-xl p-3 text-xs font-medium bg-white focus:outline-none focus:border-cg_rust"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="submitEodCheckin(false)" class="py-2.5 px-3 rounded-xl bg-cg_green hover:opacity-95 text-white font-black text-xs shadow transition">
+            ✅ Salvar Check-in
+          </button>
+          <button type="button" onclick="submitEodCheckin(true)" class="py-2.5 px-3 rounded-xl bg-cg_dark hover:bg-stone-800 text-white font-black text-xs shadow transition flex items-center justify-center gap-1.5">
+            <span>📲</span> Salvar + WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
