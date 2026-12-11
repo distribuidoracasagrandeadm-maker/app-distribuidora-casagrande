@@ -3138,7 +3138,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '56';
+    const APP_VERSION = '57';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -10447,8 +10447,7 @@ Boas vendas hoje! 🚀`;
           `📅 *Data:* ${record.data_br} às ${record.hora_br.slice(0, 5)}`,
           `📱 *Utilizou hoje:* ${record.utilizou}`,
           `💬 *Dúvida / Obs:* ${record.duvida}`
-        ].join('
-');
+        ].join('\n');
         window.open(`https://wa.me/?text=${encodeURIComponent(waMsg)}`, '_blank');
       } else {
         alert('✅ Check-in registrado com sucesso! Obrigado pelo seu retorno de hoje.');
