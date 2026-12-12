@@ -30,6 +30,9 @@
     }
   </script>
   <style>
+    html, body {
+      overscroll-behavior-y: contain;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #F9F8F6;
@@ -126,34 +129,51 @@
   ========================================================================== -->
   <div id="login-screen" class="fixed inset-0 z-50 bg-cg_cream flex flex-col justify-center items-center p-4 overflow-y-auto">
     <div class="card w-full max-w-md p-6 border-t-4 border-t-cg_rust">
-      <div class="flex flex-col items-center text-center mb-6">
-        <img src="icon-512.png" alt="Logo Casagrande" class="w-24 h-24 mb-2.5 rounded-2xl shadow-sm border border-stone-200 object-contain p-1 bg-white" />
+      <div class="flex flex-col items-center text-center mb-4">
+        <img src="icon-512.png" alt="Logo Casagrande" class="w-20 h-20 mb-2 rounded-2xl shadow-sm border border-stone-200 object-contain p-1 bg-white" />
         <h1 class="text-xl font-black tracking-wider text-cg_dark">DISTRIBUIDORA <span class="text-cg_green">CASA</span><span class="text-cg_rust">GRANDE</span></h1>
-        <p class="text-xs text-stone-500 font-medium mt-0.5">Digite seu login e senha para acessar o aplicativo</p>
+        <p class="text-xs text-stone-500 font-medium mt-0.5">Acesse sua conta e mantenha sua sessão ativa</p>
+      </div>
+
+      <!-- Abas da Tela de Login -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-stone-100 rounded-xl mb-4 border border-stone-200">
+        <button type="button" id="tab-login-main" onclick="switchLoginTab('login')" class="py-2 px-2 rounded-lg text-xs font-black bg-cg_rust text-white shadow-xs transition">
+          🔑 Entrar e Manter
+        </button>
+        <button type="button" id="tab-login-forgot" onclick="switchLoginTab('forgot')" class="py-2 px-2 rounded-lg text-xs font-bold text-stone-600 hover:text-cg_dark transition">
+          🔄 Redefinir Senha
+        </button>
       </div>
 
       <!-- Formulário de Login -->
       <div id="form-login-box" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-cg_dark uppercase mb-1">Usuário / Login</label>
-          <input type="text" id="login-user" placeholder="Ex: raul ou admin" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-cg_rust bg-white" />
+          <input type="text" id="login-user" autocomplete="username" placeholder="Ex: raul ou admin" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-cg_rust bg-white" />
         </div>
         <div>
           <label class="block text-xs font-bold text-cg_dark uppercase mb-1">Senha</label>
           <div class="relative">
-            <input type="password" id="login-pass" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter') doLogin()" class="w-full border border-stone-300 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-semibold focus:outline-none focus:border-cg_rust bg-white" />
+            <input type="password" id="login-pass" autocomplete="current-password" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter') doLogin()" class="w-full border border-stone-300 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-semibold focus:outline-none focus:border-cg_rust bg-white" />
             <button type="button" onclick="togglePasswordVisibility('login-pass', 'eye-icon-login')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-400 hover:text-cg_rust">
               <span id="eye-icon-login" class="text-lg">👁️</span>
             </button>
           </div>
         </div>
+
+        <!-- Opção Manter Conectado -->
+        <label for="login-keep-connected" class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 cursor-pointer select-none">
+          <input type="checkbox" id="login-keep-connected" checked class="mt-0.5 w-4 h-4 accent-emerald-700 rounded cursor-pointer" />
+          <div class="text-left leading-tight">
+            <span class="block text-xs font-black text-emerald-950">🔒 Manter conectado neste aparelho</span>
+            <span class="block text-[11px] text-emerald-800 mt-0.5">Não sai ao atualizar o app, fechar ou rolar a tela.</span>
+          </div>
+        </label>
+
         <p id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-lg text-center">Usuário ou senha incorretos!</p>
         <button onclick="doLogin()" class="w-full bg-cg_rust hover:bg-[#963d24] text-white font-bold py-3 rounded-xl text-sm shadow transition active:scale-98">
-          ENTRAR NO APLICATIVO
+          ENTRAR E MANTER CONECTADO
         </button>
-        <div class="text-center pt-1">
-          <button onclick="toggleForgot()" class="text-xs font-bold text-cg_rust hover:underline">Esqueceu a senha / Precisa redefinir?</button>
-        </div>
       </div>
 
       <!-- Bloco de Redefinição de Senha -->
@@ -177,7 +197,7 @@
         </div>
         <p id="forgot-msg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 p-2 rounded-lg text-center"></p>
         <div class="flex gap-2">
-          <button onclick="toggleForgot()" class="w-1/2 bg-stone-200 hover:bg-stone-300 text-cg_dark font-bold py-2.5 rounded-xl text-xs">Voltar</button>
+          <button onclick="switchLoginTab('login')" class="w-1/2 bg-stone-200 hover:bg-stone-300 text-cg_dark font-bold py-2.5 rounded-xl text-xs">Voltar ao Login</button>
           <button onclick="doResetPassword()" class="w-1/2 bg-cg_green text-white font-bold py-2.5 rounded-xl text-xs">Atualizar Senha</button>
         </div>
       </div>
@@ -238,6 +258,9 @@
       <div class="flex items-center gap-1.5">
         <button id="btn-pwa-install" onclick="triggerInstall()" class="bg-cg_gold text-cg_dark font-extrabold text-[11px] px-2.5 py-1.5 rounded-lg shadow hover:opacity-90">
           📲 Instalar
+        </button>
+        <button id="btn-session-tab" onclick="openSessionModal()" class="bg-emerald-700/90 hover:bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-xs" title="Gerenciar Login e Manter Conectado">
+          <span id="hdr-session-icon">🔒</span><span id="hdr-session-label">Conectado</span>
         </button>
         <button onclick="logout()" class="bg-stone-700 hover:bg-stone-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
           Sair
@@ -3013,18 +3036,70 @@
       return DEFAULT_USERS;
     }
 
-    function doLogin() {
-      const u = document.getElementById('login-user').value.trim().toLowerCase();
-      const p = document.getElementById('login-pass').value.trim();
-      const found = getUsers().find(x => x.user.toLowerCase() === u && x.pass === p);
+    const SESSION_STORAGE_KEY = 'cg_saved_session_v1';
+    const LAST_USER_STORAGE_KEY = 'cg_last_login_user_v1';
 
-      if (!found) {
-        document.getElementById('login-error').classList.remove('hidden');
-        return;
+    function switchLoginTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-login-box').classList.toggle('hidden', !isLogin);
+      document.getElementById('form-forgot-box').classList.toggle('hidden', isLogin);
+      document.getElementById('forgot-msg').classList.add('hidden');
+
+      const btnLogin = document.getElementById('tab-login-main');
+      const btnForgot = document.getElementById('tab-login-forgot');
+      if (btnLogin && btnForgot) {
+        if (isLogin) {
+          btnLogin.className = 'py-2 px-2 rounded-lg text-xs font-black bg-cg_rust text-white shadow-xs transition';
+          btnForgot.className = 'py-2 px-2 rounded-lg text-xs font-bold text-stone-600 hover:text-cg_dark transition';
+        } else {
+          btnForgot.className = 'py-2 px-2 rounded-lg text-xs font-black bg-cg_rust text-white shadow-xs transition';
+          btnLogin.className = 'py-2 px-2 rounded-lg text-xs font-bold text-stone-600 hover:text-cg_dark transition';
+        }
       }
-      document.getElementById('login-error').classList.add('hidden');
+    }
+
+    function updateSessionHeaderBadge(keepConnected) {
+      const btn = document.getElementById('btn-session-tab');
+      const icon = document.getElementById('hdr-session-icon');
+      const lbl = document.getElementById('hdr-session-label');
+      if (!btn || !icon || !lbl) return;
+      if (keepConnected) {
+        btn.className = 'bg-emerald-700/90 hover:bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-xs';
+        icon.textContent = '🔒';
+        lbl.textContent = 'Conectado';
+      } else {
+        btn.className = 'bg-amber-600/90 hover:bg-amber-500 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-xs';
+        icon.textContent = '🔓';
+        lbl.textContent = 'Sessão Temp.';
+      }
+    }
+
+    function savePersistentSession(userObj, keepConnected) {
+      try {
+        localStorage.setItem(LAST_USER_STORAGE_KEY, userObj.user);
+        if (keepConnected) {
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+            user: userObj.user,
+            nome: userObj.nome,
+            role: userObj.role,
+            keepConnected: true,
+            savedAt: new Date().toISOString()
+          }));
+        } else {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      } catch (e) {}
+      updateSessionHeaderBadge(keepConnected);
+    }
+
+    function applyAuthenticatedUser(found, options = {}) {
+      const { isAutoRestore = false, keepConnected = true } = options;
       currentUser = found;
-      recordUserAccessLog(found);
+      if (!isAutoRestore) {
+        recordUserAccessLog(found);
+      }
+      savePersistentSession(found, keepConnected);
+
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('badge-role').textContent = found.role === 'gerencia' ? 'Gerência / Admin' : 'Vendedor';
       document.getElementById('header-subtitle').textContent = `${found.nome} • Meta R$ 175.100`;
@@ -3035,18 +3110,77 @@
       } else {
         document.getElementById('home-admin-section').classList.add('hidden');
       }
-      // Abre a Tela Inicial de Menu
+
       goHome();
-      // Atualiza banner diário, inicia agendador de alertas e exibe Versículo do Dia (1x ao dia)
       updateDailyAlertBannerUI();
       startDailyAlertsScheduler();
-      setTimeout(() => openDailyVerseModal(false), 350);
+      if (!isAutoRestore) {
+        setTimeout(() => openDailyVerseModal(false), 350);
+      }
+    }
+
+    function restoreSavedSession() {
+      try {
+        const lastUser = localStorage.getItem(LAST_USER_STORAGE_KEY);
+        if (lastUser) {
+          const inp = document.getElementById('login-user');
+          if (inp && !inp.value) inp.value = lastUser;
+        }
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.keepConnected || !parsed.user) return false;
+        const found = getUsers().find(x => x.user.toLowerCase() === String(parsed.user).toLowerCase());
+        if (!found) {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+          return false;
+        }
+        applyAuthenticatedUser(found, { isAutoRestore: true, keepConnected: true });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openSessionModal() {
+      if (!currentUser) return;
+      const modal = document.getElementById('session-status-modal');
+      if (!modal) return;
+      document.getElementById('session-modal-name').textContent = currentUser.nome || currentUser.user;
+      document.getElementById('session-modal-user').textContent = '@' + currentUser.user + ' • ' + (currentUser.role === 'gerencia' ? 'Gerência / Admin' : 'Vendedor');
+      const isKept = !!localStorage.getItem(SESSION_STORAGE_KEY);
+      document.getElementById('session-modal-keep-toggle').checked = isKept;
+      modal.classList.remove('hidden');
+    }
+
+    function closeSessionModal() {
+      const modal = document.getElementById('session-status-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleKeepConnectedFromModal(checked) {
+      if (!currentUser) return;
+      savePersistentSession(currentUser, checked);
+    }
+
+    function doLogin() {
+      const u = document.getElementById('login-user').value.trim().toLowerCase();
+      const p = document.getElementById('login-pass').value.trim();
+      const keepChk = document.getElementById('login-keep-connected');
+      const keepConnected = keepChk ? keepChk.checked : true;
+      const found = getUsers().find(x => x.user.toLowerCase() === u && x.pass === p);
+
+      if (!found) {
+        document.getElementById('login-error').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('login-error').classList.add('hidden');
+      applyAuthenticatedUser(found, { isAutoRestore: false, keepConnected });
     }
 
     function toggleForgot() {
-      document.getElementById('form-login-box').classList.toggle('hidden');
-      document.getElementById('form-forgot-box').classList.toggle('hidden');
-      document.getElementById('forgot-msg').classList.add('hidden');
+      const isHidden = document.getElementById('form-forgot-box').classList.contains('hidden');
+      switchLoginTab(isHidden ? 'forgot' : 'login');
     }
 
     function doResetPassword() {
@@ -3070,9 +3204,15 @@
 
     function logout() {
       currentUser = null;
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+      closeSessionModal();
+      switchLoginTab('login');
       document.getElementById('login-screen').classList.remove('hidden');
       document.getElementById('sim-footer').classList.add('hidden');
-      document.getElementById('login-user').value = '';
+      const lastUser = localStorage.getItem(LAST_USER_STORAGE_KEY) || '';
+      document.getElementById('login-user').value = lastUser;
       document.getElementById('login-pass').value = '';
     }
 
@@ -3138,7 +3278,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '57';
+    const APP_VERSION = '58';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -10539,10 +10679,11 @@ create policy "Permitir select anon feedback" on public.app_feedback_logs for se
       checkAppEnvironment();
       renderDashboard();
       renderProductProfitabilityTables();
-            initRota();
+      initRota();
       initSimulador();
-            renderCurvaC();
+      renderCurvaC();
       updateGlobalHeaderMeta();
+      restoreSavedSession();
     };
   </script>
 
@@ -10644,6 +10785,52 @@ create policy "Permitir select anon feedback" on public.app_feedback_logs for se
           </button>
           <button type="button" onclick="submitEodCheckin(true)" class="py-2.5 px-3 rounded-xl bg-cg_dark hover:bg-stone-800 text-white font-black text-xs shadow transition flex items-center justify-center gap-1.5">
             <span>📲</span> Salvar + WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: ABA DE LOGIN & SESSÃO CONECTADA (MANTER CONECTADO)
+  ========================================================================== -->
+  <div id="session-status-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="card max-w-sm w-full overflow-hidden border-t-4 border-t-emerald-600 shadow-2xl">
+      <div class="bg-cg_dark text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg font-black shadow">🔒</div>
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Acesso &amp; Sessão Ativa</p>
+            <h3 class="text-sm font-black leading-tight">Login &amp; Manter Conectado</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeSessionModal()" class="text-stone-300 hover:text-white text-lg font-black px-1">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 bg-cg_cream">
+        <div class="p-3.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold uppercase text-stone-400">Usuário Conectado</p>
+            <p id="session-modal-name" class="text-sm font-black text-cg_dark">Colaborador</p>
+            <p id="session-modal-user" class="text-[11px] font-semibold text-stone-500">@usuario</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">● Ativo</span>
+        </div>
+
+        <label for="session-modal-keep-toggle" class="flex items-start gap-2.5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer select-none">
+          <input type="checkbox" id="session-modal-keep-toggle" onchange="toggleKeepConnectedFromModal(this.checked)" checked class="mt-0.5 w-4 h-4 accent-emerald-700 rounded cursor-pointer" />
+          <div class="text-left leading-tight">
+            <span class="block text-xs font-black text-emerald-950">Manter conectado automaticamente</span>
+            <span class="block text-[11px] text-emerald-800 mt-0.5">Mantém sua conta logada mesmo se o app atualizar, fechar ou se você rolar a página até o topo.</span>
+          </div>
+        </label>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeSessionModal()" class="w-1/2 py-2.5 px-3 rounded-xl bg-stone-200 hover:bg-stone-300 text-cg_dark font-black text-xs transition">
+            Continuar no App
+          </button>
+          <button type="button" onclick="logout()" class="w-1/2 py-2.5 px-3 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow transition">
+            🚪 Sair / Trocar
           </button>
         </div>
       </div>
