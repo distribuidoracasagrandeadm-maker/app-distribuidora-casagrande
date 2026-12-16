@@ -338,7 +338,7 @@
             <div>
               <div class="flex items-center gap-1.5">
                 <h3 class="text-base font-black text-cg_dark">Rotas de Visita &amp; Campo</h3>
-                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">v65</span>
+                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">v66</span>
               </div>
               <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Check-in/out com GPS, fotos PDV e concorrência, roteiro produtivo, histórico diário e auditoria da gerência.</p>
             </div>
@@ -429,13 +429,28 @@
             </div>
           </button>
 
-          <!-- Card: DRE e Configurações -->
+          <!-- Card: DRE e Financeiro -->
           <button onclick="openMenu('admin')" class="text-left card p-5 flex flex-col justify-between hover:shadow-lg transition group border-l-4 border-l-amber-500 bg-amber-50/30">
             <div class="flex items-start gap-4">
-              <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-[22px] font-black shadow-sm shrink-0 group-hover:scale-105 transition">G</div>
+              <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-2xl shadow-sm shrink-0 group-hover:scale-105 transition">📋</div>
               <div>
-                <h3 class="text-base font-black text-cg_dark">Painel Gerencial (DRE)</h3>
-                <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Análise de contas a pagar/receber, clientes com prejuízo bruto, controle de acessos e histórico.</p>
+                <h3 class="text-base font-black text-cg_dark">Painel Financeiro (DRE)</h3>
+                <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">DRE Gerencial 2026 (Contas a Pagar/Receber), clientes com margem negativa/baixa/alta e gestão de usuários.</p>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card: Central de Auditoria & Campo (Tela Exclusiva) -->
+          <button onclick="openMenu('auditoria')" class="text-left card p-5 flex flex-col justify-between hover:shadow-lg transition group border-l-4 border-l-blue-600 bg-blue-50/35">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0 group-hover:scale-105 transition">🛡️</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="text-base font-black text-cg_dark">Central de Auditoria</h3>
+                  <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-900">Novo</span>
+                </div>
+                <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Tela exclusiva para auditar visitas de campo, fotos PDV/concorrência, cobertura da rota, acessos e check-ins.</p>
+                <p id="home-audit-live-pill" class="text-[10px] font-black text-blue-800 mt-1.5">🗺️ Visitas hoje: 0 • 7 dias: 0</p>
               </div>
             </div>
           </button>
@@ -445,7 +460,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 65</p>
+          <p id="app-version-label">Versão 66</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -820,6 +835,9 @@
             <p class="text-[11px] text-stone-300 mt-0.5">Check-in/out com GPS, fotos do PDV e concorrência, registro de vendas/objeções e auditoria diária.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-rota-goto-auditoria" onclick="openMenu('auditoria')" class="hidden px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-sm transition">
+              🛡️ Abrir Auditoria
+            </button>
             <button type="button" onclick="openExtraVisitModal()" class="px-3 py-1.5 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">
               ➕ Visita Extra
             </button>
@@ -829,16 +847,13 @@
           </div>
         </div>
 
-        <!-- Sub-abas de Navegação (Auditoria restrita ao perfil Gerência) -->
+        <!-- Sub-abas de Execução em Campo -->
         <div id="rota-subtabs-bar" class="grid grid-cols-2 gap-1.5 bg-stone-800/90 p-1 rounded-xl border border-stone-700">
           <button type="button" id="rota-tab-planejado" onclick="setRotaSubTab('planejado')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-black bg-cg_gold text-cg_dark shadow transition">
             📍 Roteiro do Dia
           </button>
           <button type="button" id="rota-tab-historico" onclick="setRotaSubTab('historico')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
             🗓️ Histórico Diário
-          </button>
-          <button type="button" id="rota-tab-auditoria" onclick="setRotaSubTab('auditoria')" class="hidden py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
-            🔒 Auditoria Gerência
           </button>
         </div>
       </div>
@@ -956,134 +971,6 @@
         <div id="rota-hist-timeline" class="space-y-4"></div>
       </div>
 
-      <!-- =====================================================================
-           SUB-ABA 3: AUDITORIA & PRODUTIVIDADE (GERÊNCIA)
-      ====================================================================== -->
-      <div id="rota-pane-auditoria" class="hidden space-y-4">
-        <div class="card p-4 space-y-3 border-t-4 border-t-cg_rust">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-sm font-black text-cg_dark uppercase">📊 Auditoria de Produtividade &amp; Cobertura de Rota</h3>
-                <span id="aud-period-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cg_dark text-cg_gold">Últimos 7 dias</span>
-              </div>
-              <p class="text-[11px] text-stone-500 mt-0.5">Audite quem o vendedor visitou, quem ficou sem visita, taxa de venda, contato com comprador e fotos de PDV/concorrência.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="syncVisitsWithSupabase(true)" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
-                🔄 Atualizar Nuvem
-              </button>
-              <button type="button" onclick="copyVisitsTableSQL()" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-cg_dark font-bold text-xs transition">
-                📋 SQL Supabase
-              </button>
-              <button type="button" onclick="exportVisitsCSV()" class="px-2.5 py-1.5 rounded-lg bg-cg_dark hover:bg-stone-800 text-white font-bold text-xs shadow-sm transition">
-                📥 CSV
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Período da Auditoria:</label>
-              <select id="sel-aud-periodo" onchange="renderVisitAudit()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white">
-                <option value="HOJE">Hoje</option>
-                <option value="7D" selected>Últimos 7 Dias (Semana)</option>
-                <option value="MES">Mês Atual</option>
-                <option value="30D">Últimos 30 Dias</option>
-                <option value="TODOS">Todo o Histórico</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Vendedor:</label>
-              <select id="sel-aud-vend" onchange="renderVisitAudit()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white">
-                <option value="TODOS">Todos</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Auditar Cobertura contra:</label>
-              <select id="sel-aud-escopo" onchange="renderVisitAudit()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white">
-                <option value="SEMANA1">Semana 1 (Dias 01 a 05)</option>
-                <option value="SEMANA2">Semana 2 (Dias 06 a 10)</option>
-                <option value="SEMANA3">Semana 3 (Dias 11 a 15)</option>
-                <option value="SEMANA4">Semana 4 (Dias 16 a 20)</option>
-                <option value="TODOS" selected>Roteiro Completo (125 Clientes)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Filtrar Resultado:</label>
-              <select id="sel-aud-res" onchange="renderVisitAudit()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white">
-                <option value="TODOS">Todos os Resultados</option>
-                <option value="Vendeu">Somente Vendeu</option>
-                <option value="Não vendeu">Somente Não Vendeu</option>
-                <option value="Orçamento">Orçamento / Retorno</option>
-                <option value="COM_FOTOS">Somente com Fotos</option>
-                <option value="COM_RUPTURA">Somente c/ Ruptura ou Baixo</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- KPIs de Produtividade -->
-          <div id="aud-kpis-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
-        </div>
-
-        <!-- Análise de Cobertura (Visitados vs. Não Visitados) + Motivos de Não Venda -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="card p-4 space-y-3 border-l-4 border-l-red-500">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-xs font-black uppercase text-cg_dark">🚨 Cobertura do Roteiro: Visitados vs. Não Visitados</h4>
-              <span id="aud-coverage-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-cg_dark">0% coberto</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5 bg-stone-100 p-1 rounded-xl">
-              <button type="button" id="btn-aud-cov-nao" onclick="setAuditCoverageTab('NAO')" class="py-1.5 rounded-lg text-[11px] font-black bg-red-600 text-white transition">❌ Não Visitados (<span id="aud-cnt-nao">0</span>)</button>
-              <button type="button" id="btn-aud-cov-sim" onclick="setAuditCoverageTab('SIM')" class="py-1.5 rounded-lg text-[11px] font-bold text-stone-600 hover:text-cg_dark transition">✅ Visitados (<span id="aud-cnt-sim">0</span>)</button>
-            </div>
-            <div id="aud-coverage-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1"></div>
-          </div>
-
-          <div class="card p-4 space-y-3 border-l-4 border-l-cg_gold">
-            <h4 class="text-xs font-black uppercase text-cg_dark">📉 Motivos de Não Venda &amp; Ações Executadas</h4>
-            <div class="space-y-3">
-              <div>
-                <p class="text-[10px] font-black uppercase text-stone-500 mb-1.5">Principais Motivos de Não Venda</p>
-                <div id="aud-reasons-bars" class="space-y-1.5 text-xs"></div>
-              </div>
-              <div class="pt-2 border-t border-stone-200">
-                <p class="text-[10px] font-black uppercase text-stone-500 mb-1.5">Ações de Trade / Campo Mais Realizadas</p>
-                <div id="aud-actions-bars" class="space-y-1.5 text-xs"></div>
-              </div>
-              <div class="pt-2 border-t border-stone-200">
-                <p class="text-[10px] font-black uppercase text-red-800 mb-1.5">🚨 Checklist de Gôndola — Rupturas &amp; Estoque Baixo</p>
-                <div id="aud-rupture-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tabela Detalhada de Auditoria -->
-        <div class="card p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-xs font-black uppercase text-cg_dark">🧾 Registros Detalhados de Visitas (Auditoria Completa)</h4>
-            <span id="aud-table-count" class="text-[11px] font-bold text-stone-500">0 registros</span>
-          </div>
-          <div class="overflow-x-auto max-h-96 rounded-xl border border-stone-200">
-            <table class="w-full text-left text-xs bg-white">
-              <thead class="sticky top-0 bg-stone-100 text-stone-700 uppercase font-extrabold text-[10px] shadow-sm">
-                <tr>
-                  <th class="p-2.5">Data / Horário</th>
-                  <th class="p-2.5">Vendedor</th>
-                  <th class="p-2.5">Cliente / Cidade</th>
-                  <th class="p-2.5">Comprador</th>
-                  <th class="p-2.5">Resultado / Motivo</th>
-                  <th class="p-2.5">Ações &amp; Relato</th>
-                  <th class="p-2.5 text-center">Fotos / GPS</th>
-                  <th class="p-2.5 text-center">Ações</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-aud-visits" class="divide-y divide-stone-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- =======================================================================
@@ -2111,10 +1998,15 @@
     <section id="sec-admin" class="hidden space-y-5">
       <div class="card p-4 bg-amber-50 border-l-4 border-l-cg_rust flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-black text-cg_dark uppercase">🔒 Área Restrita da Diretoria &amp; Gerência</h2>
-          <p class="text-xs text-stone-600">Visão confidencial: DRE Gerencial, Auditoria de Clientes com Margem Negativa / Baixa / Alta e Gestão de Acessos.</p>
+          <h2 class="text-sm font-black text-cg_dark uppercase">📋 Painel Financeiro &amp; DRE Gerencial 2026</h2>
+          <p class="text-xs text-stone-600">Foco financeiro: DRE Gerencial (Contas a Pagar/Receber), Rentabilidade de Clientes e Gestão de Usuários.</p>
         </div>
-        <span class="px-3 py-1 rounded-full text-xs font-black bg-cg_dark text-cg_gold">Visível Apenas p/ Admin &amp; Gerência</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openMenu('auditoria')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-sm transition">
+            🛡️ Ir para Central de Auditoria
+          </button>
+          <span class="px-3 py-1 rounded-full text-xs font-black bg-cg_dark text-cg_gold">Admin &amp; Gerência</span>
+        </div>
       </div>
 
       <!-- 1. DRE GERENCIAL E FLUXO FINANCEIRO 2026 -->
@@ -2435,7 +2327,204 @@
         </div>
       </div>
 
-      <!-- 3.5 HISTÓRICO DE ACESSOS AO SISTEMA (SUPABASE - ÚLTIMOS 30 DIAS) -->
+      <!-- 4. GESTÃO DE LOGINS, SENHAS E PEDIDOS SALVOS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-4">
+          <h3 class="text-xs font-black uppercase text-cg_dark mb-2">🔑 Gerenciar Usuários e Senhas do Aplicativo</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input type="text" id="new-user" placeholder="Login (ex: raul)" class="border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white" />
+            <input type="text" id="new-pass" placeholder="Nova Senha" class="border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white" />
+            <select id="new-role" class="border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white">
+              <option value="vendedor">Vendedor</option>
+              <option value="gerencia">Gerência</option>
+            </select>
+            <button onclick="saveUserCred()" class="bg-cg_rust text-white font-bold rounded-lg px-3 py-2 text-xs">Salvar</button>
+          </div>
+          <div id="users-list" class="mt-3 space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="card p-4">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs font-black uppercase text-cg_dark">💾 Pedidos Salvos no Dispositivo</h3>
+            <span id="adm-saved-count" class="text-xs font-bold text-cg_rust">0 pedidos</span>
+          </div>
+          <div id="saved-orders-list" class="space-y-2 text-xs text-stone-600 max-h-48 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MÓDULO EXCLUSIVO GERÊNCIA: CENTRAL DE AUDITORIA & GESTÃO DE EQUIPE (v66)
+    ========================================================================== -->
+    <section id="sec-auditoria" class="hidden space-y-4">
+      <!-- Cabeçalho Executivo da Central de Auditoria -->
+      <div class="card p-4 md:p-5 border-l-4 border-l-blue-500 bg-gradient-to-r from-slate-900 via-cg_dark to-stone-900 text-white space-y-3.5 shadow-md">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm md:text-base font-black uppercase tracking-wide">🛡️ Central de Auditoria &amp; Gestão de Campo</h2>
+              <span id="aud-sync-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-900">🟢 Nuvem Sincronizada</span>
+            </div>
+            <p class="text-[11px] text-stone-300 mt-0.5">Painel independente do DRE para acompanhar produtividade em campo, fotos de PDV/concorrência, cobertura de rota, acessos e check-ins.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="refreshAllAuditoriaData(true)" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-sm transition">
+              🔄 Sincronizar Tudo
+            </button>
+            <button type="button" onclick="openMenu('admin')" class="px-3 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-white font-bold text-xs transition">
+              📋 Ver DRE
+            </button>
+          </div>
+        </div>
+
+        <!-- Navegação por Sub-abas Limpas (Zero Rolagem Infinita) -->
+        <div class="grid grid-cols-3 gap-1.5 bg-black/30 p-1 rounded-xl border border-white/10">
+          <button type="button" id="aud-tab-visitas" onclick="setAuditoriaSubTab('visitas')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-black bg-blue-600 text-white shadow transition">
+            🗺️ Visitas &amp; Campo
+          </button>
+          <button type="button" id="aud-tab-acessos" onclick="setAuditoriaSubTab('acessos')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
+            🔐 Acessos ao Sistema
+          </button>
+          <button type="button" id="aud-tab-checkins" onclick="setAuditoriaSubTab('checkins')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
+            💬 Check-ins &amp; Alertas
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-ABA 1: AUDITORIA DE VISITAS, FOTOS PDV, COBERTURA & RUPTURAS -->
+      <!-- =====================================================================
+           SUB-ABA 3: AUDITORIA & PRODUTIVIDADE (GERÊNCIA)
+      ====================================================================== -->
+      <div id="aud-pane-visitas" class="space-y-4">
+        <div class="card p-4 space-y-3 border-t-4 border-t-cg_rust">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-black text-cg_dark uppercase">📊 Auditoria de Produtividade &amp; Cobertura de Rota</h3>
+                <span id="aud-period-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cg_dark text-cg_gold">Últimos 7 dias</span>
+              </div>
+              <p class="text-[11px] text-stone-500 mt-0.5">Audite quem o vendedor visitou, quem ficou sem visita, taxa de venda, contato com comprador e fotos de PDV/concorrência.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="syncVisitsWithSupabase(true)" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
+                🔄 Atualizar Nuvem
+              </button>
+              <button type="button" onclick="copyVisitsTableSQL()" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-cg_dark font-bold text-xs transition">
+                📋 SQL Supabase
+              </button>
+              <button type="button" onclick="exportVisitsCSV()" class="px-2.5 py-1.5 rounded-lg bg-cg_dark hover:bg-stone-800 text-white font-bold text-xs shadow-sm transition">
+                📥 CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Período da Auditoria:</label>
+              <select id="sel-aud-periodo" onchange="renderVisitAudit()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white">
+                <option value="HOJE">Hoje</option>
+                <option value="7D" selected>Últimos 7 Dias (Semana)</option>
+                <option value="MES">Mês Atual</option>
+                <option value="30D">Últimos 30 Dias</option>
+                <option value="TODOS">Todo o Histórico</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Vendedor:</label>
+              <select id="sel-aud-vend" onchange="renderVisitAudit()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white">
+                <option value="TODOS">Todos</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Auditar Cobertura contra:</label>
+              <select id="sel-aud-escopo" onchange="renderVisitAudit()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white">
+                <option value="SEMANA1">Semana 1 (Dias 01 a 05)</option>
+                <option value="SEMANA2">Semana 2 (Dias 06 a 10)</option>
+                <option value="SEMANA3">Semana 3 (Dias 11 a 15)</option>
+                <option value="SEMANA4">Semana 4 (Dias 16 a 20)</option>
+                <option value="TODOS" selected>Roteiro Completo (125 Clientes)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Filtrar Resultado:</label>
+              <select id="sel-aud-res" onchange="renderVisitAudit()" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-white">
+                <option value="TODOS">Todos os Resultados</option>
+                <option value="Vendeu">Somente Vendeu</option>
+                <option value="Não vendeu">Somente Não Vendeu</option>
+                <option value="Orçamento">Orçamento / Retorno</option>
+                <option value="COM_FOTOS">Somente com Fotos</option>
+                <option value="COM_RUPTURA">Somente c/ Ruptura ou Baixo</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- KPIs de Produtividade -->
+          <div id="aud-kpis-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+        </div>
+
+        <!-- Análise de Cobertura (Visitados vs. Não Visitados) + Motivos de Não Venda -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card p-4 space-y-3 border-l-4 border-l-red-500">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-black uppercase text-cg_dark">🚨 Cobertura do Roteiro: Visitados vs. Não Visitados</h4>
+              <span id="aud-coverage-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-cg_dark">0% coberto</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 bg-stone-100 p-1 rounded-xl">
+              <button type="button" id="btn-aud-cov-nao" onclick="setAuditCoverageTab('NAO')" class="py-1.5 rounded-lg text-[11px] font-black bg-red-600 text-white transition">❌ Não Visitados (<span id="aud-cnt-nao">0</span>)</button>
+              <button type="button" id="btn-aud-cov-sim" onclick="setAuditCoverageTab('SIM')" class="py-1.5 rounded-lg text-[11px] font-bold text-stone-600 hover:text-cg_dark transition">✅ Visitados (<span id="aud-cnt-sim">0</span>)</button>
+            </div>
+            <div id="aud-coverage-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+
+          <div class="card p-4 space-y-3 border-l-4 border-l-cg_gold">
+            <h4 class="text-xs font-black uppercase text-cg_dark">📉 Motivos de Não Venda &amp; Ações Executadas</h4>
+            <div class="space-y-3">
+              <div>
+                <p class="text-[10px] font-black uppercase text-stone-500 mb-1.5">Principais Motivos de Não Venda</p>
+                <div id="aud-reasons-bars" class="space-y-1.5 text-xs"></div>
+              </div>
+              <div class="pt-2 border-t border-stone-200">
+                <p class="text-[10px] font-black uppercase text-stone-500 mb-1.5">Ações de Trade / Campo Mais Realizadas</p>
+                <div id="aud-actions-bars" class="space-y-1.5 text-xs"></div>
+              </div>
+              <div class="pt-2 border-t border-stone-200">
+                <p class="text-[10px] font-black uppercase text-red-800 mb-1.5">🚨 Checklist de Gôndola — Rupturas &amp; Estoque Baixo</p>
+                <div id="aud-rupture-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela Detalhada de Auditoria -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-black uppercase text-cg_dark">🧾 Registros Detalhados de Visitas (Auditoria Completa)</h4>
+            <span id="aud-table-count" class="text-[11px] font-bold text-stone-500">0 registros</span>
+          </div>
+          <div class="overflow-x-auto max-h-96 rounded-xl border border-stone-200">
+            <table class="w-full text-left text-xs bg-white">
+              <thead class="sticky top-0 bg-stone-100 text-stone-700 uppercase font-extrabold text-[10px] shadow-sm">
+                <tr>
+                  <th class="p-2.5">Data / Horário</th>
+                  <th class="p-2.5">Vendedor</th>
+                  <th class="p-2.5">Cliente / Cidade</th>
+                  <th class="p-2.5">Comprador</th>
+                  <th class="p-2.5">Resultado / Motivo</th>
+                  <th class="p-2.5">Ações &amp; Relato</th>
+                  <th class="p-2.5 text-center">Fotos / GPS</th>
+                  <th class="p-2.5 text-center">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-aud-visits" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- SUB-ABA 2: HISTÓRICO DE ACESSOS AO SISTEMA (SUPABASE) -->
+      <div id="aud-pane-acessos" class="hidden space-y-4">
+<!-- 3.5 HISTÓRICO DE ACESSOS AO SISTEMA (SUPABASE - ÚLTIMOS 30 DIAS) -->
       <div class="card p-5 border-l-4 border-l-blue-600 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-3">
           <div>
@@ -2521,8 +2610,11 @@
           </table>
         </div>
       </div>
+      </div>
 
-      <!-- 3.6 CHECK-INS DE FIM DE DIA, ALERTAS & DÚVIDAS DOS COLABORADORES -->
+      <!-- SUB-ABA 3: CHECK-INS DE FIM DE DIA, VERSÍCULO & ALERTAS -->
+      <div id="aud-pane-checkins" class="hidden space-y-4">
+<!-- 3.6 CHECK-INS DE FIM DE DIA, ALERTAS & DÚVIDAS DOS COLABORADORES -->
       <div class="card p-5 border-l-4 border-l-cg_gold space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-3">
           <div>
@@ -2574,91 +2666,6 @@
           </table>
         </div>
       </div>
-
-      <!-- 3.7 AUDITORIA DE VISITAS & PRODUTIVIDADE DE CAMPO (RAUL / EQUIPE) -->
-      <div class="card p-5 border-l-4 border-l-cg_green space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-3">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-sm font-black text-cg_dark uppercase">🗺️ Auditoria de Visitas &amp; Produtividade em Campo</h3>
-              <span id="adm-visit-sync-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">Últimos 7 dias</span>
-            </div>
-            <p class="text-xs text-stone-500 mt-0.5">Resumo em tempo real das lojas visitadas, vendas em campo, fotos de PDV/concorrência e cobertura do roteiro.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="openVisitAuditFromAdmin()" class="px-3 py-1.5 rounded-lg bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">
-              📊 Abrir Auditoria Completa
-            </button>
-            <button type="button" onclick="syncVisitsWithSupabase(true)" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
-              🔄 Sincronizar
-            </button>
-            <button type="button" onclick="copyVisitsTableSQL()" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 text-cg_dark font-bold text-xs transition">
-              📋 SQL Supabase
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
-            <span class="block text-[10px] font-bold uppercase text-stone-500">Visitas Hoje</span>
-            <strong id="adm-vis-hoje" class="text-lg font-black text-cg_dark">0</strong>
-          </div>
-          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-            <span class="block text-[10px] font-bold uppercase text-emerald-900">Visitas Semana (7d)</span>
-            <strong id="adm-vis-7d" class="text-lg font-black text-cg_green">0</strong>
-          </div>
-          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
-            <span class="block text-[10px] font-bold uppercase text-amber-900">Conversão Vendas (7d)</span>
-            <strong id="adm-vis-conv" class="text-lg font-black text-cg_rust">0%</strong>
-          </div>
-          <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
-            <span class="block text-[10px] font-bold uppercase text-blue-900">Fotos PDV / Preço (7d)</span>
-            <strong id="adm-vis-fotos" class="text-lg font-black text-blue-900">0 fotos</strong>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto max-h-64 border border-stone-200 rounded-xl">
-          <table class="w-full text-left text-xs">
-            <thead class="sticky top-0 bg-stone-100 text-stone-700 uppercase font-extrabold text-[10px] shadow-sm">
-              <tr>
-                <th class="p-2">Data / Hora</th>
-                <th class="p-2">Vendedor</th>
-                <th class="p-2">Cliente</th>
-                <th class="p-2">Resultado</th>
-                <th class="p-2">Relato / Ações</th>
-                <th class="p-2 text-center">Fotos</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-adm-recent-visits" class="divide-y divide-stone-100 bg-white">
-              <tr><td colspan="6" class="p-4 text-center text-stone-400 font-semibold">Nenhuma visita registrada ainda.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 4. GESTÃO DE LOGINS, SENHAS E PEDIDOS SALVOS -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="card p-4">
-          <h3 class="text-xs font-black uppercase text-cg_dark mb-2">🔑 Gerenciar Usuários e Senhas do Aplicativo</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <input type="text" id="new-user" placeholder="Login (ex: raul)" class="border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white" />
-            <input type="text" id="new-pass" placeholder="Nova Senha" class="border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white" />
-            <select id="new-role" class="border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white">
-              <option value="vendedor">Vendedor</option>
-              <option value="gerencia">Gerência</option>
-            </select>
-            <button onclick="saveUserCred()" class="bg-cg_rust text-white font-bold rounded-lg px-3 py-2 text-xs">Salvar</button>
-          </div>
-          <div id="users-list" class="mt-3 space-y-1.5 text-xs"></div>
-        </div>
-
-        <div class="card p-4">
-          <div class="flex justify-between items-center mb-2">
-            <h3 class="text-xs font-black uppercase text-cg_dark">💾 Pedidos Salvos no Dispositivo</h3>
-            <span id="adm-saved-count" class="text-xs font-bold text-cg_rust">0 pedidos</span>
-          </div>
-          <div id="saved-orders-list" class="space-y-2 text-xs text-stone-600 max-h-48 overflow-y-auto"></div>
-        </div>
       </div>
     </section>
 
@@ -3422,6 +3429,7 @@
       if (found.role === 'gerencia') {
         document.getElementById('home-admin-section').classList.remove('hidden');
         renderAdmin();
+        syncVisitsWithSupabase(false);
       } else {
         document.getElementById('home-admin-section').classList.add('hidden');
       }
@@ -3535,7 +3543,7 @@
     // Nova Lógica de Navegação em Cards
     function goHome() {
       // Oculta todas as seções internas
-      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'positivacao', 'pricing'].forEach(t => {
+      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing'].forEach(t => {
         const el = document.getElementById('sec-' + t);
         if (el) el.classList.add('hidden');
       });
@@ -3550,7 +3558,7 @@
     function openMenu(tab) {
       // Oculta a Home e todas as outras seções
       document.getElementById('sec-home').classList.add('hidden');
-      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'positivacao', 'pricing'].forEach(t => {
+      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing'].forEach(t => {
         const el = document.getElementById('sec-' + t);
         if (el) el.classList.add('hidden');
       });
@@ -3573,7 +3581,12 @@
         initPositivacao();
       }
       if (tab === 'admin') {
+        if (!isGerenciaUser()) { goHome(); return; }
         renderAdmin();
+      }
+      if (tab === 'auditoria') {
+        if (!isGerenciaUser()) { goHome(); return; }
+        openAuditoriaScreen();
       }
       // Rola para o topo suavemente
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3595,7 +3608,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '65';
+    const APP_VERSION = '66';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -5913,21 +5926,51 @@
       return Boolean(currentUser && currentUser.role === 'gerencia');
     }
 
+    let activeAuditoriaSubTab = 'visitas';
+
     function syncRotaRoleAccess() {
       const isGer = isGerenciaUser();
-      const bar = document.getElementById('rota-subtabs-bar');
-      const tabAud = document.getElementById('rota-tab-auditoria');
-      const paneAud = document.getElementById('rota-pane-auditoria');
-      if (tabAud) tabAud.classList.toggle('hidden', !isGer);
-      if (bar) {
-        bar.className = `grid ${isGer ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 bg-stone-800/90 p-1 rounded-xl border border-stone-700`;
-      }
+      const btnGoAud = document.getElementById('btn-rota-goto-auditoria');
+      if (btnGoAud) btnGoAud.classList.toggle('hidden', !isGer);
       if (!isGer) {
-        if (paneAud) paneAud.classList.add('hidden');
-        if (activeRotaSubTab === 'auditoria') {
-          setRotaSubTab('planejado');
-        }
+        const secAud = document.getElementById('sec-auditoria');
+        if (secAud) secAud.classList.add('hidden');
       }
+    }
+
+    function setAuditoriaSubTab(tab) {
+      if (!isGerenciaUser()) { goHome(); return; }
+      activeAuditoriaSubTab = tab;
+      ['visitas', 'acessos', 'checkins'].forEach(t => {
+        const pane = document.getElementById('aud-pane-' + t);
+        const btn = document.getElementById('aud-tab-' + t);
+        if (pane) pane.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = (t === tab)
+            ? 'py-2 px-2 rounded-lg text-[11px] md:text-xs font-black bg-blue-600 text-white shadow transition'
+            : 'py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition';
+        }
+      });
+      if (tab === 'visitas') {
+        renderVisitAudit();
+      } else if (tab === 'acessos') {
+        syncSupabaseConfigInputs();
+        loadSupabaseAccessLogs();
+      } else if (tab === 'checkins') {
+        loadDailyCheckinFeedbacks();
+      }
+    }
+
+    function openAuditoriaScreen() {
+      setAuditoriaSubTab(activeAuditoriaSubTab || 'visitas');
+      syncVisitsWithSupabase(false);
+    }
+
+    async function refreshAllAuditoriaData(showToast = false) {
+      await syncVisitsWithSupabase(showToast);
+      syncSupabaseConfigInputs();
+      await loadSupabaseAccessLogs();
+      await loadDailyCheckinFeedbacks();
     }
 
     function parseRupturaObj(val) {
@@ -6099,11 +6142,13 @@
     }
 
     function updateRotaSyncBadge(text, cls) {
-      const b = document.getElementById('rota-sync-badge');
-      if (b) {
-        b.textContent = text;
-        b.className = 'px-2 py-0.5 rounded-full text-[10px] font-black ' + cls;
-      }
+      ['rota-sync-badge', 'aud-sync-badge'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.textContent = text;
+          b.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black ' + cls;
+        }
+      });
     }
 
     async function pushSingleVisitToSupabase(cfg, visitObj) {
@@ -6232,7 +6277,7 @@
           updateRotaSyncBadge('🟢 Nuvem Sincronizada', 'bg-emerald-100 text-emerald-900');
           renderRota();
           if (activeRotaSubTab === 'historico') renderVisitHistory();
-          if (activeRotaSubTab === 'auditoria') renderVisitAudit();
+          if (isGerenciaUser()) renderVisitAudit();
           renderAdminVisitsSummary();
           if (showToast) alert('✅ Histórico de visitas sincronizado com sucesso!');
         } else {
@@ -6258,11 +6303,12 @@
     }
 
     function setRotaSubTab(tab) {
-      if (tab === 'auditoria' && !isGerenciaUser()) {
-        tab = 'planejado';
+      if (tab === 'auditoria') {
+        openMenu('auditoria');
+        return;
       }
       activeRotaSubTab = tab;
-      ['planejado', 'historico', 'auditoria'].forEach(t => {
+      ['planejado', 'historico'].forEach(t => {
         const pane = document.getElementById('rota-pane-' + t);
         const btn = document.getElementById('rota-tab-' + t);
         if (pane) pane.classList.toggle('hidden', t !== tab);
@@ -6275,12 +6321,10 @@
 
       if (tab === 'planejado') renderRota();
       else if (tab === 'historico') renderVisitHistory();
-      else if (tab === 'auditoria') renderVisitAudit();
     }
 
     function openVisitAuditFromAdmin() {
-      openMenu('rota');
-      setRotaSubTab('auditoria');
+      openMenu('auditoria');
     }
 
     function initRota() {
@@ -6853,7 +6897,7 @@
       closeVisitCheckinModal();
       renderRota();
       if (activeRotaSubTab === 'historico') renderVisitHistory();
-      if (activeRotaSubTab === 'auditoria') renderVisitAudit();
+      if (isGerenciaUser()) renderVisitAudit();
       renderAdminVisitsSummary();
       if (typeof updateDailyAlertBannerUI === 'function') updateDailyAlertBannerUI();
 
@@ -6880,7 +6924,7 @@
       const list = getVisitLogs().filter(v => v.visit_uid !== uid);
       saveVisitLogsLocal(list);
       if (activeRotaSubTab === 'historico') renderVisitHistory();
-      if (activeRotaSubTab === 'auditoria') renderVisitAudit();
+      if (isGerenciaUser()) renderVisitAudit();
       renderRota();
       renderAdminVisitsSummary();
     }
@@ -7302,16 +7346,22 @@
     }
 
     function renderAdminVisitsSummary() {
+      const all = getVisitLogs();
+      const hoje = filterVisitsByPeriod(all, 'HOJE');
+      const d7 = filterVisitsByPeriod(all, '7D');
+      const openToday = hoje.filter(v => !v.hora_checkout).length;
+
+      const homePill = document.getElementById('home-audit-live-pill');
+      if (homePill) {
+        homePill.textContent = `🗺️ Visitas hoje: ${hoje.length}${openToday > 0 ? ' (' + openToday + ' aberta)' : ''} • 7 dias: ${d7.length}`;
+      }
+
       const elHoje = document.getElementById('adm-vis-hoje');
       const el7d = document.getElementById('adm-vis-7d');
       const elConv = document.getElementById('adm-vis-conv');
       const elFotos = document.getElementById('adm-vis-fotos');
       const tbody = document.getElementById('tbody-adm-recent-visits');
       if (!elHoje || !tbody) return;
-
-      const all = getVisitLogs();
-      const hoje = filterVisitsByPeriod(all, 'HOJE');
-      const d7 = filterVisitsByPeriod(all, '7D');
       const v7 = d7.filter(v => v.resultado === 'Vendeu').length;
       const conv = d7.length > 0 ? (v7 / d7.length) * 100 : 0;
       const fotos7 = d7.reduce((s, v) => s + (v.foto_pdv ? 1 : 0) + (v.foto_concorrencia ? 1 : 0), 0);
@@ -9679,11 +9729,7 @@ notify pgrst, 'reload schema';`;
             </div>
           `).join('');
 
-      syncSupabaseConfigInputs();
-      loadSupabaseAccessLogs();
-      loadDailyCheckinFeedbacks();
       renderAdminVisitsSummary();
-      syncVisitsWithSupabase(false);
     }
 
     function checkAppEnvironment() {
