@@ -360,7 +360,7 @@
             <div>
               <div class="flex items-center gap-1.5">
                 <h3 class="text-base font-black text-cg_dark">Rotas de Visita &amp; Campo</h3>
-                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">v68</span>
+                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">v69</span>
               </div>
               <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Roteiro fixo (20d), Mapa Próximo a Mim (215 clientes ativos/inativos), roteiro manual, check-in/out GPS e fotos PDV.</p>
             </div>
@@ -413,6 +413,21 @@
                 <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-100 text-cg_rust">Novo</span>
               </div>
               <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Markup, Margem sem/com Imposto, Margem Bruta, Margem/Markup do Cliente, Comparativo Regional e Pesquisa PDV.</p>
+            </div>
+          </div>
+        </button>
+
+        <!-- Card: Matriz RFV (Recência, Frequência & Valor) -->
+        <button onclick="openMenu('rfv')" class="text-left card p-5 flex flex-col justify-between hover:shadow-lg transition group border-l-4 border-l-rose-600 bg-rose-50/25">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-rose-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0 group-hover:scale-105 transition">💎</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h3 class="text-base font-black text-cg_dark">Matriz RFV (Clientes)</h3>
+                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-900">v69</span>
+              </div>
+              <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Segmentação Recência, Frequência e Valor: Campeões, Não Pode Perder, Em Risco e ações prontas p/ WhatsApp e Mapa.</p>
+              <p id="home-rfv-live-pill" class="text-[10px] font-black text-rose-700 mt-1.5">🚨 Calculando carteira RFV...</p>
             </div>
           </div>
         </button>
@@ -482,7 +497,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 68</p>
+          <p id="app-version-label">Versão 69</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -987,6 +1002,21 @@
               </select>
             </div>
             <div>
+              <label class="block text-[10px] font-bold uppercase text-rose-700 mb-1">💎 Segmento RFV:</label>
+              <select id="sel-map-rfv" onchange="renderMapModule(true)" class="w-full border border-rose-300 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-rose-50/40 text-cg_dark">
+                <option value="TODOS">Todos RFV</option>
+                <option value="Campeões">🏆 Campeões</option>
+                <option value="Clientes Fiéis">💚 Clientes Fiéis</option>
+                <option value="Não Pode Perder">🚨 Não Pode Perder</option>
+                <option value="Em Risco">⚠️ Em Risco</option>
+                <option value="Precisam de Atenção">👀 Precisam de Atenção</option>
+                <option value="Potenciais Fiéis">🌱 Potenciais Fiéis</option>
+                <option value="Novos / Recentes">✨ Novos / Recentes</option>
+                <option value="Hibernando">💤 Hibernando</option>
+                <option value="Perdidos">🧊 Perdidos</option>
+              </select>
+            </div>
+            <div>
               <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Curva ABC:</label>
               <select id="sel-map-curva" onchange="renderMapModule()" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white">
                 <option value="TODAS">Todas (A+B+C)</option>
@@ -1011,9 +1041,9 @@
                 <option value="25">Até 25 km</option>
               </select>
             </div>
-            <div class="col-span-2">
-              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Buscar Cliente / Bairro / Rua:</label>
-              <input type="text" id="inp-map-busca" oninput="renderMapModule()" placeholder="Ex: Pioneiro, Amanda, Taquaral..." class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white" />
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Buscar Loja / Rua:</label>
+              <input type="text" id="inp-map-busca" oninput="renderMapModule()" placeholder="Nome, bairro..." class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white" />
             </div>
           </div>
 
@@ -3061,6 +3091,153 @@
       </div>
     </section>
 
+    <!-- =========================================================================
+         MÓDULO: MATRIZ RFV (RECÊNCIA, FREQUÊNCIA E VALOR) — v69
+    ========================================================================== -->
+    <section id="sec-rfv" class="hidden space-y-4">
+      <!-- Cabeçalho Executivo RFV -->
+      <div class="card p-4 md:p-5 border-l-4 border-l-rose-500 bg-gradient-to-r from-stone-900 via-cg_dark to-rose-950 text-white space-y-3 shadow-md">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm md:text-base font-black uppercase tracking-wide">💎 Análise &amp; Matriz RFV de Clientes</h2>
+              <span id="rfv-ref-date-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-950">Base até 15/12/2026</span>
+            </div>
+            <p class="text-[11px] text-stone-300 mt-0.5">Classificação automática por <strong>Recência</strong> (dias sem compra), <strong>Frequência</strong> (nº de pedidos) e <strong>Valor</strong> (faturamento) para priorizar resgate e crescimento.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <button type="button" onclick="openMapFromRfv()" class="px-3 py-2 sm:py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-sm transition text-center">
+              🗺️ Ver no Mapa
+            </button>
+            <button type="button" onclick="sendRfvFilteredToManualRoute()" class="px-3 py-2 sm:py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-sm transition text-center">
+              🧭 + Roteiro Manual
+            </button>
+            <button type="button" onclick="exportRfvCSV()" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-white font-bold text-xs transition text-center">
+              📥 CSV
+            </button>
+            <button type="button" onclick="toggleRfvCriteriaBox()" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition text-center">
+              ℹ️ Critérios
+            </button>
+          </div>
+        </div>
+
+        <!-- Caixa Explicativa de Critérios (Oculta por padrão) -->
+        <div id="rfv-criteria-box" class="hidden p-3 rounded-xl bg-black/35 border border-white/15 text-[11px] text-stone-200 grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div class="p-2.5 rounded-lg bg-white/5">
+            <p class="font-black text-cg_gold uppercase text-[10px]">R — Recência (Dias sem pedir)</p>
+            <p class="mt-1 leading-relaxed">Nota <strong>5:</strong> ≤20d • <strong>4:</strong> 21–45d • <strong>3:</strong> 46–75d • <strong>2:</strong> 76–120d • <strong>1:</strong> &gt;120d</p>
+          </div>
+          <div class="p-2.5 rounded-lg bg-white/5">
+            <p class="font-black text-emerald-300 uppercase text-[10px]">F — Frequência (Total de pedidos)</p>
+            <p class="mt-1 leading-relaxed">Nota <strong>5:</strong> ≥12 • <strong>4:</strong> 7–11 • <strong>3:</strong> 4–6 • <strong>2:</strong> 2–3 • <strong>1:</strong> 1 pedido</p>
+          </div>
+          <div class="p-2.5 rounded-lg bg-white/5">
+            <p class="font-black text-sky-300 uppercase text-[10px]">V — Valor (Faturamento acumulado)</p>
+            <p class="mt-1 leading-relaxed">Nota <strong>5:</strong> ≥R$12k • <strong>4:</strong> R$5k–12k • <strong>3:</strong> R$2k–5k • <strong>2:</strong> R$700–2k • <strong>1:</strong> &lt;R$700</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs Consolidados da Carteira RFV -->
+      <div id="rfv-top-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Grade Clicável dos 9 Segmentos RFV -->
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-black uppercase text-cg_dark">🎯 Segmentos RFV (Toque em um cartão para filtrar)</h3>
+            <p class="text-[11px] text-stone-500">Distribuição de clientes e faturamento por momento real de recompra.</p>
+          </div>
+          <button type="button" id="rfv-btn-all" onclick="selectRfvSegment('TODOS')" class="px-3 py-1.5 rounded-xl bg-cg_dark text-white font-black text-[11px] shadow-xs transition">
+            Mostrar Todos (212)
+          </button>
+        </div>
+        <div id="rfv-segments-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Matriz Visual 5x5 (Recência x F+V) + Playbook de Ação Comercial -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 card p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-black uppercase text-cg_dark">📊 Mapa de Calor RFV — Recência (R) × Frequência/Valor (F+V)</h3>
+              <p class="text-[10px] text-stone-500">Toque em qualquer quadrante com clientes para inspecionar exatamente aquele cruzamento.</p>
+            </div>
+            <button type="button" id="rfv-btn-clear-cell" onclick="clearRfvCellFilter()" class="hidden px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 font-black text-[10px]">✕ Limpar quadrante</button>
+          </div>
+          <div id="rfv-matrix-grid" class="overflow-x-auto"></div>
+        </div>
+
+        <div class="lg:col-span-5 card p-4 space-y-3 border-l-4 border-l-rose-500 bg-rose-50/20 flex flex-col justify-between">
+          <div id="rfv-playbook-box" class="space-y-2.5"></div>
+          <div class="pt-2.5 border-t border-stone-200 grid grid-cols-2 gap-2">
+            <button type="button" onclick="openMapFromRfv()" class="py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] shadow-xs transition">🗺️ Abrir no Mapa</button>
+            <button type="button" onclick="sendRfvFilteredToManualRoute()" class="py-2 px-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-[11px] shadow-xs transition">🧭 Jogar p/ Roteiro</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros e Lista Detalhada de Clientes Classificados -->
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2.5">
+          <div>
+            <h3 class="text-xs md:text-sm font-black uppercase text-cg_dark">📋 Carteira Classificada RFV &amp; Ações Comerciais</h3>
+            <p id="rfv-list-subtitle" class="text-[11px] text-stone-500">Mostrando todos os clientes</p>
+          </div>
+          <span id="rfv-list-count-badge" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-cg_dark text-white">0 clientes</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Segmento RFV:</label>
+            <select id="sel-rfv-seg" onchange="onRfvSelectChange()" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white">
+              <option value="TODOS">Todos os Segmentos</option>
+              <option value="Campeões">🏆 Campeões</option>
+              <option value="Clientes Fiéis">💚 Clientes Fiéis</option>
+              <option value="Não Pode Perder">🚨 Não Pode Perder</option>
+              <option value="Em Risco">⚠️ Em Risco</option>
+              <option value="Precisam de Atenção">👀 Precisam de Atenção</option>
+              <option value="Potenciais Fiéis">🌱 Potenciais Fiéis</option>
+              <option value="Novos / Recentes">✨ Novos / Recentes</option>
+              <option value="Hibernando">💤 Hibernando</option>
+              <option value="Perdidos">🧊 Perdidos</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Cidade:</label>
+            <select id="sel-rfv-cidade" onchange="renderRfvClientList()" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white">
+              <option value="TODAS">Todas as Cidades</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Curva ABC:</label>
+            <select id="sel-rfv-curva" onchange="renderRfvClientList()" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white">
+              <option value="TODAS">Todas (A+B+C)</option>
+              <option value="Curva A">Curva A</option>
+              <option value="Curva B">Curva B</option>
+              <option value="Curva C">Curva C</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Ordenar por:</label>
+            <select id="sel-rfv-sort" onchange="renderRfvClientList()" class="w-full border border-stone-300 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white">
+              <option value="FAT_DESC">Maior Faturamento</option>
+              <option value="REC_DESC">Mais Tempo Parado (R↓)</option>
+              <option value="REC_ASC">Compra Mais Recente (R↑)</option>
+              <option value="FREQ_DESC">Maior Frequência</option>
+              <option value="SCORE_DESC">Maior Nota RFV</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Buscar Cliente:</label>
+            <input type="text" id="inp-rfv-busca" oninput="renderRfvClientList()" placeholder="Nome ou cidade..." class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white" />
+          </div>
+        </div>
+
+        <div id="rfv-clients-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- =========================================================================
@@ -3709,7 +3886,7 @@
     // Nova Lógica de Navegação em Cards
     function goHome() {
       // Oculta todas as seções internas
-      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing'].forEach(t => {
+      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv'].forEach(t => {
         const el = document.getElementById('sec-' + t);
         if (el) el.classList.add('hidden');
       });
@@ -3724,7 +3901,7 @@
     function openMenu(tab) {
       // Oculta a Home e todas as outras seções
       document.getElementById('sec-home').classList.add('hidden');
-      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing'].forEach(t => {
+      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv'].forEach(t => {
         const el = document.getElementById('sec-' + t);
         if (el) el.classList.add('hidden');
       });
@@ -3745,6 +3922,10 @@
       }
       if (tab === 'positivacao') {
         initPositivacao();
+      }
+      if (tab === 'rfv') {
+        initRfvModule();
+        renderRfvModule();
       }
       if (tab === 'admin') {
         if (!isGerenciaUser()) { goHome(); return; }
@@ -3774,7 +3955,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '68';
+    const APP_VERSION = '69';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -7989,6 +8170,10 @@ notify pgrst, 'reload schema';`;
           baseLng += Math.sin(angle) * radius;
         }
 
+        const fatNum = db ? Number(db.fat || 0) : (rInfo ? Number(rInfo.fat || 0) : 0);
+        const pedNum = db ? Number(db.pedidos || 0) : 0;
+        const rfvInfo = computeRfvProfile(daysInactive, pedNum, fatNum);
+
         uniqueClients.push({
           key: k,
           nome: c.nome,
@@ -7997,11 +8182,17 @@ notify pgrst, 'reload schema';`;
           endereco: (c.endereco || (rInfo ? rInfo.endereco : '') || '').trim(),
           telefone: (c.telefone || (rInfo ? rInfo.telefone : '') || '').trim(),
           curva: c.curva || (db ? db.curva : 'Curva C'),
-          fat: db ? Number(db.fat || 0) : (rInfo ? Number(rInfo.fat || 0) : 0),
-          pedidos: db ? Number(db.pedidos || 0) : 0,
+          fat: fatNum,
+          pedidos: pedNum,
           lastDt: lastDt,
           daysInactive: daysInactive,
           status: status,
+          rfvR: rfvInfo.R,
+          rfvF: rfvInfo.F,
+          rfvV: rfvInfo.V,
+          rfvSeg: rfvInfo.segmento,
+          rfvIcon: rfvInfo.icon,
+          rfvBadgeCls: rfvInfo.badgeCls,
           diaRota: rInfo ? rInfo.dia : '',
           rotaIdx: rInfo ? rInfo._rotaIdx : -1,
           baseLat: Number(baseLat.toFixed(6)),
@@ -8258,6 +8449,7 @@ notify pgrst, 'reload schema';`;
 
     function getFilteredMapClients(enrichedAll) {
       const st = document.getElementById('sel-map-status')?.value || 'TODOS';
+      const rfvSel = document.getElementById('sel-map-rfv')?.value || 'TODOS';
       const curva = document.getElementById('sel-map-curva')?.value || 'TODAS';
       const cidade = document.getElementById('sel-map-cidade')?.value || 'TODAS';
       const raio = document.getElementById('sel-map-raio')?.value || 'TODOS';
@@ -8270,6 +8462,7 @@ notify pgrst, 'reload schema';`;
         if (st === 'INATIVO' && c.status !== 'INATIVO') return false;
         if (st === 'NAO_VISITADO_HOJE' && c.visitedToday) return false;
         if (st === 'MANUAL' && !manualSet.has(c.key)) return false;
+        if (rfvSel !== 'TODOS' && c.rfvSeg !== rfvSel) return false;
         if (curva !== 'TODAS' && c.curva !== curva) return false;
         if (cidade !== 'TODAS' && c.cidade !== cidade) return false;
         if (raio !== 'TODOS' && cgUserCoords && c.distKm !== null && c.distKm > Number(raio)) return false;
@@ -8542,7 +8735,8 @@ notify pgrst, 'reload schema';`;
           const popupHtml = `
             <div style="font-family:Inter,sans-serif;font-size:11px;line-height:1.35;">
               <div style="font-weight:900;color:#3E3E3F;font-size:12px;margin-bottom:2px;">${escHtml(c.nome)}</div>
-              <div style="color:#57534E;margin-bottom:4px;">${statusTxt} • <strong>${escHtml(c.curva)}</strong>${c.distKm !== null ? ' • <strong>' + fmtKm(c.distKm) + '</strong>' : ''}</div>
+              <div style="color:#57534E;margin-bottom:3px;">${statusTxt} • <strong>${escHtml(c.curva)}</strong>${c.distKm !== null ? ' • <strong>' + fmtKm(c.distKm) + '</strong>' : ''}</div>
+              <div style="margin-bottom:4px;"><span style="background:#FFF1F2;color:#9F1239;border:1px solid #FECDD3;border-radius:6px;padding:1px 6px;font-weight:800;font-size:10px;">${c.rfvIcon} RFV: ${escHtml(c.rfvSeg)} (R${c.rfvR} F${c.rfvF} V${c.rfvV})</span></div>
               <div style="color:#57534E;font-size:10px;margin-bottom:4px;">📍 ${escHtml(c.endereco || c.bairro || 'Sem rua')} — ${escHtml(c.cidade)}<br>💰 Hist.: <strong>${fmtBRL(c.fat)}</strong> • ${escHtml(c.coordLabel)}${c.diaRota ? ' • ' + escHtml(c.diaRota) : ''}</div>
               <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
                 <button type="button" onclick="toggleClientInManualRoute('${safeKey}')" style="background:${mOrder ? '#57534E' : '#7C3AED'};color:#fff;border:none;border-radius:7px;padding:4px 7px;font-weight:800;font-size:10px;cursor:pointer;">${mOrder ? '✓ Remover #' + mOrder : '+ Roteiro'}</button>
@@ -8604,6 +8798,7 @@ notify pgrst, 'reload schema';`;
                   <div class="text-right shrink-0">
                     ${c.distKm !== null ? `<span class="block text-[11px] font-black text-blue-700">${fmtKm(c.distKm)}</span>` : `<span class="block text-[10px] font-black text-cg_dark">${fmtBRL(c.fat)}</span>`}
                     <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-black ${stCls}">${stLbl}</span>
+                    <span class="block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-black ${c.rfvBadgeCls}">${c.rfvIcon} ${escHtml(c.rfvSeg)}</span>
                   </div>
                 </div>
                 <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-stone-200/70" onclick="event.stopPropagation()">
@@ -8697,6 +8892,672 @@ notify pgrst, 'reload schema';`;
           </div>
         `;
       }).join('');
+    }
+
+    // =========================================================================
+    // MÓDULO: ANÁLISE & MATRIZ RFV (RECÊNCIA, FREQUÊNCIA E VALOR) — v69
+    // =========================================================================
+    const RFV_SEGMENTS_META = [
+      {
+        id: 'Campeões', icon: '🏆', color: '#15803D', borderCls: 'border-emerald-300 bg-emerald-50/60',
+        badgeCls: 'bg-emerald-100 text-emerald-900', barCls: 'bg-emerald-600',
+        resumo: 'Compraram recentemente, compram sempre e geram o maior volume de caixa.',
+        acao: 'Blindar contra a concorrência, garantir zero ruptura na gôndola e expandir mix (itens de maior margem como Pão de Alho e Queijos especiais).',
+        prioridade: 'Alta — Blindagem & Mix'
+      },
+      {
+        id: 'Clientes Fiéis', icon: '💚', color: '#047857', borderCls: 'border-teal-300 bg-teal-50/50',
+        badgeCls: 'bg-teal-100 text-teal-900', barCls: 'bg-teal-600',
+        resumo: 'Boa frequência e faturamento sólido; sustentam a previsibilidade mensal.',
+        acao: 'Trabalhar aumento de ticket médio, combos e introdução de SKUs campeões que a loja ainda não compra.',
+        prioridade: 'Média-Alta — Crescimento'
+      },
+      {
+        id: 'Não Pode Perder', icon: '🚨', color: '#BE123C', borderCls: 'border-rose-400 bg-rose-50/70',
+        badgeCls: 'bg-rose-100 text-rose-900', barCls: 'bg-rose-600',
+        resumo: 'Clientes grandes ou muito frequentes no histórico que esfriaram há mais de 75 dias.',
+        acao: 'PRIORIDADE MÁXIMA: visitar presencialmente nesta semana ou ligar direto para o comprador para descobrir motivo (preço, ruptura, troca ou financeiro) e resgatar o pedido.',
+        prioridade: 'Crítica — Resgate Imediato'
+      },
+      {
+        id: 'Em Risco', icon: '⚠️', color: '#C2410C', borderCls: 'border-orange-300 bg-orange-50/60',
+        badgeCls: 'bg-orange-100 text-orange-900', barCls: 'bg-orange-500',
+        resumo: 'Tiveram recorrência e ticket relevantes, mas passaram muito do ciclo normal de recompra.',
+        acao: 'Enviar oferta direcionada dos itens que mais giravam na loja e incluir no Roteiro Manual quando estiver na mesma região.',
+        prioridade: 'Alta — Reativação'
+      },
+      {
+        id: 'Precisam de Atenção', icon: '👀', color: '#B45309', borderCls: 'border-amber-300 bg-amber-50/60',
+        badgeCls: 'bg-amber-100 text-amber-900', barCls: 'bg-amber-500',
+        resumo: 'Entre 46 e 75 dias sem pedido — estão na fronteira de virar inativos.',
+        acao: 'Contato preventivo rápido via WhatsApp ou visita de reposição antes que o concorrente ocupe o espaço na gôndola.',
+        prioridade: 'Média-Alta — Preventiva'
+      },
+      {
+        id: 'Potenciais Fiéis', icon: '🌱', color: '#1D4ED8', borderCls: 'border-blue-300 bg-blue-50/50',
+        badgeCls: 'bg-blue-100 text-blue-900', barCls: 'bg-blue-600',
+        resumo: 'Compraram recentemente (≤45d) com bom potencial, mas ainda sem rotina fixa.',
+        acao: 'Encurtar o intervalo da próxima visita (15 a 20 dias) para criar hábito de recompra e subir para Cliente Fiel.',
+        prioridade: 'Média — Fidelização'
+      },
+      {
+        id: 'Novos / Recentes', icon: '✨', color: '#6D28D9', borderCls: 'border-purple-300 bg-purple-50/50',
+        badgeCls: 'bg-purple-100 text-purple-900', barCls: 'bg-purple-600',
+        resumo: 'Primeiras compras recentes (≤20 dias) ainda com volume inicial.',
+        acao: 'Fazer pós-venda rápido para checar giro na gôndola, confirmar satisfação da entrega e garantir a 2ª compra.',
+        prioridade: 'Média — Pós-venda'
+      },
+      {
+        id: 'Hibernando', icon: '💤', color: '#475569', borderCls: 'border-slate-300 bg-slate-50/70',
+        badgeCls: 'bg-slate-200 text-slate-800', barCls: 'bg-slate-500',
+        resumo: 'Baixa frequência/valor e entre 76 e 120 dias sem pedido.',
+        acao: 'Disparo de catálogo/promoção pelo WhatsApp e visita apenas por aproveitamento de rota no mapa Próximo a Mim.',
+        prioridade: 'Baixa — Aproveitamento'
+      },
+      {
+        id: 'Perdidos', icon: '🧊', color: '#57534E', borderCls: 'border-stone-300 bg-stone-100/70',
+        badgeCls: 'bg-stone-200 text-stone-700', barCls: 'bg-stone-500',
+        resumo: 'Mais de 120 dias sem comprar e histórico baixo de pedidos.',
+        acao: 'Ação de baixíssimo custo (campanha em lote de WhatsApp) ou checagem rápida se a loja ainda opera ao passar na rua.',
+        prioridade: 'Baixa — Campanha'
+      }
+    ];
+
+    const RFV_META_BY_ID = {};
+    RFV_SEGMENTS_META.forEach(m => { RFV_META_BY_ID[m.id] = m; });
+
+    let rfvDataCache = null;
+    let rfvActiveSegment = 'TODOS';
+    let rfvActiveCellFilter = null; // { r: 1..5, fv: 1..5 } ou null
+    let rfvInitialized = false;
+
+    function scoreRfvRecency(days) {
+      if (days <= 20) return 5;
+      if (days <= 45) return 4;
+      if (days <= 75) return 3;
+      if (days <= 120) return 2;
+      return 1;
+    }
+
+    function scoreRfvFrequency(freq) {
+      if (freq >= 12) return 5;
+      if (freq >= 7) return 4;
+      if (freq >= 4) return 3;
+      if (freq >= 2) return 2;
+      return 1;
+    }
+
+    function scoreRfvMonetary(val) {
+      if (val >= 12000) return 5;
+      if (val >= 5000) return 4;
+      if (val >= 2000) return 3;
+      if (val >= 700) return 2;
+      return 1;
+    }
+
+    function computeRfvProfile(daysInactive, freq, val) {
+      const R = scoreRfvRecency(Number(daysInactive || 999));
+      const F = scoreRfvFrequency(Number(freq || 0));
+      const V = scoreRfvMonetary(Number(val || 0));
+      const fvAvg = (F + V) / 2;
+      const fvBucket = Math.min(5, Math.max(1, Math.round(fvAvg)));
+
+      let segmento = 'Perdidos';
+      if (R >= 4 && fvAvg >= 4.0) segmento = 'Campeões';
+      else if (R >= 3 && fvAvg >= 3.5) segmento = 'Clientes Fiéis';
+      else if (R >= 4 && fvAvg >= 2.0) segmento = 'Potenciais Fiéis';
+      else if (R === 5 && fvAvg < 2.0) segmento = 'Novos / Recentes';
+      else if (R <= 2 && (F >= 4 || V >= 4)) segmento = 'Não Pode Perder';
+      else if (R <= 2 && fvAvg >= 2.5) segmento = 'Em Risco';
+      else if (R === 3 && fvAvg < 3.5) segmento = 'Precisam de Atenção';
+      else if (R === 2 && fvAvg < 2.5) segmento = 'Hibernando';
+      else segmento = 'Perdidos';
+
+      const meta = RFV_META_BY_ID[segmento] || RFV_SEGMENTS_META[RFV_SEGMENTS_META.length - 1];
+      return {
+        R, F, V,
+        fvAvg,
+        fvBucket,
+        scoreSum: R + F + V,
+        segmento,
+        icon: meta.icon,
+        badgeCls: meta.badgeCls
+      };
+    }
+
+    function buildRfvDataset() {
+      const refMs = (typeof getSimReferenceDateMs === 'function') ? getSimReferenceDateMs() : Date.now();
+      let maxIso = '';
+      if (typeof ORDER_META === 'object' && ORDER_META) {
+        Object.values(ORDER_META).forEach(m => {
+          if (m && m.dt && String(m.dt) > maxIso) maxIso = String(m.dt);
+        });
+      }
+
+      const ordersByCli = new Map();
+      if (typeof SALES_RAW !== 'undefined' && Array.isArray(SALES_RAW)) {
+        for (let i = 0; i < SALES_RAW.length; i++) {
+          const row = SALES_RAW[i];
+          const cidx = row[2];
+          const numVenda = String(row[1]);
+          const total = Number(row[9] || 0);
+          const dt = (ORDER_META && ORDER_META[numVenda] && ORDER_META[numVenda].dt) ? String(ORDER_META[numVenda].dt) : '';
+          if (!ordersByCli.has(cidx)) {
+            ordersByCli.set(cidx, { orders: new Set(), lastDt: '', fat: 0 });
+          }
+          const e = ordersByCli.get(cidx);
+          e.orders.add(numVenda);
+          e.fat += total;
+          if (dt > e.lastDt) e.lastDt = dt;
+        }
+      }
+
+      const extraByName = new Map();
+      if (typeof ALL_CLIENTS !== 'undefined' && Array.isArray(ALL_CLIENTS)) {
+        ALL_CLIENTS.forEach(c => {
+          const k = normVisitName(c.nome);
+          if (!extraByName.has(k)) extraByName.set(k, c);
+        });
+      }
+      const rotaByName = new Map();
+      if (typeof ROTA_DATA !== 'undefined' && Array.isArray(ROTA_DATA)) {
+        ROTA_DATA.forEach(r => {
+          const k = normVisitName(r.cliente);
+          if (!rotaByName.has(k)) rotaByName.set(k, r);
+        });
+      }
+
+      const items = (typeof CLIENTS_DB !== 'undefined' && Array.isArray(CLIENTS_DB) ? CLIENTS_DB : []).map(c => {
+        const k = normVisitName(c.cliente);
+        const ord = ordersByCli.get(c.idx) || { orders: new Set(), lastDt: '', fat: 0 };
+        const ext = extraByName.get(k);
+        const rot = rotaByName.get(k);
+        const lastDt = ord.lastDt || '';
+        const recDays = lastDt ? calcDaysSinceIso(lastDt, refMs) : 999;
+        const freq = ord.orders.size || Number(c.pedidos || 0);
+        const fat = Number(c.fat || ord.fat || 0);
+        const ticket = freq > 0 ? fat / freq : 0;
+        const rfv = computeRfvProfile(recDays, freq, fat);
+
+        return {
+          idx: c.idx,
+          key: k,
+          cliente: c.cliente,
+          cidade: (ext && ext.cidade) ? ext.cidade : (c.municipio || ''),
+          bairro: (ext && ext.bairro) ? ext.bairro : (rot ? rot.bairro : ''),
+          telefone: (ext && ext.telefone && ext.telefone !== 'Sem telefone') ? ext.telefone : (rot && rot.telefone ? rot.telefone : ''),
+          curva: c.curva || (ext ? ext.curva : 'Curva C'),
+          diaRota: rot ? rot.dia : '',
+          lastDt,
+          recDays,
+          freq,
+          fat,
+          ticket,
+          mb: Number(c.mb || 0),
+          ...rfv
+        };
+      });
+
+      return { items, maxIso };
+    }
+
+    function initRfvModule() {
+      if (!rfvDataCache) {
+        rfvDataCache = buildRfvDataset();
+      }
+      // Atualiza selo ao vivo no cartão da Home
+      const pill = document.getElementById('home-rfv-live-pill');
+      if (pill && rfvDataCache) {
+        const npp = rfvDataCache.items.filter(x => x.segmento === 'Não Pode Perder').length;
+        const risco = rfvDataCache.items.filter(x => x.segmento === 'Em Risco').length;
+        const camp = rfvDataCache.items.filter(x => x.segmento === 'Campeões').length;
+        pill.textContent = `🚨 ${npp} Não Pode Perder • ⚠️ ${risco} Em Risco • 🏆 ${camp} Campeões`;
+      }
+
+      if (rfvInitialized) return;
+
+      const refBadge = document.getElementById('rfv-ref-date-badge');
+      if (refBadge && rfvDataCache.maxIso) {
+        refBadge.textContent = `Base até ${formatIsoDateBR(rfvDataCache.maxIso)}`;
+      }
+
+      const selCid = document.getElementById('sel-rfv-cidade');
+      if (selCid && selCid.options.length <= 1) {
+        const cities = Array.from(new Set(rfvDataCache.items.map(x => x.cidade).filter(Boolean))).sort();
+        selCid.innerHTML = `<option value="TODAS">Todas as Cidades (${cities.length})</option>` +
+          cities.map(cd => `<option value="${escHtml(cd)}">${escHtml(cd)}</option>`).join('');
+      }
+      rfvInitialized = true;
+    }
+
+    function toggleRfvCriteriaBox() {
+      const el = document.getElementById('rfv-criteria-box');
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function selectRfvSegment(segId) {
+      rfvActiveSegment = segId || 'TODOS';
+      rfvActiveCellFilter = null;
+      const sel = document.getElementById('sel-rfv-seg');
+      if (sel) sel.value = rfvActiveSegment;
+      const clrBtn = document.getElementById('rfv-btn-clear-cell');
+      if (clrBtn) clrBtn.classList.add('hidden');
+      renderRfvModule();
+    }
+
+    function onRfvSelectChange() {
+      const val = document.getElementById('sel-rfv-seg')?.value || 'TODOS';
+      selectRfvSegment(val);
+    }
+
+    function selectRfvMatrixCell(rScore, fvScore) {
+      rfvActiveCellFilter = { r: rScore, fv: fvScore };
+      rfvActiveSegment = 'TODOS';
+      const sel = document.getElementById('sel-rfv-seg');
+      if (sel) sel.value = 'TODOS';
+      const clrBtn = document.getElementById('rfv-btn-clear-cell');
+      if (clrBtn) clrBtn.classList.remove('hidden');
+      renderRfvModule();
+      document.getElementById('rfv-clients-list')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearRfvCellFilter() {
+      rfvActiveCellFilter = null;
+      const clrBtn = document.getElementById('rfv-btn-clear-cell');
+      if (clrBtn) clrBtn.classList.add('hidden');
+      renderRfvModule();
+    }
+
+    function getRfvFilteredClients() {
+      if (!rfvDataCache) initRfvModule();
+      const cidade = document.getElementById('sel-rfv-cidade')?.value || 'TODAS';
+      const curva = document.getElementById('sel-rfv-curva')?.value || 'TODAS';
+      const sortBy = document.getElementById('sel-rfv-sort')?.value || 'FAT_DESC';
+      const q = (document.getElementById('inp-rfv-busca')?.value || '').trim().toLowerCase();
+
+      let list = rfvDataCache.items.filter(x => {
+        if (rfvActiveSegment !== 'TODOS' && x.segmento !== rfvActiveSegment) return false;
+        if (rfvActiveCellFilter && (x.R !== rfvActiveCellFilter.r || x.fvBucket !== rfvActiveCellFilter.fv)) return false;
+        if (cidade !== 'TODAS' && x.cidade !== cidade) return false;
+        if (curva !== 'TODAS' && x.curva !== curva) return false;
+        if (q && !x.cliente.toLowerCase().includes(q) && !x.cidade.toLowerCase().includes(q) && !x.bairro.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (sortBy === 'FAT_DESC') list.sort((a, b) => b.fat - a.fat);
+      else if (sortBy === 'REC_DESC') list.sort((a, b) => b.recDays - a.recDays);
+      else if (sortBy === 'REC_ASC') list.sort((a, b) => a.recDays - b.recDays);
+      else if (sortBy === 'FREQ_DESC') list.sort((a, b) => b.freq - a.freq || b.fat - a.fat);
+      else if (sortBy === 'SCORE_DESC') list.sort((a, b) => b.scoreSum - a.scoreSum || b.fat - a.fat);
+
+      return list;
+    }
+
+    function renderRfvModule() {
+      initRfvModule();
+      const all = rfvDataCache.items;
+      const totalFat = all.reduce((s, x) => s + x.fat, 0) || 1;
+      const totalCli = all.length || 1;
+
+      // 1. KPIs do Topo
+      const campFieis = all.filter(x => x.segmento === 'Campeões' || x.segmento === 'Clientes Fiéis');
+      const resgate = all.filter(x => x.segmento === 'Não Pode Perder' || x.segmento === 'Em Risco');
+      const atencao = all.filter(x => x.segmento === 'Precisam de Atenção');
+      const ativosRec = all.filter(x => x.recDays <= 45);
+
+      const fatCampFieis = campFieis.reduce((s, x) => s + x.fat, 0);
+      const fatResgate = resgate.reduce((s, x) => s + x.fat, 0);
+      const fatAtencao = atencao.reduce((s, x) => s + x.fat, 0);
+
+      const kpiWrap = document.getElementById('rfv-top-kpis');
+      if (kpiWrap) {
+        kpiWrap.innerHTML = `
+          <div onclick="selectRfvSegment('Campeões')" class="card p-3.5 border-l-4 border-l-emerald-600 cursor-pointer hover:shadow-md transition">
+            <span class="block text-[10px] font-black uppercase text-emerald-800">🏆 Campeões + Fiéis</span>
+            <strong class="text-base md:text-lg font-black text-cg_dark">${campFieis.length} lojas</strong>
+            <span class="block text-[11px] font-bold text-cg_green">${fmtBRL(fatCampFieis)} (${fmtPct(fatCampFieis / totalFat * 100)})</span>
+          </div>
+          <div onclick="selectRfvSegment('Não Pode Perder')" class="card p-3.5 border-l-4 border-l-rose-600 bg-rose-50/35 cursor-pointer hover:shadow-md transition">
+            <span class="block text-[10px] font-black uppercase text-rose-800">🚨 Resgate Urgente (NPP + Risco)</span>
+            <strong class="text-base md:text-lg font-black text-rose-700">${resgate.length} lojas</strong>
+            <span class="block text-[11px] font-bold text-rose-800">${fmtBRL(fatResgate)} em risco (${fmtPct(fatResgate / totalFat * 100)})</span>
+          </div>
+          <div onclick="selectRfvSegment('Precisam de Atenção')" class="card p-3.5 border-l-4 border-l-amber-500 bg-amber-50/30 cursor-pointer hover:shadow-md transition">
+            <span class="block text-[10px] font-black uppercase text-amber-900">👀 Precisam de Atenção</span>
+            <strong class="text-base md:text-lg font-black text-amber-800">${atencao.length} lojas</strong>
+            <span class="block text-[11px] font-bold text-stone-600">${fmtBRL(fatAtencao)} (46–75d s/ pedir)</span>
+          </div>
+          <div onclick="selectRfvSegment('TODOS')" class="card p-3.5 border-l-4 border-l-blue-600 cursor-pointer hover:shadow-md transition">
+            <span class="block text-[10px] font-black uppercase text-blue-900">⚡ Ativos Recentes (≤45d)</span>
+            <strong class="text-base md:text-lg font-black text-cg_dark">${ativosRec.length} / ${all.length}</strong>
+            <span class="block text-[11px] font-bold text-blue-700">${fmtPct(ativosRec.length / totalCli * 100)} da base ativa</span>
+          </div>
+        `;
+      }
+
+      // 2. Grade dos 9 Segmentos
+      const btnAll = document.getElementById('rfv-btn-all');
+      if (btnAll) {
+        btnAll.textContent = `Mostrar Todos (${all.length})`;
+        btnAll.className = (rfvActiveSegment === 'TODOS' && !rfvActiveCellFilter)
+          ? 'px-3 py-1.5 rounded-xl bg-rose-600 text-white font-black text-[11px] shadow-xs transition'
+          : 'px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-cg_dark font-black text-[11px] transition';
+      }
+
+      const segGrid = document.getElementById('rfv-segments-grid');
+      if (segGrid) {
+        segGrid.innerHTML = RFV_SEGMENTS_META.map(m => {
+          const group = all.filter(x => x.segmento === m.id);
+          const gFat = group.reduce((s, x) => s + x.fat, 0);
+          const gPctFat = (gFat / totalFat) * 100;
+          const gPctCli = (group.length / totalCli) * 100;
+          const avgRec = group.length ? Math.round(group.reduce((s, x) => s + x.recDays, 0) / group.length) : 0;
+          const isSel = rfvActiveSegment === m.id;
+          return `
+            <button type="button" onclick="selectRfvSegment('${m.id}')" class="text-left p-3 rounded-2xl border-2 ${isSel ? 'border-cg_dark ring-2 ring-rose-300 shadow-md bg-white' : m.borderCls + ' hover:shadow-sm'} transition space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-black text-cg_dark">${m.icon} ${escHtml(m.id)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${m.badgeCls}">${group.length} (${fmtPct(gPctCli)})</span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <strong class="text-sm font-black text-cg_dark">${fmtBRL(gFat)}</strong>
+                <span class="text-[10px] font-bold text-stone-500">${fmtPct(gPctFat)} fat. • Méd. ${avgRec}d</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/90 rounded-full overflow-hidden border border-stone-200/70">
+                <div class="h-full ${m.barCls} rounded-full" style="width:${Math.min(100, Math.max(2, gPctFat)).toFixed(1)}%"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 3. Matriz Visual 5x5 (Recência x Média F+V)
+      renderRfvHeatmap(all);
+
+      // 4. Playbook de Ação
+      renderRfvPlaybook(all);
+
+      // 5. Lista Detalhada de Clientes
+      renderRfvClientList();
+    }
+
+    function renderRfvHeatmap(all) {
+      const wrap = document.getElementById('rfv-matrix-grid');
+      if (!wrap) return;
+
+      const cellMap = {};
+      for (let r = 1; r <= 5; r++) {
+        for (let fv = 1; fv <= 5; fv++) {
+          cellMap[`${r}_${fv}`] = { count: 0, fat: 0 };
+        }
+      }
+      all.forEach(x => {
+        const k = `${x.R}_${x.fvBucket}`;
+        cellMap[k].count++;
+        cellMap[k].fat += x.fat;
+      });
+
+      const rLabels = { 5: 'R5 (≤20d)', 4: 'R4 (21-45d)', 3: 'R3 (46-75d)', 2: 'R2 (76-120d)', 1: 'R1 (>120d)' };
+      const fvLabels = { 1: 'F+V 1', 2: 'F+V 2', 3: 'F+V 3', 4: 'F+V 4', 5: 'F+V 5' };
+
+      const getCellColor = (r, fv, cnt) => {
+        if (cnt === 0) return 'bg-stone-50 text-stone-300 border-stone-200';
+        if (r >= 4 && fv >= 4) return 'bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border-emerald-300';
+        if (r >= 3 && fv >= 4) return 'bg-teal-100 hover:bg-teal-200 text-teal-950 border-teal-300';
+        if (r <= 2 && fv >= 4) return 'bg-rose-200 hover:bg-rose-300 text-rose-950 border-rose-400';
+        if (r <= 2 && fv === 3) return 'bg-orange-100 hover:bg-orange-200 text-orange-950 border-orange-300';
+        if (r === 3 && fv <= 3) return 'bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300';
+        if (r >= 4 && fv <= 3) return 'bg-blue-100 hover:bg-blue-200 text-blue-950 border-blue-300';
+        return 'bg-stone-200/80 hover:bg-stone-300 text-stone-800 border-stone-300';
+      };
+
+      let htmlTbl = '<table class="w-full border-separate border-spacing-1 text-center text-[10px]">';
+      htmlTbl += '<thead><tr><th class="p-1 text-left text-[9px] font-black uppercase text-stone-400">Recência \\ F+V</th>';
+      for (let fv = 1; fv <= 5; fv++) {
+        htmlTbl += `<th class="p-1 font-black text-stone-600">${fvLabels[fv]}</th>`;
+      }
+      htmlTbl += '</tr></thead><tbody>';
+
+      for (let r = 5; r >= 1; r--) {
+        htmlTbl += `<tr><td class="p-1 text-left font-black text-cg_dark whitespace-nowrap text-[10px]">${rLabels[r]}</td>`;
+        for (let fv = 1; fv <= 5; fv++) {
+          const cell = cellMap[`${r}_${fv}`];
+          const isSel = rfvActiveCellFilter && rfvActiveCellFilter.r === r && rfvActiveCellFilter.fv === fv;
+          const cls = getCellColor(r, fv, cell.count);
+          const fatShort = cell.fat >= 1000 ? `R$${(cell.fat / 1000).toFixed(0)}k` : (cell.fat > 0 ? `R$${Math.round(cell.fat)}` : '');
+          htmlTbl += `
+            <td>
+              <button type="button" ${cell.count === 0 ? 'disabled' : ''} onclick="selectRfvMatrixCell(${r}, ${fv})" class="w-full py-1.5 px-1 rounded-xl border ${cls} ${isSel ? 'ring-2 ring-cg_dark scale-[1.03]' : ''} transition flex flex-col items-center justify-center leading-tight">
+                <strong class="text-xs font-black">${cell.count}</strong>
+                <span class="text-[9px] font-bold opacity-80">${fatShort || '—'}</span>
+              </button>
+            </td>
+          `;
+        }
+        htmlTbl += '</tr>';
+      }
+      htmlTbl += '</tbody></table>';
+      wrap.innerHTML = htmlTbl;
+    }
+
+    function renderRfvPlaybook(all) {
+      const box = document.getElementById('rfv-playbook-box');
+      if (!box) return;
+
+      if (rfvActiveCellFilter) {
+        const subset = all.filter(x => x.R === rfvActiveCellFilter.r && x.fvBucket === rfvActiveCellFilter.fv);
+        const subFat = subset.reduce((s, x) => s + x.fat, 0);
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cg_dark text-cg_gold">Quadrante R${rfvActiveCellFilter.r} × F+V ${rfvActiveCellFilter.fv}</span>
+            <strong class="text-xs font-black text-rose-700">${subset.length} clientes • ${fmtBRL(subFat)}</strong>
+          </div>
+          <h4 class="text-sm font-black text-cg_dark">Filtro por Cruzamento da Matriz</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">Exibindo os clientes com nota <strong>Recência ${rfvActiveCellFilter.r}</strong> e média <strong>Frequência/Valor ${rfvActiveCellFilter.fv}</strong>. Use os botões abaixo para visualizar esses pontos no mapa ou montar uma rota manual de resgate.</p>
+        `;
+        return;
+      }
+
+      if (rfvActiveSegment === 'TODOS') {
+        const npp = all.filter(x => x.segmento === 'Não Pode Perder');
+        const nppFat = npp.reduce((s, x) => s + x.fat, 0);
+        box.innerHTML = `
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-900">📌 Diagnóstico Rápido da Carteira</span>
+          <h4 class="text-sm font-black text-cg_dark">Onde agir primeiro esta semana</h4>
+          <p class="text-xs text-stone-700 leading-relaxed">Você tem <strong>${npp.length} clientes "Não Pode Perder"</strong> que já faturaram <strong>${fmtBRL(nppFat)}</strong> mas estão há mais de 75 dias sem comprar. Toque no cartão <strong>🚨 Não Pode Perder</strong> acima para abrir a lista com mensagem pronta de WhatsApp e rota no mapa.</p>
+          <p class="text-[11px] text-stone-500 leading-relaxed">Dica: depois de resgatar os críticos, foque em <strong>👀 Precisam de Atenção</strong> (46–75d) para impedir que clientes ativos esfriem.</p>
+        `;
+        return;
+      }
+
+      const meta = RFV_META_BY_ID[rfvActiveSegment];
+      if (!meta) return;
+      const subset = all.filter(x => x.segmento === meta.id);
+      const subFat = subset.reduce((s, x) => s + x.fat, 0);
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${meta.badgeCls}">${meta.icon} ${escHtml(meta.prioridade)}</span>
+          <strong class="text-xs font-black text-cg_dark">${subset.length} lojas • ${fmtBRL(subFat)}</strong>
+        </div>
+        <h4 class="text-sm font-black text-cg_dark">${meta.icon} Plano de Ação — ${escHtml(meta.id)}</h4>
+        <p class="text-xs text-stone-600 leading-relaxed"><strong>Perfil:</strong> ${escHtml(meta.resumo)}</p>
+        <div class="p-2.5 rounded-xl bg-white border border-rose-200 text-xs text-cg_dark leading-relaxed">
+          <strong class="text-rose-800">⚡ O que fazer agora:</strong> ${escHtml(meta.acao)}
+        </div>
+      `;
+    }
+
+    function scorePillCls(n) {
+      if (n >= 4) return 'bg-emerald-100 text-emerald-900';
+      if (n === 3) return 'bg-amber-100 text-amber-900';
+      return 'bg-rose-100 text-rose-900';
+    }
+
+    function renderRfvClientList() {
+      const list = getRfvFilteredClients();
+      const wrap = document.getElementById('rfv-clients-list');
+      const cntBadge = document.getElementById('rfv-list-count-badge');
+      const subEl = document.getElementById('rfv-list-subtitle');
+      if (!wrap) return;
+
+      const totFat = list.reduce((s, x) => s + x.fat, 0);
+      if (cntBadge) cntBadge.textContent = `${list.length} ${list.length === 1 ? 'cliente' : 'clientes'}`;
+      if (subEl) {
+        const lbl = rfvActiveCellFilter
+          ? `Quadrante R${rfvActiveCellFilter.r} × F+V ${rfvActiveCellFilter.fv}`
+          : (rfvActiveSegment === 'TODOS' ? 'Todos os segmentos' : rfvActiveSegment);
+        subEl.textContent = `${lbl} • Faturamento somado: ${fmtBRL(totFat)}`;
+      }
+
+      if (list.length === 0) {
+        wrap.innerHTML = '<div class="xl:col-span-2 p-6 rounded-xl bg-stone-50 border border-stone-200 text-center text-xs text-stone-400 font-semibold">Nenhum cliente encontrado com os filtros selecionados.</div>';
+        return;
+      }
+
+      const manualSet = new Set(getManualRouteNames());
+      const showMargin = isGerenciaUser();
+
+      wrap.innerHTML = list.map(c => {
+        const safeKey = c.key.replace(/'/g, "\\'");
+        const inManual = manualSet.has(c.key);
+        const curvaCls = c.curva === 'Curva A' ? 'bg-cg_gold/25 text-amber-950' : (c.curva === 'Curva B' ? 'bg-stone-200 text-stone-800' : 'bg-stone-100 text-stone-600');
+        return `
+          <div class="p-3.5 rounded-2xl bg-white border border-stone-200 hover:border-rose-300 shadow-xs space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1 space-y-1">
+                <strong class="block text-[13px] font-black text-cg_dark leading-snug break-words">${escHtml(c.cliente)}</strong>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${c.badgeCls}">${c.icon} ${escHtml(c.segmento)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${curvaCls}">${escHtml(c.curva)}</span>
+                  <span class="text-[10px] font-semibold text-stone-500">📍 ${escHtml(c.cidade)}${c.diaRota ? ' • ' + escHtml(c.diaRota) : ''}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${scorePillCls(c.R)}" title="Recência">R${c.R}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${scorePillCls(c.F)}" title="Frequência">F${c.F}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${scorePillCls(c.V)}" title="Valor">V${c.V}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 ${showMargin ? 'sm:grid-cols-4' : ''} gap-1.5 p-2 rounded-xl bg-stone-50 border border-stone-100 text-[11px]">
+              <div>
+                <span class="block text-[9px] font-bold uppercase text-stone-400">Recência</span>
+                <strong class="${c.recDays > 75 ? 'text-rose-700' : (c.recDays > 45 ? 'text-amber-800' : 'text-cg_green')} font-black">${c.recDays}d</strong>
+                <span class="block text-[9px] text-stone-400">${c.lastDt ? formatIsoDateBR(c.lastDt) : '—'}</span>
+              </div>
+              <div>
+                <span class="block text-[9px] font-bold uppercase text-stone-400">Frequência</span>
+                <strong class="text-cg_dark font-black">${c.freq} ${c.freq === 1 ? 'ped.' : 'peds.'}</strong>
+                <span class="block text-[9px] text-stone-400">TM ${fmtBRL(c.ticket)}</span>
+              </div>
+              <div>
+                <span class="block text-[9px] font-bold uppercase text-stone-400">Valor Total</span>
+                <strong class="text-cg_dark font-black">${fmtBRL(c.fat)}</strong>
+              </div>
+              ${showMargin ? `<div><span class="block text-[9px] font-bold uppercase text-stone-400">Margem Bruta</span><strong class="${c.mb < 15 ? 'text-rose-700' : 'text-cg_green'} font-black">${fmtPct(c.mb)}</strong></div>` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
+              <button type="button" onclick="openRfvWhatsApp('${safeKey}')" class="py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] transition">📲 WhatsApp</button>
+              <button type="button" onclick="toggleClientInManualRouteFromRfv('${safeKey}')" class="py-1.5 px-2 rounded-xl ${inManual ? 'bg-stone-600 text-white' : 'bg-purple-600 hover:bg-purple-700 text-white'} font-black text-[10px] transition">${inManual ? '✓ Na Rota' : '+ Roteiro'}</button>
+              <button type="button" onclick="openVisitForAnyClient('${safeKey}')" class="py-1.5 px-2 rounded-xl bg-cg_green hover:opacity-95 text-white font-black text-[10px] transition">📍 Check-in</button>
+              <button type="button" onclick="openSimForMapClient('${safeKey}')" class="py-1.5 px-2 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-[10px] transition">🛒 Pedido</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleClientInManualRouteFromRfv(clientKey) {
+      let names = getManualRouteNames();
+      const idx = names.indexOf(clientKey);
+      if (idx >= 0) names.splice(idx, 1);
+      else names.push(clientKey);
+      saveManualRouteNames(names);
+      renderRfvClientList();
+    }
+
+    function openMapFromRfv() {
+      openMenu('rota');
+      setRotaSubTab('mapa');
+      const selMapRfv = document.getElementById('sel-map-rfv');
+      if (selMapRfv) {
+        selMapRfv.value = rfvActiveSegment || 'TODOS';
+      }
+      renderMapModule(true);
+    }
+
+    function sendRfvFilteredToManualRoute() {
+      const list = getRfvFilteredClients();
+      if (!list.length) return alert('Nenhum cliente filtrado na lista RFV para adicionar.');
+      const toAdd = list.slice(0, 8);
+      const current = getManualRouteNames();
+      let addedCount = 0;
+      toAdd.forEach(c => {
+        if (!current.includes(c.key)) {
+          current.push(c.key);
+          addedCount++;
+        }
+      });
+      saveManualRouteNames(current);
+      if (addedCount > 0) {
+        alert(`✅ ${addedCount} cliente(s) adicionados ao seu Roteiro Manual do Dia! Abrindo o Mapa para otimizar a sequência.`);
+      }
+      openMapFromRfv();
+      document.getElementById('map-manual-route-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function openRfvWhatsApp(clientKey) {
+      if (!rfvDataCache) initRfvModule();
+      const c = rfvDataCache.items.find(x => x.key === clientKey);
+      if (!c) return;
+      const vend = currentUser ? String(currentUser.nome || currentUser.user).split(' ')[0] : 'Raul';
+
+      let msg = '';
+      if (c.segmento === 'Não Pode Perder' || c.segmento === 'Em Risco') {
+        msg = `Olá, pessoal do *${c.cliente}*! Tudo bem? Aqui é o *${vend}* da *Distribuidora Casagrande*.\n\nVi aqui que já faz *${c.recDays} dias* desde a nossa última entrega aí na loja e vocês sempre giraram super bem com a nossa linha. Aconteceu alguma coisa ou podemos passar esta semana com condições especiais para retomar o abastecimento da gôndola?`;
+      } else if (c.segmento === 'Precisam de Atenção') {
+        msg = `Olá, pessoal do *${c.cliente}*! Tudo bem? Aqui é o *${vend}* da *Distribuidora Casagrande*.\n\nEstou passando para lembrar que estamos fechando a rota de entregas em *${c.cidade}* desta semana. Como está o estoque de queijo ralado, manteiga e queijos aí na loja? Vamos programar uma reposição para não faltar na gôndola?`;
+      } else if (c.segmento === 'Campeões' || c.segmento === 'Clientes Fiéis') {
+        msg = `Olá, pessoal do *${c.cliente}*! Tudo ótimo? Aqui é o *${vend}* da *Distribuidora Casagrande*.\n\nObrigado pela parceria de sempre! Estou montando a programação desta semana em *${c.cidade}* e queria levar novidades do nosso mix (como o Pão de Alho Reserva One e queijos de alta margem) junto com a reposição normal de vocês. Podemos alinhar o pedido?`;
+      } else {
+        msg = `Olá, pessoal do *${c.cliente}*! Tudo bem? Aqui é o *${vend}* da *Distribuidora Casagrande*.\n\nEstamos atendendo supermercados e empórios em *${c.cidade}* esta semana com toda a nossa linha de laticínios e pão de alho. Posso te enviar a tabela atualizada ou dar uma passada rápida na loja?`;
+      }
+
+      const digits = String(c.telefone || '').replace(/\D/g, '');
+      const phoneParam = digits.length >= 10 ? (digits.startsWith('55') ? digits : '55' + digits) : '';
+      const url = phoneParam
+        ? `https://wa.me/${phoneParam}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function exportRfvCSV() {
+      const list = getRfvFilteredClients();
+      if (!list.length) return alert('Nenhum cliente para exportar.');
+      const header = ['Cliente', 'Cidade', 'Curva', 'Dia_Rota', 'Segmento_RFV', 'Nota_R', 'Nota_F', 'Nota_V', 'Soma_RFV', 'Recencia_Dias', 'Ultima_Compra', 'Frequencia_Pedidos', 'Valor_Total_R$', 'Ticket_Medio_R$', 'Acao_Sugerida'];
+      const rows = [header.join(';')].concat(list.map(c => {
+        const meta = RFV_META_BY_ID[c.segmento] || {};
+        return [
+          `"${String(c.cliente || '').replace(/"/g, '""')}"`,
+          `"${String(c.cidade || '').replace(/"/g, '""')}"`,
+          c.curva || '',
+          c.diaRota || '',
+          `"${c.segmento}"`,
+          c.R, c.F, c.V, c.scoreSum,
+          c.recDays,
+          c.lastDt ? formatIsoDateBR(c.lastDt) : '',
+          c.freq,
+          c.fat.toFixed(2).replace('.', ','),
+          c.ticket.toFixed(2).replace('.', ','),
+          `"${String(meta.acao || '').replace(/"/g, '""')}"`
+        ].join(';');
+      }));
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Matriz_RFV_Casagrande_${getTodayIsoBR()}.csv`;
+      a.click();
     }
 
     const ALL_CLIENTS = [{"nome":"ATACAREJO COMERCIAL CARNES","cidade":"Campinas","bairro":"Jardim Londres","endereco":"","telefone":"(19) 8733-3269","curva":"Curva C"},{"nome":"BALAN SUPERMERCADOS","cidade":"Santa Bárbara Doeste","bairro":"Centro","endereco":"","telefone":"(19) 3463-2814","curva":"Curva C"},{"nome":"BERTON SUPERMERCADOS","cidade":"Cosmópolis","bairro":"Parque Residencial Rossetti","endereco":"Avenida da Saudade 1847","telefone":"(11) 2575-1800","curva":"Curva C"},{"nome":"BOM PREÇO LJ 01 - SALTINHO","cidade":"Saltinho","bairro":"Jardim Nova Colina","endereco":"ECIO BIFFE CAVALLARI 50","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 02 - RIO DAS PEDRAS","cidade":"Rio Das Pedras","bairro":"Centro","endereco":"PRUDENTE DE MORAES 235","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 03 - CONCHAS","cidade":"Conchas","bairro":"Centro","endereco":"CEARA 112","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 04 - SOROCABA","cidade":"Sorocaba","bairro":"Jardim Zulmira","endereco":"HUMBERTO DE CAMPOS 871","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 05 - RIO DAS PEDRAS","cidade":"Rio Das Pedras","bairro":"Parque Residencial Cambará","endereco":"Avenida Prefeito Nicolau Marino 1100","telefone":"1930110103","curva":"Curva A"},{"nome":"BOMMIX SUPERMERCADO - LIMEIRA","cidade":"Limeira","bairro":"Jardim Aquarius","endereco":"MARIA THEREZA SILVEIRA DE BARROS CAMARGO 432","telefone":"1934042424","curva":"Curva A"},{"nome":"BOMMIX SUPERMERCADO - SALTO","cidade":"Salto","bairro":"Centro","endereco":"JOSE WEISSOHN 170","telefone":"1934524949","curva":"Curva A"},{"nome":"BOULANGERIE ALECRIM","cidade":"Hortolândia","bairro":"Jardim Interlagos","endereco":"","telefone":"(19) 9853-9413","curva":"Curva C"},{"nome":"CAMARGO CARNES","cidade":"Hortolândia","bairro":"Jardim Amanda","endereco":"","telefone":"(19) 3909-6085","curva":"Curva C"},{"nome":"CASA DE CARNE 3 N - JARDIM INDIANOPOLIS","cidade":"Campinas","bairro":"Jardim Indianopolis","endereco":"WALDEMAR JOSE STRAZACAPPA 360","telefone":"1932770171","curva":"Curva A"},{"nome":"CASA DE CARNE 3 N - JARDIM NOVA EUROPA","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"SAO JOSE DOS CAMPOS 1422","telefone":"1145212993","curva":"Curva B"},{"nome":"COMERCIAL FERREIRA","cidade":"Campinas","bairro":"Jardim Antonio Von Zuben","endereco":"","telefone":"(19) 3253-4840","curva":"Curva C"},{"nome":"D' ROMA FRIOS & ALIMENTOS","cidade":"Americana","bairro":"Parque Residencial Jaguari","endereco":"","telefone":"(19) 3604-1861","curva":"Curva C"},{"nome":"DE CASA LJ 01 - PIRACICABA","cidade":"Piracicaba","bairro":"Santa Terezinha","endereco":"CORCOVADO 70","telefone":"1934532840","curva":"Curva A"},{"nome":"DE CASA LJ 02 - LIMEIRA","cidade":"Limeira","bairro":"Residencial Villa Do Sol","endereco":"DOUTOR LAURO CORREA DA SILVA 5300","telefone":"1934532840","curva":"Curva A"},{"nome":"DELICIA DOS PAES 3","cidade":"Sumaré","bairro":"Jardim Sao Francisco (Nova Veneza)","endereco":"DANIEL MOREIRA 333","telefone":"19987328034","curva":"Curva C"},{"nome":"DELICIAS DOS PAES 1","cidade":"Sumaré","bairro":"Jardim Dos Ipes","endereco":"","telefone":"(19) 98268-1992","curva":"Curva C"},{"nome":"DELICIAS DOS PAES 2","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 3114-1249","curva":"Curva C"},{"nome":"DELLA VILLE PAES E DOCES","cidade":"Hortolândia","bairro":"Loteamento Interlagos","endereco":"RIO ITAPECURUMIRIM 200","telefone":"19987081175","curva":"Curva B"},{"nome":"DINO CARNES","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 9757-1262","curva":"Curva C"},{"nome":"DREAMS COOKIES","cidade":"Hortolândia","bairro":"Jardim Das Figueiras Ii","endereco":"","telefone":"(19) 8901-2028","curva":"Curva C"},{"nome":"EMPORIO 3 MARIAS","cidade":"Campinas","bairro":"Bosque Das Palmeiras","endereco":"CARLOS FRANCA 8","telefone":"1997111788","curva":"Curva A"},{"nome":"EMPORIO JAMBEIRO","cidade":"Campinas","bairro":"Parque Jambeiro","endereco":"PAULO CORREA VIANA 441","telefone":"1998019423","curva":"Curva B"},{"nome":"ESTRELA AZUL SUPERMERCADO","cidade":"Americana","bairro":"Parque Liberdade","endereco":"","telefone":"(19) 3405-6225","curva":"Curva C"},{"nome":"FIFÃO CAMPINAS","cidade":"Campinas","bairro":"Ponte Preta","endereco":"WASHINGTON LUIS 6","telefone":"1330237000","curva":"Curva A"},{"nome":"FRUTARIA BROTTO","cidade":"Campinas","bairro":"Jardim Dos Oliveiras","endereco":"JORGE TIBIRICA 1404","telefone":"19995244292","curva":"Curva B"},{"nome":"HIKITA SUPERMERCADOS","cidade":"Sumaré","bairro":"Jardim Dos Ipes","endereco":"JOAREZ ANTUNES DA SILVA 25","telefone":"1974010805","curva":"Curva B"},{"nome":"KS HORTIFRUTI","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 3233-5877","curva":"Curva C"},{"nome":"LEVE MAIS","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"","telefone":"(19) 9527-0836","curva":"Curva C"},{"nome":"Liderança Max Loja 01 | Aeroporto","cidade":"Limeira","bairro":"Pq Residencial Aeroporto","endereco":"PAULO CEZAR FENGA DE MORAES 63","telefone":"1934461259","curva":"Curva A"},{"nome":"Liderança Max Loja 02 | Morro Branco","cidade":"Limeira","bairro":"Jardim Morro Branco","endereco":"DOUTOR JOSE DE CAMPOS CAMARGO 750","telefone":"1934440919","curva":"Curva A"},{"nome":"Liderança Max Loja 03 | Vista Alegre","cidade":"Limeira","bairro":"Jardim Vista Alegre","endereco":"PEDRO ELIAS 1265","telefone":"1934428720","curva":"Curva A"},{"nome":"LOJAO POPULAR","cidade":"Campinas","bairro":"Jardim Carlos Lourenco","endereco":"","telefone":"(19) 3832-6259","curva":"Curva C"},{"nome":"LOJÃO HORTIFRUT LJ 01","cidade":"Americana","bairro":"Vila Molon","endereco":"Rua Iacanga 1505","telefone":"1934067627","curva":"Curva A"},{"nome":"LOJÃO HORTIFRUTI LJ 03","cidade":"Americana","bairro":"Antônio Zanaga Ii","endereco":"Rua Conselheiro Antônio 400","telefone":"1991986234","curva":"Curva A"},{"nome":"Marcelo Borssato Okazaki Júnior","cidade":"Hortolândia","bairro":"","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MARIA ANGELICA AGUIAR BRAGA","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"","telefone":"(19) 3294-5339","curva":"Curva C"},{"nome":"MECEARIA ELBA","cidade":"Salto","bairro":"Jd Santo Antonio","endereco":"","telefone":"(11) 8528-9613","curva":"Curva C"},{"nome":"MERCADINHO DO MINEIRO","cidade":"Americana","bairro":"Residencial Vale Das Nogueiras","endereco":"","telefone":"(19) 8263-2080","curva":"Curva C"},{"nome":"MERCADINHO DORE LJ 01","cidade":"Santa Bárbara Doeste","bairro":"Vila Mollon Iv","endereco":"DO IRIDIO 944","telefone":"19978297681","curva":"Curva B"},{"nome":"MERCADINHO G G","cidade":"Campinas","bairro":"Jardim Samambaia","endereco":"MONSENHOR BRUNO NARDINI 260","telefone":"19991903024","curva":"Curva A"},{"nome":"MERCADINHO LM","cidade":"Hortolândia","bairro":"Jardim Boa Esperanca","endereco":"","telefone":"(19) 97114-1897","curva":"Curva C"},{"nome":"MERCADINHO LM - JD. AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda Ii","endereco":"","telefone":"(19) 7419-2474","curva":"Curva C"},{"nome":"MERCADINHO VAN VAN","cidade":"Campinas","bairro":"Parque Cidade Campinas","endereco":"","telefone":"(19) 8170-4308","curva":"Curva C"},{"nome":"MERCADO 3N - SWISS PARKS","cidade":"Campinas","bairro":"Swiss Park","endereco":"FRANCISCO ALFREDO JUNIOR 427","telefone":"1932770171","curva":"Curva A"},{"nome":"MERCADO 3W","cidade":"Sumaré","bairro":"Jd.Santa Carolina","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MERCADO ALVES LJ 01 - CAMPO GRANDE","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"ARMANDO MARIO TOZZI 165","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 02 - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Santo Antonio","endereco":"ANTONIO FERNANDES LEITE 87","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 03 - OZIEL","cidade":"Campinas","bairro":"Loteamento Monte Cristo E Parque Oziel","endereco":"ENGENHEIRO SYLVIO ANTONIO ZUFFO GRIECCO 48","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 04 - SUMARE","cidade":"Sumaré","bairro":"Jardim Bom Retiro (Nova Veneza)","endereco":"ENGENHEIRO JAIME PINHEIRO ULHOA CINTRA 1865","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 05 - CENTRO","cidade":"Campinas","bairro":"Centro","endereco":"","telefone":"(19) 3231-2333","curva":"Curva C"},{"nome":"MERCADO ANTUNES - SUMARE","cidade":"Sumaré","bairro":"Jardim Sao Geronimo (Nova Veneza)","endereco":"EMILIO BOSCO 516","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO BALTAZAR","cidade":"Campinas","bairro":"Jardim Proenca I","endereco":"BARRA BONITA 25","telefone":"1989137180","curva":"Curva B"},{"nome":"MERCADO BRASIL","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora De Fatima","endereco":"","telefone":"(19) 7418-4624","curva":"Curva C"},{"nome":"MERCADO CACIMBA LJ 01","cidade":"Campinas","bairro":"Residencial Burato","endereco":"Rua Gilberto Pattaro 201","telefone":"1997935344","curva":"Curva B"},{"nome":"MERCADO CACIMBA LJ 02","cidade":"Campinas","bairro":"Jardim Flamboyant","endereco":"JOSE BONIFACIO 853","telefone":"1932511773","curva":"Curva A"},{"nome":"MERCADO CAMILO´S","cidade":"Sumaré","bairro":"Jardim Denadai (Nova Veneza)","endereco":"Rua Filomeno Gonçalves de Souza 726","telefone":"1982368881","curva":"Curva C"},{"nome":"MERCADO CATEDRAL - CAMPO GRANDE","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"EDSON LUIZ RIGONATTO 1239","telefone":"1996681618","curva":"Curva B"},{"nome":"MERCADO CC","cidade":"Monte Mor","bairro":"Jd Bela Vista","endereco":"","telefone":"(13) 3023-7000","curva":"Curva C"},{"nome":"MERCADO CENTRAL LJ 2 - JD AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"","telefone":"(19) 3237-4294","curva":"Curva C"},{"nome":"MERCADO CONQUISTA","cidade":"Campinas","bairro":"Centro","endereco":"FRANCISCO GLICERIO 878","telefone":"1997492503","curva":"Curva B"},{"nome":"MERCADO EFATA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"","telefone":"(19) 7421-5035","curva":"Curva C"},{"nome":"MERCADO FALCARI LJ 02","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"Avenida das Andorinhas 484","telefone":"19997247113","curva":"Curva B"},{"nome":"MERCADO FLORESTA","cidade":"Campinas","bairro":"","endereco":"","telefone":"","curva":"Curva B"},{"nome":"MERCADO G.J","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"","telefone":"(19) 9740-2485","curva":"Curva C"},{"nome":"MERCADO GLICERIO - CENTRO","cidade":"Campinas","bairro":"Centro","endereco":"","telefone":"(11) 4210-1264","curva":"Curva C"},{"nome":"MERCADO GLICERIO - VILA AEROPORTO","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"","telefone":"(19) 98996-3132","curva":"Curva C"},{"nome":"MERCADO J S","cidade":"Campinas","bairro":"Jardim Itatiaia","endereco":"FLUMINENSE 443","telefone":"1930293526","curva":"Curva B"},{"nome":"MERCADO JONELD","cidade":"Hortolândia","bairro":"Jardim Novo Angulo","endereco":"","telefone":"(19) 3887-5217","curva":"Curva C"},{"nome":"MERCADO MAGALHAES","cidade":"Hortolândia","bairro":"Jardim Santa Fe","endereco":"","telefone":"(19) 3865-4353","curva":"Curva C"},{"nome":"MERCADO MIGRANTES","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 150","telefone":"1938739945","curva":"Curva A"},{"nome":"MERCADO MOREIRA","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"","telefone":"(15) 3227-4974","curva":"Curva C"},{"nome":"MERCADO NOBRE","cidade":"Campinas","bairro":"Recanto Do Sol I","endereco":"","telefone":"(19) 98152-3797","curva":"Curva C"},{"nome":"MERCADO NOVA ALIANCA","cidade":"Hortolândia","bairro":"Parque Orestes Ongaro","endereco":"RIO PARANAPANEMA 145","telefone":"1991926741","curva":"Curva A"},{"nome":"MERCADO SAO JORGE","cidade":"Hortolândia","bairro":"Jardim Sao Jorge","endereco":"","telefone":"(19) 99875-4330","curva":"Curva C"},{"nome":"MERCADO SERAFIM","cidade":"Campinas","bairro":"Jardim Carlos Lourenco","endereco":"JOSE BURGHI 154","telefone":"1989686005","curva":"Curva C"},{"nome":"MERCADO SOUZA","cidade":"Santa Bárbara Doeste","bairro":"Cidade Nova Ii","endereco":"","telefone":"(19) 3458-3393","curva":"Curva C"},{"nome":"MERCADO SUPER VIVA","cidade":"Campinas","bairro":"","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MERCADO SÃO BERNARDO","cidade":"Campinas","bairro":"Sao Bernardo","endereco":"DR.ALVES DO BANHO 695","telefone":"1932035258","curva":"Curva B"},{"nome":"MERCADO TELES","cidade":"Salto","bairro":"Bela Vista","endereco":"EMILIO RIBAS 271","telefone":"1144529812","curva":"Curva B"},{"nome":"MERCADO TUNUSSI","cidade":"Santa Bárbara Doeste","bairro":"Jardim Paulista","endereco":"JOSE ALEXANDRE DE BARROS 39","telefone":"1934634555","curva":"Curva B"},{"nome":"MERCADO VILA PROGRESSO","cidade":"Campinas","bairro":"Vila Progresso","endereco":"","telefone":"(19) 9858-5040","curva":"Curva C"},{"nome":"MERCADO VITORIA","cidade":"Campinas","bairro":"Jardim Flamboyant","endereco":"MOGI GUACU 1632","telefone":"1921216820","curva":"Curva A"},{"nome":"MERCADO WM","cidade":"Hortolândia","bairro":"Jardim Das Colinas","endereco":"ELISA FERREIRA DE MELO RALDI 25","telefone":"1997802650","curva":"Curva B"},{"nome":"MERCEARIA FALCARI LJ 01","cidade":"Campinas","bairro":"Jardim Santa Genebra","endereco":"","telefone":"(19) 99613-1966","curva":"Curva C"},{"nome":"MINI CUSTO - JD AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MINI MERCADO HOPE - AVALON","cidade":"Hortolândia","bairro":"Vila São Francisco","endereco":"","telefone":"(19) 9999-9999","curva":"Curva C"},{"nome":"MINI MERCADO HOPE - OLIVIO FRANCESCHINI","cidade":"Hortolândia","bairro":"Parque Olivio Franceschini","endereco":"KALANCHOE 215","telefone":"1932269800","curva":"Curva A"},{"nome":"MINI MERCADO HOPE - VILA FLORA","cidade":"Hortolândia","bairro":"Jardim Interlagos","endereco":"JOAQUIM MARCELINO LEITE 425","telefone":"1188800000","curva":"Curva A"},{"nome":"MINI MERCADO MACEDO","cidade":"Hortolândia","bairro":"Jardim Stella","endereco":"","telefone":"(19) 3897-1604","curva":"Curva B"},{"nome":"MINI MERCADO SACOLÃO CHEIA","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 9133-1585","curva":"Curva C"},{"nome":"MINI MERCADO T.J.","cidade":"Hortolândia","bairro":"Jd Sao Sebastiao","endereco":"VITORIA REGIA 35","telefone":"1939092333","curva":"Curva A"},{"nome":"MINIMERCADO LM","cidade":"Hortolândia","bairro":"Loteamento Recanto Do Sol","endereco":"","telefone":"(19) 9113-5155","curva":"Curva C"},{"nome":"MK MERCADOS","cidade":"Campinas","bairro":"Vila Boa Vista","endereco":"DAS ACACIAS 888","telefone":"1991118465","curva":"Curva A"},{"nome":"NAKA MIX","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 3281-2036","curva":"Curva C"},{"nome":"Nova Europa Super","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"","telefone":"(61) 9152-1695","curva":"Curva C"},{"nome":"NOVAES MINIMERCADO","cidade":"Hortolândia","bairro":"Jardim Adelaide","endereco":"","telefone":"(19) 8816-0907","curva":"Curva C"},{"nome":"PADARIA ALVORADA","cidade":"Hortolândia","bairro":"Jardim Nova Alvorada","endereco":"","telefone":"(19) 98838-5276","curva":"Curva C"},{"nome":"PADARIA DOCE SABOR","cidade":"Santa Bárbara Doeste","bairro":"Parque Residencial Santa Rosa Ii","endereco":"","telefone":"(19) 8823-4662","curva":"Curva C"},{"nome":"PADARIA TAMOIO","cidade":"Campinas","bairro":"Jardim Tamoio","endereco":"","telefone":"(19) 3877-1578","curva":"Curva C"},{"nome":"PADOKA MIX REFEICOES","cidade":"Vinhedo","bairro":"Capela","endereco":"","telefone":"(19) 3886-8538","curva":"Curva C"},{"nome":"PANIFICADORA BOM DIA","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 300","telefone":"1938094373","curva":"Curva A"},{"nome":"PANIFICADORA ELISA","cidade":"Sumaré","bairro":"Jardim Maria Antonia","endereco":"","telefone":"(19) 3864-1285","curva":"Curva C"},{"nome":"PANIFICADORA Q-LUZ","cidade":"Campinas","bairro":"Pq.Campinas","endereco":"","telefone":"(19) 3243-8325","curva":"Curva C"},{"nome":"PANIFICADORA SANTA RITA","cidade":"Campinas","bairro":"Jardim Antonio Von Zubem","endereco":"ANTONIO MARQUES SERRA 586","telefone":"1932799111","curva":"Curva B"},{"nome":"POGERE FRIOS","cidade":"Hortolândia","bairro":"Jardim Santo Andre","endereco":"","telefone":"(19) 3504-3719","curva":"Curva C"},{"nome":"PRIMAVERA SUPERMERCADO - LEME","cidade":"Leme","bairro":"Vila Joest","endereco":"MAXIMIANO VILLA RIOS 1120","telefone":"1998836868","curva":"Curva A"},{"nome":"QUALIT MAIS SUPERMERCADOS","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"","telefone":"(19) 9711-8084","curva":"Curva C"},{"nome":"QUALITY MAIS","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"","telefone":"(19) 3000-0000","curva":"Curva C"},{"nome":"QUALYMAX - JARDIM AMANDA I","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"ASSIS BRASIL 525","telefone":"1142265175","curva":"Curva A"},{"nome":"QUALYMAX - JD NS SR FATIMA","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora De Fatima","endereco":"EDUARDO JOAO ZANOTTO 45","telefone":"1142265175","curva":"Curva A"},{"nome":"QUINTA DO MARQUES - CAMPINAS","cidade":"Campinas","bairro":"Jardim Eulina","endereco":"ANTONIO TEPEDINO PAGANO 70","telefone":"1146891100","curva":"Curva B"},{"nome":"REDE BRASIL DE SUPERMERCADOS - LJ 01","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"LUIZ PANTANO 391","telefone":"1934422526","curva":"Curva B"},{"nome":"REDE BRASIL DE SUPERMERCADOS - LJ 02","cidade":"Limeira","bairro":"Parque Residencial Santa Eulalia","endereco":"HERBERT JOSE DE SOUZA 235","telefone":"1934422526","curva":"Curva C"},{"nome":"S MERCADO AVENIDA","cidade":"Engenheiro Coelho","bairro":"Jardim Do Lago Ii","endereco":"ANGELO FORNER 394","telefone":"1997361573","curva":"Curva B"},{"nome":"SEMPRE TOP SUPERMERCADOS - CAMPINAS","cidade":"Campinas","bairro":"Conjunto Mauro Marcondes","endereco":"","telefone":"(19) 7401-6601","curva":"Curva C"},{"nome":"SEMPRE TOP SUPERMERCADOS - SUMARE","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"FREI DAMIAO DE BOZZANO 221","telefone":"1974016601","curva":"Curva B"},{"nome":"SK SUPERMERCADOS - JARDIM ITATINGA","cidade":"Campinas","bairro":"Jardim Itatinga","endereco":"ELDORADO 1516","telefone":"1932266600","curva":"Curva A"},{"nome":"SK SUPERMERCADOS - PARQUE UNIVERSITÁRIO","cidade":"Campinas","bairro":"Parque Universitario De Viracopos","endereco":"CAMUCIM 316","telefone":"1932266600","curva":"Curva B"},{"nome":"SUP. GALASSI LJ 01 - ANTONIO F.P. SOUZA","cidade":"Campinas","bairro":"Jd Sao Vicente","endereco":"ENG ANTONIO F P SOUZA 3471","telefone":"1932765461","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 02 - SAUDADE","cidade":"Campinas","bairro":"Ponte Preta","endereco":"DA SAUDADE 960","telefone":"19323192601","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 03 - SULESTE","cidade":"Campinas","bairro":"Jardim Bandeirantes","endereco":"ANTONIO VILELA JUNIOR 33","telefone":"1932121739","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 04 - SOUSAS","cidade":"Campinas","bairro":"Jd Conceicao","endereco":"21 180","telefone":"1932765461","curva":"Curva A"},{"nome":"SUP. ITALIA LJ 02 - SANTA BARBARA","cidade":"Santa Bárbara Doeste","bairro":"Jardim Sao Francisco","endereco":"","telefone":"(19) 3455-5881","curva":"Curva C"},{"nome":"SUPER SETE LJ 01","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"JUPARA 07","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 04","cidade":"Campinas","bairro":"Jardim Planalto De Viracopos","endereco":"MARIO TREVENSOLLI 1336","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 06","cidade":"Campinas","bairro":"Jardim Novo Maracana","endereco":"EDSON LUIZ RIGONATO 877","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 07","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"JACAUNA 410","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPERMERCADO ANDRADE MINI PRECO LJ 02","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora Auxiliadora","endereco":"","telefone":"(19) 3826-2260","curva":"Curva C"},{"nome":"SUPERMERCADO CAMARGO LJ 01","cidade":"Iracemápolis","bairro":"Jardim Herminio Demarchi","endereco":"PADRE ELIAS FADUL 68","telefone":"1934521354","curva":"Curva A"},{"nome":"SUPERMERCADO COMPRE MAIS - COSMOPOLIS","cidade":"Cosmópolis","bairro":"Extinta Estacao Experimental De Sericultura","endereco":"","telefone":"(11) 4384-0761","curva":"Curva C"},{"nome":"SUPERMERCADO DORE LJ02","cidade":"Americana","bairro":"Jardim America","endereco":"PEDRO SANTAROSA 70","telefone":"1981128386","curva":"Curva B"},{"nome":"SUPERMERCADO EULINA","cidade":"Campinas","bairro":"Jardim Eulina","endereco":"PROFESSOR NORBERTO SOUSA PINTO 185","telefone":"1996815162","curva":"Curva A"},{"nome":"SUPERMERCADO FALCARI - JARDIM OLIVEIRAS","cidade":"Campinas","bairro":"Jardim Oliveiras","endereco":"","telefone":"(19) 3276-0611","curva":"Curva C"},{"nome":"SUPERMERCADO FELTRIN","cidade":"Campinas","bairro":"Jd Santana","endereco":"LAFAIETE ARRUDA CAMARGO 116","telefone":"","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO CD - SUMARE","cidade":"Sumaré","bairro":"Parque Yolanda (Nova Veneza)","endereco":"","telefone":"(13) 3023-7000","curva":"Curva C"},{"nome":"SUPERMERCADO GENEROSO LJ 01","cidade":"Campinas","bairro":"Jd Do Lago","endereco":"RUA PASCHOAL CARLOS MAGNO 60","telefone":"1925174001","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 02","cidade":"Campinas","bairro":"Jardim Maracana","endereco":"IZIDORO BOSNARDO 05","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 03","cidade":"Campinas","bairro":"Jardim Campo Belo","endereco":"JERONIMO MENDONCA 349","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO LJ 04","cidade":"Campinas","bairro":"Jardim Campo Belo","endereco":"DOUTOR MATHIAS JOSE DE BARROS PONIKWAR 228","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO LJ 05","cidade":"Campinas","bairro":"Jardim Fernanda - Continuacao","endereco":"LAERCIO DE OLIVEIRA 150","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 06","cidade":"Campinas","bairro":"Vila Paraiso","endereco":"FRANCISCO DE ANGELIS 651","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GUARA LJ 01","cidade":"Campinas","bairro":"Chacara Santa Margarida / Guara","endereco":"Rua Jose Pugliesi Filho 886","telefone":"1932875355","curva":"Curva A"},{"nome":"SUPERMERCADO GUARANY","cidade":"Campinas","bairro":"J Eulina","endereco":"SARG JOAO B SARUBI 96","telefone":"","curva":"Curva A"},{"nome":"SUPERMERCADO HORTOMIXX","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 495","telefone":"1133000000","curva":"Curva B"},{"nome":"SUPERMERCADO JM","cidade":"Sumaré","bairro":"Jardim Santiago","endereco":"PEDRO RODRIGUES DOS SANTOS 115","telefone":"1938651479","curva":"Curva B"},{"nome":"SUPERMERCADO MERCAIRAM LJ 1","cidade":"Campinas","bairro":"Jd. Sao Fernando","endereco":"Rua Serra das Lavas 22","telefone":"1932944429","curva":"Curva B"},{"nome":"SUPERMERCADO MORETE LOJA 1","cidade":"Hortolândia","bairro":"Chacaras Faz Do Coelho","endereco":"JOAO COELHO 361","telefone":"1938873350","curva":"Curva A"},{"nome":"SUPERMERCADO MORETE LOJA 2","cidade":"Sumaré","bairro":"","endereco":"","telefone":"","curva":"Curva C"},{"nome":"SUPERMERCADO MORETE LOJA 3","cidade":"Hortolândia","bairro":"Jardim Das Colinas","endereco":"THEREZA ANA CECON BREDA 1.681","telefone":"1125751800","curva":"Curva A"},{"nome":"SUPERMERCADO MORETE LOJA 4","cidade":"Hortolândia","bairro":"Jardim Villagio Ghiraldelli","endereco":"SEBASTIAO DA SILVA 506","telefone":"1125751800","curva":"Curva A"},{"nome":"SUPERMERCADO NOVO TUPY","cidade":"Campinas","bairro":"Jardim São Gabriel","endereco":"","telefone":"(19) 3251-1773","curva":"Curva C"},{"nome":"SUPERMERCADO PEG MAIS","cidade":"Iracemápolis","bairro":"Jd Carolina Ometto","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO PEROLA LJ 01","cidade":"Santa Bárbara Doeste","bairro":"Jardim Laudissi   Ii","endereco":"PROFETA ESDRAS 495","telefone":"1934551294","curva":"Curva B"},{"nome":"SUPERMERCADO PEROLA LJ 03","cidade":"Americana","bairro":"Cidade Jardim Ii","endereco":"DOS GIRASSOIS 659","telefone":"1934551294","curva":"Curva B"},{"nome":"SUPERMERCADO PEROLA LJ 04","cidade":"Santa Bárbara Doeste","bairro":"Bairro Barrocao","endereco":"","telefone":"(19) 3455-1294","curva":"Curva C"},{"nome":"SUPERMERCADO PIONEIRO","cidade":"Hortolândia","bairro":"Jardim Nova América","endereco":"Rua Maringa 710","telefone":"1938090531","curva":"Curva A"},{"nome":"SUPERMERCADO PONTEL","cidade":"Campinas","bairro":"Parque Dom Pedro Ii","endereco":"ANHANGA 199","telefone":"19993160443","curva":"Curva A"},{"nome":"SUPERMERCADO PRIMAVERA - MONTE MOR","cidade":"Monte Mor","bairro":"Jd Paulista","endereco":"BENEDITO JUSTINO 169","telefone":"1938795850","curva":"Curva A"},{"nome":"SUPERMERCADO PROVERA - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"Rua Santos Dumont 10","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - JD FERNANDA","cidade":"Campinas","bairro":"Jardim Fernanda","endereco":"Avenida Sid Guimarães Leme 275","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - JD JAMBEIRO","cidade":"Campinas","bairro":"Parque Jambeiro","endereco":"Rua Olavo Barbosa de Oliveira 126B","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - PQ FAZENDINHA","cidade":"Campinas","bairro":"Parque Fazendinha","endereco":"","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - PUC","cidade":"Campinas","bairro":"PUC","endereco":"","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO RENDE MAIS","cidade":"Americana","bairro":"Jardim America Ii","endereco":"","telefone":"(19) 3645-0472","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA CAROLINA","cidade":"Sumaré","bairro":"Jardim Santa Carolina (Nova Veneza)","endereco":"TEREZA MARTINS GONCALVES 208","telefone":"1996685729","curva":"Curva A"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 01","cidade":"Sumaré","bairro":"Vila Santa Terezinha","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 02","cidade":"Monte Mor","bairro":"Centro","endereco":"","telefone":"(19) 3873-2918","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 03","cidade":"Sumaré","bairro":"Parque Bandeirantes I (Nova Veneza)","endereco":"","telefone":"(11) 4696-3484","curva":"Curva C"},{"nome":"SUPERMERCADO SANTANA","cidade":"Sumaré","bairro":"Jardim Picerno Ii","endereco":"FUAD ASSEF MALUF 963","telefone":"19997889203","curva":"Curva B"},{"nome":"SUPERMERCADO SECULO 21","cidade":"Piracicaba","bairro":"Vl Industrial","endereco":"LUIZ RALF BENATTI 242","telefone":"1934227277","curva":"Curva B"},{"nome":"SUPERMERCADO SELETO","cidade":"Salto","bairro":"Jardim Das Nacoes","endereco":"FLORIANO PEIXOTO 2708","telefone":"1146021213","curva":"Curva B"},{"nome":"SUPERMERCADO SEMPRE DIA","cidade":"Hortolândia","bairro":"Jardim São Sebastião","endereco":"Rua Gerânio 91","telefone":"1938652393","curva":"Curva A"},{"nome":"SUPERMERCADO SEMPRE DIA - LJ 02","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"Rua Camburiú 230","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO SHIMOZONO","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"RICARDO MORO 247","telefone":"1932387100","curva":"Curva A"},{"nome":"SUPERMERCADO SILVEIRA","cidade":"Campinas","bairro":"Jd Ademar De Barros","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO SILVESTRE","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 8320-4712","curva":"Curva C"},{"nome":"SUPERMERCADO TAQUARAL","cidade":"Campinas","bairro":"Taquaral","endereco":"NOSSA SENHORA DE FATIMA 586","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO ULLIAN","cidade":"Santa Bárbara Doeste","bairro":"Jardim Perola","endereco":"DO ALGODAO 585","telefone":"1934063866","curva":"Curva B"},{"nome":"SUPERMERCADO UNIÃO WENG - COSMOPOLIS","cidade":"Cosmópolis","bairro":"Chacara Horizonte","endereco":"DA SAUDADE 32","telefone":"1142265175","curva":"Curva B"},{"nome":"SUPERMERCADO VIA NORTE","cidade":"Campinas","bairro":"Parque Via Norte","endereco":"MARIA EDNA VILAGELIN ZAKIA 515","telefone":"1941414059","curva":"Curva A"},{"nome":"SUPERMERCADO WENG","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"ARMANDO MARIO TOZZI 19","telefone":"1138383815","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 1","cidade":"Campinas","bairro":"Jardim Yeda","endereco":"DOUTORA JOANA ZANAGA ABOIM GOMES 697","telefone":"1932237460","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 2","cidade":"Campinas","bairro":"Pq. Eldorado","endereco":"CYNIRA APARECIDA TANGE MATTOS 412","telefone":"1938541903","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 3","cidade":"Campinas","bairro":"Dic Ii (Conj Habitacional Doutor Antonio Mendonca","endereco":"MOYSES STRACHMAN 295","telefone":"1921210622","curva":"Curva B"},{"nome":"SUPERMERCADO ZARGON LJ 01","cidade":"Limeira","bairro":"Jardim Santa Eulalia","endereco":"SALVADOR SILVA CASTRO 235","telefone":"1934414305","curva":"Curva A"},{"nome":"SUPERMERCADO ZARGON LJ 02","cidade":"Limeira","bairro":"Jardim Ouro Branco","endereco":"JULIO BAGNATO 349","telefone":"1934955064","curva":"Curva B"},{"nome":"SUPERMERCADO ZARGON LJ 03","cidade":"Limeira","bairro":"Jardim Nova Suica","endereco":"MOACYR CAMARGO SILVEIRA 310","telefone":"1934539105","curva":"Curva A"},{"nome":"SUPERMERCADO ZARGON LJ 04","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"LUIZ PANTANO 946","telefone":"1934422526","curva":"Curva A"},{"nome":"SUPERMERCADOS ANDRADE MINI PRECO LJ 01","cidade":"Sumaré","bairro":"Jardim Campo Belo","endereco":"","telefone":"(19) 3883-8530","curva":"Curva C"},{"nome":"SUPERMERCADOS SAO CAMILO","cidade":"Santa Bárbara Doeste","bairro":"Jardim Dona Regina","endereco":"","telefone":"(19) 99797-3035","curva":"Curva C"},{"nome":"VAREJAO BELA VISTA","cidade":"Salto","bairro":"Bela Vista","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"VEST CASA ATACADAO - PIRACICABA","cidade":"Piracicaba","bairro":"Água Branca","endereco":"Rua Carlos Alberto Piffer Morato 61","telefone":"","curva":"Curva B"},{"nome":"VILA  SUPERMERCADO LJ 01","cidade":"Campinas","bairro":"Vila Industrial","endereco":"DOUTOR SALES DE OLIVEIRA 2051","telefone":"1932429976","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 02","cidade":"Campinas","bairro":"Vila Padre Manoel De Nobrega","endereco":"PERIQUITO 32","telefone":"1932429976","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 03","cidade":"Campinas","bairro":"Vila Costa E Silva","endereco":"DOS IMARES 317","telefone":"1932090289","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 04","cidade":"Campinas","bairro":"Vila Teixeira","endereco":"RUA JOSE MARIA LISBOA 33","telefone":"1922080141","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 01","cidade":"Campinas","bairro":"VILA INDUSTRIAL","endereco":"DOUTOR SALES DE OLIVEIRA 2051","telefone":"(19) 3242-9976","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 02","cidade":"Campinas","bairro":"VILA PADRE MANOEL DE NOBREGA","endereco":"PERIQUITO 32","telefone":"(19) 3242-9976","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 03","cidade":"Campinas","bairro":"VILA COSTA E SILVA","endereco":"DOS IMARES 317","telefone":"(19) 3209-0289","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 04","cidade":"Campinas","bairro":"VILA TEIXEIRA","endereco":"RUA JOSE MARIA LISBOA 33","telefone":"(19) 2208-0141","curva":"Curva A"},{"nome":"VIVA MAIS MERCADO","cidade":"Cosmópolis","bairro":"Centro","endereco":"","telefone":"(19) 9965-6366","curva":"Curva C"},{"nome":"VIZINHO LJ 01 - SANTA BARBARA","cidade":"Santa Bárbara Doeste","bairro":"Jardim Paulista","endereco":"TUPIS 638","telefone":"1934422526","curva":"Curva A"},{"nome":"VIZINHO LJ 02 - ARTUR NOGUEIRA","cidade":"Artur Nogueira","bairro":"Centro","endereco":"1º DE JANEIRO 1516","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 03 - IRACEMAPOLIS","cidade":"Iracemápolis","bairro":"Jardim Carolina Ometto Pavan","endereco":"JERONYMO OMETTO 361","telefone":"1934422526","curva":"Curva A"},{"nome":"VIZINHO LJ 04 - LEME","cidade":"Leme","bairro":"Jardim Santa Rita","endereco":"FERNAO DIAS PAES LEME 202","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 05 - LIMEIRA","cidade":"Limeira","bairro":"Jardim Residencial Victorio Lucato","endereco":"NELSON APARECIDO NASCIMENTO 1246","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 06 - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Sumarezinho","endereco":"ALBERTO MUNIZ DA SILVA SN","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 07 - SANTO ANTONIO DE POSSE","cidade":"Santo Antônio De Posse","bairro":"São Judas Tadeu","endereco":"Rua Cynira Marques Cezar 100","telefone":"","curva":"Curva B"},{"nome":"VIZINHO LJ 08 - PEDREIRA","cidade":"Pedreira","bairro":"Vila São José","endereco":"","telefone":"Sem telefone","curva":"Curva B"},{"nome":"VIZINHO LJ 09 - VINHEDO","cidade":"Vinhedo","bairro":"Nova Vinhedo","endereco":"","telefone":"Sem telefone","curva":"Curva B"},{"nome":"VIZINHO LJ 10 - PORTO FERREIRA","cidade":"Porto Ferreira","bairro":"Jardim Primavera","endereco":"Rua Indalécio Rezende 734","telefone":"(19) 3453-2840","curva":"Curva C"}];
@@ -13788,6 +14649,7 @@ create policy "Permitir select anon feedback" on public.app_feedback_logs for se
       initSimulador();
       renderCurvaC();
       updateGlobalHeaderMeta();
+      if (typeof initRfvModule === 'function') initRfvModule();
       restoreSavedSession();
     };
   </script>
