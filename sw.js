@@ -1,4 +1,4 @@
-const CACHE_NAME = 'casagrande-app-nativo-v66';
+const CACHE_NAME = 'casagrande-app-nativo-v67';
 const ASSETS = [
   './',
   './index.html',
@@ -52,6 +52,9 @@ self.addEventListener('notificationclick', (event) => {
 // Estratégia Network-First: Sempre busca a versão mais nova da nuvem e atualiza todos os celulares instalados automaticamente!
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = event.request.url;
+  // Não armazena tiles de mapa OpenStreetMap ou consultas Nominatim no cache do PWA
+  if (reqUrl.includes('tile.openstreetmap.org') || reqUrl.includes('nominatim.openstreetmap.org')) return;
   const isSameOrigin = new URL(event.request.url).origin === self.location.origin;
   const fetchReq = isSameOrigin ? fetch(event.request, { cache: 'no-cache' }) : fetch(event.request);
   event.respondWith(
