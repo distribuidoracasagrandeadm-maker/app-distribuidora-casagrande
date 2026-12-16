@@ -338,7 +338,7 @@
             <div>
               <div class="flex items-center gap-1.5">
                 <h3 class="text-base font-black text-cg_dark">Rotas de Visita &amp; Campo</h3>
-                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">v63</span>
+                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">v64</span>
               </div>
               <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Check-in/out com GPS, fotos PDV e concorrência, roteiro produtivo, histórico diário e auditoria da gerência.</p>
             </div>
@@ -445,7 +445,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 63</p>
+          <p id="app-version-label">Versão 64</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -2467,8 +2467,8 @@
               <input type="text" id="sb-cfg-url" placeholder="https://seu-projeto.supabase.co" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-mono bg-white" />
             </div>
             <div class="md:col-span-5">
-              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Anon Public Key (Project Settings → API)</label>
-              <input type="password" id="sb-cfg-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-mono bg-white" />
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Publishable / Anon Public Key (Project Settings → API Keys)</label>
+              <input type="password" id="sb-cfg-key" placeholder="sb_publishable_... ou eyJhbGciOi..." class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-mono bg-white" />
             </div>
             <div class="md:col-span-2 flex items-end">
               <button onclick="saveSupabaseConfig()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black rounded-lg px-3 py-2 text-xs transition">
@@ -3595,7 +3595,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '63';
+    const APP_VERSION = '64';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -6140,12 +6140,10 @@
 
       const res = await fetch(`${cfg.url}/rest/v1/app_visit_logs?on_conflict=visit_uid`, {
         method: 'POST',
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`,
+        headers: getSupabaseAuthHeaders(cfg.anonKey, {
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates,return=minimal'
-        },
+        }),
         body: JSON.stringify(payload)
       });
       return res.ok;
@@ -6183,10 +6181,7 @@
 
         // 2. Busca registros recentes do Supabase (últimos 250)
         const res = await fetch(`${cfg.url}/rest/v1/app_visit_logs?select=*&order=created_at.desc&limit=250`, {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`
-          }
+          headers: getSupabaseAuthHeaders(cfg.anonKey)
         });
 
         if (res.ok) {
@@ -10554,7 +10549,7 @@ create policy "Permitir select anon visits" on public.app_visit_logs for select 
     // AUDITORIA & REGISTRO DE ACESSOS POR USUÁRIO (SUPABASE)
     // =========================================================================
     const SUPABASE_DEFAULT_URL = 'https://uklpasmvaxjjhcjrxpoh.supabase.co';
-    const SUPABASE_DEFAULT_ANON_KEY = ''; // Cole sua chave anon public aqui antes de publicar no tiiny.site
+    const SUPABASE_DEFAULT_ANON_KEY = 'sb_publishable_34Nvz7JanDUNKrf3b2dXMg_FiWFqPN4';
 
     let cachedAccessLogs = [];
 
@@ -10566,6 +10561,16 @@ create policy "Permitir select anon visits" on public.app_visit_logs for select 
       const url = (saved.url || SUPABASE_DEFAULT_URL || '').trim().replace(/\/+$/, '');
       const anonKey = (saved.anonKey || SUPABASE_DEFAULT_ANON_KEY || '').trim();
       return { url, anonKey };
+    }
+
+    function getSupabaseAuthHeaders(apiKey, extraHeaders = {}) {
+      const key = String(apiKey || '').trim();
+      const headers = { 'apikey': key, ...extraHeaders };
+      // Chaves legadas JWT (eyJ...) usam Bearer; chaves Publishable (sb_publishable_...) usam apenas apikey
+      if (key.startsWith('eyJ')) {
+        headers['Authorization'] = `Bearer ${key}`;
+      }
+      return headers;
     }
 
     function syncSupabaseConfigInputs() {
@@ -10649,12 +10654,10 @@ create policy "Permitir select anon visits" on public.app_visit_logs for select 
       const res = await fetch(`${cfg.url}/rest/v1/app_access_logs`, {
         method: 'POST',
         keepalive: true,
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`,
+        headers: getSupabaseAuthHeaders(cfg.anonKey, {
           'Content-Type': 'application/json',
           'Prefer': 'return=minimal'
-        },
+        }),
         body: JSON.stringify(payload)
       });
       return res.ok;
@@ -10729,10 +10732,7 @@ create policy "Permitir select anon visits" on public.app_visit_logs for select 
 
       try {
         const res = await fetch(endpoint, {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`
-          }
+          headers: getSupabaseAuthHeaders(cfg.anonKey)
         });
 
         if (!res.ok) {
@@ -12426,12 +12426,10 @@ Boas vendas hoje! 🚀`;
           await fetch(`${cfg.url}/rest/v1/app_feedback_logs`, {
             method: 'POST',
             keepalive: true,
-            headers: {
-              'apikey': cfg.anonKey,
-              'Authorization': `Bearer ${cfg.anonKey}`,
+            headers: getSupabaseAuthHeaders(cfg.anonKey, {
               'Content-Type': 'application/json',
               'Prefer': 'return=minimal'
-            },
+            }),
             body: JSON.stringify(record)
           });
         } catch (e) {}
@@ -12467,10 +12465,7 @@ Boas vendas hoje! 🚀`;
       if (cfg.url && cfg.anonKey) {
         try {
           const res = await fetch(`${cfg.url}/rest/v1/app_feedback_logs?select=*&order=created_at.desc&limit=100`, {
-            headers: {
-              'apikey': cfg.anonKey,
-              'Authorization': `Bearer ${cfg.anonKey}`
-            }
+            headers: getSupabaseAuthHeaders(cfg.anonKey)
           });
           if (res.ok) {
             const remoteRows = await res.json();
