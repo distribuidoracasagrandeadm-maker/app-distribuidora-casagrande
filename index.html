@@ -338,7 +338,7 @@
             <div>
               <div class="flex items-center gap-1.5">
                 <h3 class="text-base font-black text-cg_dark">Rotas de Visita &amp; Campo</h3>
-                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">v64</span>
+                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">v65</span>
               </div>
               <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Check-in/out com GPS, fotos PDV e concorrência, roteiro produtivo, histórico diário e auditoria da gerência.</p>
             </div>
@@ -445,7 +445,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 64</p>
+          <p id="app-version-label">Versão 65</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -3595,7 +3595,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '64';
+    const APP_VERSION = '65';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -6236,8 +6236,19 @@
           renderAdminVisitsSummary();
           if (showToast) alert('✅ Histórico de visitas sincronizado com sucesso!');
         } else {
-          updateRotaSyncBadge('🟡 Tabela app_visit_logs pendente', 'bg-amber-100 text-amber-950');
-          if (showToast) alert('Supabase conectado, mas a tabela app_visit_logs ainda não foi criada. Clique em "📋 SQL Supabase" na aba Auditoria e execute no SQL Editor.');
+          let errDetail = '';
+          try {
+            const rawErr = await res.text();
+            const parsedErr = JSON.parse(rawErr);
+            errDetail = parsedErr.message || parsedErr.hint || rawErr.slice(0, 180);
+          } catch (e) {}
+          updateRotaSyncBadge(`🔴 Erro Supabase (HTTP ${res.status})`, 'bg-red-100 text-red-900');
+          if (showToast) {
+            const dica = (res.status === 401 || res.status === 403)
+              ? 'Execute os comandos GRANT + NOTIFY pgrst no SQL Editor do Supabase e confira se a chave Publishable está correta.'
+              : 'Rode o comando "notify pgrst, \'reload schema\';" (ou o SQL completo) no SQL Editor do Supabase.';
+            alert(`Erro ao sincronizar app_visit_logs (HTTP ${res.status}).\n\nDetalhe: ${errDetail || 'Sem detalhe retornado'}\n\nComo corrigir: ${dica}`);
+          }
         }
       } catch (e) {
         updateRotaSyncBadge('🟡 Offline (Salvo no aparelho)', 'bg-amber-100 text-amber-950');
@@ -7440,7 +7451,11 @@ alter table public.app_visit_logs add column if not exists ruptura_gondola text;
 alter table public.app_visit_logs enable row level security;
 create policy "Permitir insert anon visits" on public.app_visit_logs for insert to anon with check (true);
 create policy "Permitir update anon visits" on public.app_visit_logs for update to anon using (true) with check (true);
-create policy "Permitir select anon visits" on public.app_visit_logs for select to anon using (true);`;
+create policy "Permitir select anon visits" on public.app_visit_logs for select to anon using (true);
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.app_visit_logs to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+notify pgrst, 'reload schema';`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(sql).then(() => alert('SQL da tabela app_visit_logs copiado! Cole no SQL Editor do Supabase e clique em Run.'));
       } else {
@@ -10558,8 +10573,10 @@ create policy "Permitir select anon visits" on public.app_visit_logs for select 
       try {
         saved = JSON.parse(localStorage.getItem('cg_supabase_cfg_v1') || '{}');
       } catch (e) {}
-      const url = (saved.url || SUPABASE_DEFAULT_URL || '').trim().replace(/\/+$/, '');
-      const anonKey = (saved.anonKey || SUPABASE_DEFAULT_ANON_KEY || '').trim();
+      // Ignora chaves antigas ou incompletas salvas antes da v65 para garantir a Publishable Key embutida
+      const hasValidSaved = saved && saved.cfgVersion === 'v65' && saved.anonKey && String(saved.anonKey).trim().length > 20;
+      const url = ((hasValidSaved && saved.url) ? saved.url : SUPABASE_DEFAULT_URL || '').trim().replace(/\/+$/, '');
+      const anonKey = (hasValidSaved ? saved.anonKey : SUPABASE_DEFAULT_ANON_KEY || '').trim();
       return { url, anonKey };
     }
 
@@ -10607,10 +10624,11 @@ create policy "Permitir select anon visits" on public.app_visit_logs for select 
         alert('Preencha a Project URL e a Anon Public Key do Supabase.');
         return;
       }
-      localStorage.setItem('cg_supabase_cfg_v1', JSON.stringify({ url, anonKey }));
+      localStorage.setItem('cg_supabase_cfg_v1', JSON.stringify({ url, anonKey, cfgVersion: 'v65' }));
       syncSupabaseConfigInputs();
       await flushPendingAccessLogs();
       await loadSupabaseAccessLogs();
+      await syncVisitsWithSupabase(false);
     }
 
     function detectDeviceLabel() {
