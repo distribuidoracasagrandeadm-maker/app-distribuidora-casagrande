@@ -360,7 +360,7 @@
             <div>
               <div class="flex items-center gap-1.5">
                 <h3 class="text-base font-black text-cg_dark">Rotas de Visita &amp; Campo</h3>
-                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">v69</span>
+                <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">v71</span>
               </div>
               <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Roteiro fixo (20d), Mapa Próximo a Mim (215 clientes ativos/inativos), roteiro manual, check-in/out GPS e fotos PDV.</p>
             </div>
@@ -497,7 +497,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 69</p>
+          <p id="app-version-label">Versão 71</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -3955,7 +3955,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '69';
+    const APP_VERSION = '71';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -6354,19 +6354,56 @@
       return RUPTURA_CATS.some(c => rup[c.key] === 'RUPTURA' || rup[c.key] === 'BAIXO');
     }
 
+    function getPrimarySellerName(visitsList = []) {
+      // Identifica o vendedor em campo (prioriza registros de vendedores reais; padrão Raul)
+      const sellerNames = [];
+      (visitsList || []).forEach(v => {
+        const usr = String(v.usuario || '').toLowerCase();
+        if (usr && usr !== 'admin' && usr !== 'gerencia') {
+          const fn = String(v.vendedor_nome || v.usuario || '').trim().split(' ')[0];
+          if (fn && !sellerNames.includes(fn)) sellerNames.push(fn);
+        }
+      });
+      if (sellerNames.length === 1) return sellerNames[0];
+      if (sellerNames.length > 1) return sellerNames.join(' e ');
+      try {
+        const vendUser = (typeof getUsers === 'function') ? getUsers().find(u => u.role !== 'gerencia') : null;
+        if (vendUser) return String(vendUser.nome || vendUser.user || 'Raul').trim().split(' ')[0];
+      } catch (e) {}
+      return 'Raul';
+    }
+
     function getTodayVisitsSummaryForUser() {
       const todayIso = getTodayIsoBR();
+      const isGer = isGerenciaUser();
       const allToday = getVisitLogs().filter(v => v.data_iso === todayIso);
-      const scoped = (currentUser && currentUser.role !== 'gerencia')
-        ? allToday.filter(v => String(v.usuario || '').toLowerCase() === String(currentUser.user || '').toLowerCase())
-        : allToday;
+      let scoped = allToday;
+      if (currentUser && !isGer) {
+        scoped = allToday.filter(v => String(v.usuario || '').toLowerCase() === String(currentUser.user || '').toLowerCase());
+      } else if (isGer) {
+        // Para a gerência, foca nas visitas feitas pelos vendedores em campo (ex: Raul)
+        const sellerOnly = allToday.filter(v => {
+          const u = String(v.usuario || '').toLowerCase();
+          return u !== 'admin' && u !== 'gerencia';
+        });
+        scoped = sellerOnly.length > 0 ? sellerOnly : allToday;
+      }
+
       const emAbertoList = scoped.filter(v => !v.hora_checkout);
       const vendasHoje = scoped.filter(v => v.resultado === 'Vendeu').length;
+      const valorVendidoHoje = scoped.reduce((s, v) => s + (v.resultado === 'Vendeu' ? Number(v.valor_pedido || 0) : 0), 0);
+      const fotosCount = scoped.reduce((s, v) => s + (v.foto_pdv ? 1 : 0) + (v.foto_concorrencia ? 1 : 0), 0);
       const rupturasCount = scoped.filter(v => visitHasRuptureOrLow(v)).length;
+      const sellerName = getPrimarySellerName(scoped);
+
       return {
         todayIso,
+        isGerencia: isGer,
+        sellerName,
         totalHoje: scoped.length,
         vendasHoje,
+        valorVendidoHoje,
+        fotosCount,
         finalizadas: scoped.length - emAbertoList.length,
         emAbertoList,
         emAbertoCount: emAbertoList.length,
@@ -6627,6 +6664,7 @@
       if (activeRotaSubTab === 'mapa') renderMapModule(false);
           if (isGerenciaUser()) renderVisitAudit();
           renderAdminVisitsSummary();
+          if (typeof updateDailyAlertBannerUI === 'function') updateDailyAlertBannerUI();
           if (showToast) alert('✅ Histórico de visitas sincronizado com sucesso!');
         } else {
           let errDetail = '';
@@ -6645,6 +6683,10 @@
         }
       } catch (e) {
         updateRotaSyncBadge('🟡 Offline (Salvo no aparelho)', 'bg-amber-100 text-amber-950');
+        // 3. Sincroniza correções de geolocalização de clientes (app_client_geo)
+        if (typeof syncClientGeoWithSupabase === 'function') {
+          syncClientGeoWithSupabase();
+        }
       } finally {
         visitSyncInFlight = false;
       }
@@ -6814,7 +6856,16 @@
 
         const badge = r.curva === 'Curva A' ? 'bg-cg_gold text-cg_dark' : 'bg-stone-200 text-stone-700';
         const qTag = r.freq.includes('Quinzenal') ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-cg_rust text-white text-[10px] font-bold">2x/mês</span>' : '';
-        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.cliente + ' ' + r.endereco + ' ' + r.cidade)}`;
+        const rNormKey = normVisitName(r.cliente);
+        const rGeoOv = (typeof getGeoCache === 'function') ? getGeoCache()[rNormKey] : null;
+        const rSafeKey = rNormKey.replace(/'/g, "\\'");
+        const effEndereco = (rGeoOv && rGeoOv.endereco) ? rGeoOv.endereco : (r.endereco || 'Endereço na base');
+        const effBairro = (rGeoOv && rGeoOv.bairro) ? rGeoOv.bairro : r.bairro;
+        const effCidade = (rGeoOv && rGeoOv.cidade) ? rGeoOv.cidade : r.cidade;
+        const hasGeoFix = Boolean(rGeoOv && rGeoOv.lat && rGeoOv.lng);
+        const mapUrl = hasGeoFix
+          ? `https://www.google.com/maps/dir/?api=1&destination=${rGeoOv.lat},${rGeoOv.lng}`
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.cliente + ' ' + effEndereco + ' ' + effCidade)}`;
 
         let statusStrip = '';
         if (activeVisit) {
@@ -6863,17 +6914,22 @@
                   <span class="px-2 py-0.5 rounded text-[10px] font-black ${badge}">${r.curva}</span>${qTag}
                 </div>
               </div>
-              <p class="text-xs text-stone-600 mt-1">📍 ${escHtml(r.endereco || 'Endereço na base')} — ${escHtml(r.bairro)} (${escHtml(r.cidade)})</p>
+              <p class="text-xs text-stone-600 mt-1">📍 ${escHtml(effEndereco)} — ${escHtml(effBairro)} (${escHtml(effCidade)})${hasGeoFix ? ' <span class="inline-block px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-black ml-1">✓ GPS salvo</span>' : ''}</p>
               <p class="text-xs text-stone-500 mt-0.5">💰 Histórico: <strong>${fmtBRL(r.fat)}</strong> ${r.telefone ? '• 📞 ' + escHtml(r.telefone) : ''}</p>
               ${statusStrip}
             </div>
 
             <div class="mt-3 pt-2.5 border-t border-stone-200 flex flex-wrap items-center justify-between gap-1.5">
-              <a href="${mapUrl}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-cg_dark font-bold text-xs">🗺️ GPS</a>
-              <button type="button" onclick="openSimForClient(${r._idx})" class="px-2.5 py-1.5 rounded-lg bg-cg_rust hover:opacity-95 text-white font-bold text-xs shadow-sm">🛒 Pedido</button>
-              <button type="button" onclick="openVisitCheckinModal(${r._idx}, '${todayMatch ? todayMatch.visit_uid : ''}')" class="px-3 py-1.5 rounded-lg font-extrabold text-xs shadow-sm transition ${btnCheckClass}">
-                ${btnCheckText}
-              </button>
+              <div class="flex items-center gap-1">
+                <a href="${mapUrl}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-cg_dark font-bold text-xs">🗺️ Ir</a>
+                <button type="button" onclick="openClientGeoModal('${rSafeKey}')" class="px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-bold text-[11px]" title="Corrigir geolocalização ou endereço deste cliente">📌 Local</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openSimForClient(${r._idx})" class="px-2.5 py-1.5 rounded-lg bg-cg_rust hover:opacity-95 text-white font-bold text-xs shadow-sm">🛒 Pedido</button>
+                <button type="button" onclick="openVisitCheckinModal(${r._idx}, '${todayMatch ? todayMatch.visit_uid : ''}')" class="px-3 py-1.5 rounded-lg font-extrabold text-xs shadow-sm transition ${btnCheckClass}">
+                  ${btnCheckText}
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -7137,13 +7193,29 @@
     function renderVisitPhotoPreview(type, dataUrl) {
       const imgEl = document.getElementById('vis-prev-' + type);
       const wrapEl = document.getElementById('vis-prev-wrap-' + type);
+      const badgeEl = document.getElementById('vis-photo-badge-' + type);
+      const cardEl = document.getElementById('vis-card-photo-' + type);
       if (!imgEl || !wrapEl) return;
       if (dataUrl) {
         imgEl.src = dataUrl;
         wrapEl.classList.remove('hidden');
+        if (badgeEl) {
+          badgeEl.textContent = '✅ Foto OK';
+          badgeEl.className = 'px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black';
+        }
+        if (cardEl) {
+          cardEl.className = 'p-2.5 rounded-xl bg-emerald-50/40 border-2 border-emerald-400 space-y-2 transition';
+        }
       } else {
         imgEl.src = '';
         wrapEl.classList.add('hidden');
+        if (badgeEl) {
+          badgeEl.textContent = '⚠️ Obrigatória';
+          badgeEl.className = 'px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-black';
+        }
+        if (cardEl) {
+          cardEl.className = 'p-2.5 rounded-xl bg-white border-2 border-amber-300 space-y-2 transition';
+        }
       }
     }
 
@@ -7207,6 +7279,26 @@
       if (finalizeCheckout && missingRup.length > 0) {
         alert(`Preencha o Checklist Obrigatório de Gôndola (${missingRup.join(', ')}) antes de finalizar a visita.`);
         return;
+      }
+
+      // Obrigatoriedade das 2 fotos (Gôndola/PDV + Pesquisa de Preço) para concluir a visita
+      if (finalizeCheckout) {
+        const missingPhotos = [];
+        if (!tempPhotoPdv) {
+          missingPhotos.push('Foto da Gôndola / PDV');
+          const cPdv = document.getElementById('vis-card-photo-pdv');
+          if (cPdv) cPdv.className = 'p-2.5 rounded-xl bg-red-50 border-2 border-red-500 space-y-2 transition';
+        }
+        if (!tempPhotoConc) {
+          missingPhotos.push('Foto de Pesquisa de Preço / Concorrência');
+          const cConc = document.getElementById('vis-card-photo-conc');
+          if (cConc) cConc.className = 'p-2.5 rounded-xl bg-red-50 border-2 border-red-500 space-y-2 transition';
+        }
+        if (missingPhotos.length > 0) {
+          document.getElementById('vis-photos-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          alert(`📸 Fotos obrigatórias pendentes!\n\nPara finalizar a visita, você precisa tirar:\n• ${missingPhotos.join('\n• ')}`);
+          return;
+        }
       }
 
       const durMin = hOut ? calcMinutesBetween(hIn, hOut) : 0;
@@ -7708,7 +7800,8 @@
 
       const homePill = document.getElementById('home-audit-live-pill');
       if (homePill) {
-        homePill.textContent = `🗺️ Visitas hoje: ${hoje.length}${openToday > 0 ? ' (' + openToday + ' aberta)' : ''} • 7 dias: ${d7.length}`;
+        const sName = getPrimarySellerName(hoje);
+        homePill.textContent = `🗺️ ${sName} hoje: ${hoje.length}${openToday > 0 ? ' (' + openToday + ' aberta)' : ''} • 7 dias: ${d7.length}`;
       }
 
       const elHoje = document.getElementById('adm-vis-hoje');
@@ -7860,6 +7953,27 @@ create policy "Permitir select anon visits" on public.app_visit_logs for select 
 grant usage on schema public to anon, authenticated;
 grant select, insert, update on public.app_visit_logs to anon, authenticated;
 grant usage, select on all sequences in schema public to anon, authenticated;
+create table if not exists public.app_client_geo (
+  cliente_key text primary key,
+  cliente_nome text not null,
+  lat double precision not null,
+  lng double precision not null,
+  endereco text,
+  bairro text,
+  cidade text,
+  fonte text,
+  atualizado_por text,
+  atualizado_em text,
+  updated_at timestamptz default now()
+);
+alter table public.app_client_geo enable row level security;
+drop policy if exists "Permitir insert anon geo" on public.app_client_geo;
+drop policy if exists "Permitir update anon geo" on public.app_client_geo;
+drop policy if exists "Permitir select anon geo" on public.app_client_geo;
+create policy "Permitir insert anon geo" on public.app_client_geo for insert to anon with check (true);
+create policy "Permitir update anon geo" on public.app_client_geo for update to anon using (true) with check (true);
+create policy "Permitir select anon geo" on public.app_client_geo for select to anon using (true);
+grant select, insert, update on public.app_client_geo to anon, authenticated;
 notify pgrst, 'reload schema';`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(sql).then(() => alert('SQL da tabela app_visit_logs copiado! Cole no SQL Editor do Supabase e clique em Run.'));
@@ -8070,12 +8184,140 @@ notify pgrst, 'reload schema';`;
       }
     }
 
-    function saveGeoCacheEntry(normName, lat, lng, source) {
+    const PENDING_GEO_STORAGE_KEY = 'cg_pending_geo_v1';
+    let cgGeoSyncInFlight = false;
+    let cgGeoEditModalMap = null;
+    let cgGeoEditModalMarker = null;
+    let cgGeoEditCurrentKey = '';
+    let cgGeoEditCurrentSource = 'GPS_MANUAL';
+
+    function saveGeoCacheEntry(normName, lat, lng, source, extra = {}) {
       const cache = getGeoCache();
-      cache[normName] = { lat: Number(lat), lng: Number(lng), source: source || 'OSM_RUA', ts: Date.now() };
+      const prev = cache[normName] || {};
+      cache[normName] = {
+        ...prev,
+        lat: Number(lat),
+        lng: Number(lng),
+        source: source || 'OSM_RUA',
+        endereco: extra.endereco !== undefined ? String(extra.endereco || '').trim() : (prev.endereco || ''),
+        bairro: extra.bairro !== undefined ? String(extra.bairro || '').trim() : (prev.bairro || ''),
+        cidade: extra.cidade !== undefined ? String(extra.cidade || '').trim() : (prev.cidade || ''),
+        cliente_nome: extra.cliente_nome || prev.cliente_nome || normName,
+        atualizado_por: extra.atualizado_por || prev.atualizado_por || (currentUser ? (currentUser.nome || currentUser.user) : 'Vendedor'),
+        atualizado_em: extra.atualizado_em || prev.atualizado_em || (typeof getBrasiliaTimeInfo === 'function' ? `${getBrasiliaTimeInfo().dataBr} ${getBrasiliaTimeInfo().horaBr.slice(0,5)}` : new Date().toLocaleString('pt-BR')),
+        ts: Date.now()
+      };
       try {
         localStorage.setItem(GEO_CACHE_STORAGE_KEY, JSON.stringify(cache));
       } catch (e) {}
+      return cache[normName];
+    }
+
+    function getPendingGeoQueue() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(PENDING_GEO_STORAGE_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function savePendingGeoQueue(arr) {
+      try {
+        localStorage.setItem(PENDING_GEO_STORAGE_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    async function pushSingleClientGeoToSupabase(cfg, rec) {
+      const payload = {
+        cliente_key: rec.cliente_key,
+        cliente_nome: rec.cliente_nome || rec.cliente_key,
+        lat: Number(rec.lat),
+        lng: Number(rec.lng),
+        endereco: rec.endereco || '',
+        bairro: rec.bairro || '',
+        cidade: rec.cidade || '',
+        fonte: rec.source || 'GPS_MANUAL',
+        atualizado_por: rec.atualizado_por || '',
+        atualizado_em: rec.atualizado_em || '',
+        updated_at: new Date().toISOString()
+      };
+      const res = await fetch(`${cfg.url}/rest/v1/app_client_geo?on_conflict=cliente_key`, {
+        method: 'POST',
+        headers: getSupabaseAuthHeaders(cfg.anonKey, {
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        }),
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    }
+
+    async function syncClientGeoWithSupabase() {
+      if (cgGeoSyncInFlight) return false;
+      const cfg = (typeof getSupabaseConfig === 'function') ? getSupabaseConfig() : { url: '', anonKey: '' };
+      if (!cfg.url || !cfg.anonKey) return false;
+      cgGeoSyncInFlight = true;
+      try {
+        // 1. Envia fila local pendente de correções de geolocalização
+        const queue = getPendingGeoQueue();
+        if (queue.length > 0) {
+          const remaining = [];
+          for (const item of queue) {
+            try {
+              const ok = await pushSingleClientGeoToSupabase(cfg, item);
+              if (!ok) remaining.push(item);
+            } catch (e) {
+              remaining.push(item);
+            }
+          }
+          savePendingGeoQueue(remaining);
+        }
+
+        // 2. Baixa todas as correções de geolocalização salvas na nuvem
+        const res = await fetch(`${cfg.url}/rest/v1/app_client_geo?select=*&limit=500`, {
+          headers: getSupabaseAuthHeaders(cfg.anonKey)
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            const cache = getGeoCache();
+            let changed = false;
+            rows.forEach(r => {
+              const k = normVisitName(r.cliente_key || r.cliente_nome);
+              if (!k || r.lat == null || r.lng == null) return;
+              const remoteTs = r.updated_at ? new Date(r.updated_at).getTime() : Date.now();
+              const local = cache[k];
+              if (!local || !local.ts || remoteTs >= local.ts || local.source === 'OSM_RUA') {
+                cache[k] = {
+                  lat: Number(r.lat),
+                  lng: Number(r.lng),
+                  source: r.fonte || 'GPS_MANUAL',
+                  endereco: r.endereco || (local ? local.endereco : '') || '',
+                  bairro: r.bairro || (local ? local.bairro : '') || '',
+                  cidade: r.cidade || (local ? local.cidade : '') || '',
+                  cliente_nome: r.cliente_nome || k,
+                  atualizado_por: r.atualizado_por || '',
+                  atualizado_em: r.atualizado_em || '',
+                  ts: remoteTs
+                };
+                changed = true;
+              }
+            });
+            if (changed) {
+              try { localStorage.setItem(GEO_CACHE_STORAGE_KEY, JSON.stringify(cache)); } catch (e) {}
+              renderRota();
+              if (activeRotaSubTab === 'mapa') renderMapModule(false);
+            }
+          }
+          return true;
+        }
+        return false;
+      } catch (e) {
+        return false;
+      } finally {
+        cgGeoSyncInFlight = false;
+      }
     }
 
     function getManualRouteNames() {
@@ -8204,21 +8446,28 @@ notify pgrst, 'reload schema';`;
     }
 
     function getResolvedClientCoords(cli, geoCache, visitGpsByName) {
-      // Prioridade 1: GPS real capturado em check-in (Supabase / local) ou fixado manualmente
       const manualGeo = geoCache[cli.key];
-      if (manualGeo && manualGeo.source === 'GPS_MANUAL') {
-        return { lat: manualGeo.lat, lng: manualGeo.lng, source: 'GPS_EXATO', label: '📍 GPS Calibrado' };
+      const isUserEdited = manualGeo && manualGeo.lat && manualGeo.lng &&
+        ['GPS_MANUAL', 'MAPA_AJUSTADO', 'ENDERECO_CORRIGIDO', 'LINK_MAPS'].includes(manualGeo.source);
+
+      // Prioridade 1: Correção manual/GPS salva pelo vendedor ou gerência (local + Supabase)
+      if (isUserEdited) {
+        const lbl = manualGeo.source === 'MAPA_AJUSTADO' ? '📌 Pino Ajustado'
+          : (manualGeo.source === 'LINK_MAPS' ? '📌 Maps Calibrado'
+            : (manualGeo.source === 'ENDERECO_CORRIGIDO' ? '📌 Endereço Corrigido' : '📍 GPS Calibrado'));
+        return { lat: Number(manualGeo.lat), lng: Number(manualGeo.lng), source: 'GPS_EXATO', label: lbl, override: manualGeo };
       }
+      // Prioridade 2: GPS real capturado em check-in
       const visitGps = visitGpsByName.get(cli.key);
       if (visitGps) {
-        return { lat: visitGps.lat, lng: visitGps.lng, source: 'GPS_EXATO', label: '📍 GPS Exato (Check-in)' };
+        return { lat: visitGps.lat, lng: visitGps.lng, source: 'GPS_EXATO', label: '📍 GPS Exato (Check-in)', override: manualGeo || null };
       }
-      // Prioridade 2: Endereço resolvido via OpenStreetMap Nominatim
+      // Prioridade 3: Endereço resolvido via OpenStreetMap Nominatim
       if (manualGeo && manualGeo.lat && manualGeo.lng) {
-        return { lat: manualGeo.lat, lng: manualGeo.lng, source: 'OSM_RUA', label: '🎯 Endereço OSM' };
+        return { lat: Number(manualGeo.lat), lng: Number(manualGeo.lng), source: 'OSM_RUA', label: '🎯 Endereço OSM', override: manualGeo };
       }
-      // Prioridade 3: Coordenada embutida do bairro/cidade
-      return { lat: cli.baseLat, lng: cli.baseLng, source: 'BAIRRO_APROX', label: cli.bairro ? '🗺️ Bairro aprox.' : '🗺️ Cidade aprox.' };
+      // Prioridade 4: Coordenada embutida do bairro/cidade
+      return { lat: cli.baseLat, lng: cli.baseLng, source: 'BAIRRO_APROX', label: cli.bairro ? '🗺️ Bairro aprox.' : '🗺️ Cidade aprox.', override: null };
     }
 
     function initMapModuleOnce() {
@@ -8298,27 +8547,313 @@ notify pgrst, 'reload schema';`;
     }
 
     function calibrateClientToCurrentGps(clientKey) {
-      const doSave = (lat, lng) => {
-        saveGeoCacheEntry(clientKey, lat, lng, 'GPS_MANUAL');
-        renderMapModule(false);
-        alert('✅ Pino do cliente calibrado para a sua localização GPS atual!');
-      };
-      if (cgUserCoords) {
-        doSave(cgUserCoords.lat, cgUserCoords.lng);
+      openClientGeoModal(clientKey);
+    }
+
+    function updateGeoModalPinVisual(lat, lng, panMap = true) {
+      const nLat = Number(Number(lat).toFixed(6));
+      const nLng = Number(Number(lng).toFixed(6));
+      if (isNaN(nLat) || isNaN(nLng)) return;
+      const latEl = document.getElementById('geo-inp-lat');
+      const lngEl = document.getElementById('geo-inp-lng');
+      const pillEl = document.getElementById('geo-edit-coords-pill');
+      if (latEl) latEl.value = nLat;
+      if (lngEl) lngEl.value = nLng;
+      if (pillEl) pillEl.textContent = `${nLat}, ${nLng}`;
+      if (cgGeoEditModalMarker) {
+        cgGeoEditModalMarker.setLatLng([nLat, nLng]);
+      }
+      if (panMap && cgGeoEditModalMap) {
+        cgGeoEditModalMap.setView([nLat, nLng], Math.max(cgGeoEditModalMap.getZoom(), 16), { animate: true });
+      }
+    }
+
+    function openClientGeoModal(clientKey) {
+      if (!cgMapClientsCache) cgMapClientsCache = buildMapClientsCatalog();
+      const enriched = getEnrichedMapClients();
+      let cli = enriched.find(c => c.key === clientKey);
+      if (!cli) {
+        const k = normVisitName(clientKey);
+        cli = enriched.find(c => c.key === k);
+      }
+      if (!cli) {
+        alert('Cliente não encontrado na base de geolocalização.');
         return;
       }
+
+      cgGeoEditCurrentKey = cli.key;
+      cgGeoEditCurrentSource = (cli.geoOverride && cli.geoOverride.source) ? cli.geoOverride.source : 'MAPA_AJUSTADO';
+
+      document.getElementById('geo-edit-client-name').textContent = cli.nome;
+      document.getElementById('geo-edit-client-meta').textContent = `${cli.cidade} • ${cli.curva} • Atual: ${cli.coordLabel}`;
+      document.getElementById('geo-inp-endereco').value = cli.endereco || '';
+      document.getElementById('geo-inp-bairro').value = cli.bairro || '';
+      document.getElementById('geo-inp-cidade').value = cli.cidade || '';
+      document.getElementById('geo-inp-paste').value = '';
+      document.getElementById('geo-edit-gps-feedback').textContent = 'Toque em "Usar Meu GPS Atual", busque o endereço ou arraste o pino no mapa abaixo.';
+
+      const auditEl = document.getElementById('geo-edit-audit-info');
+      const resetBtn = document.getElementById('btn-geo-reset');
+      if (cli.geoOverride && cli.geoOverride.atualizado_por) {
+        auditEl.textContent = `✓ Última correção salva por ${cli.geoOverride.atualizado_por}${cli.geoOverride.atualizado_em ? ' em ' + cli.geoOverride.atualizado_em : ''}.`;
+        auditEl.classList.remove('hidden');
+        if (resetBtn) resetBtn.classList.remove('hidden');
+      } else {
+        auditEl.classList.add('hidden');
+        if (resetBtn) resetBtn.classList.toggle('hidden', !cli.geoOverride);
+      }
+
+      document.getElementById('client-geo-edit-modal').classList.remove('hidden');
+
+      setTimeout(() => {
+        const mapBox = document.getElementById('geo-edit-mini-map');
+        if (typeof L !== 'undefined' && mapBox) {
+          if (!cgGeoEditModalMap) {
+            cgGeoEditModalMap = L.map('geo-edit-mini-map', { zoomControl: true }).setView([cli.lat, cli.lng], 16);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              attribution: '&copy; OpenStreetMap'
+            }).addTo(cgGeoEditModalMap);
+
+            cgGeoEditModalMarker = L.marker([cli.lat, cli.lng], { draggable: true }).addTo(cgGeoEditModalMap);
+            cgGeoEditModalMarker.on('dragend', () => {
+              const p = cgGeoEditModalMarker.getLatLng();
+              cgGeoEditCurrentSource = 'MAPA_AJUSTADO';
+              updateGeoModalPinVisual(p.lat, p.lng, false);
+              const fb = document.getElementById('geo-edit-gps-feedback');
+              if (fb) fb.textContent = '📌 Pino movido manualmente no mapa! Clique em "Salvar Alteração" para gravar.';
+            });
+
+            cgGeoEditModalMap.on('click', (ev) => {
+              cgGeoEditCurrentSource = 'MAPA_AJUSTADO';
+              updateGeoModalPinVisual(ev.latlng.lat, ev.latlng.lng, false);
+              const fb = document.getElementById('geo-edit-gps-feedback');
+              if (fb) fb.textContent = '📌 Novo ponto marcado no mapa! Clique em "Salvar Alteração" para gravar.';
+            });
+          } else {
+            cgGeoEditModalMap.invalidateSize();
+          }
+          updateGeoModalPinVisual(cli.lat, cli.lng, true);
+          setTimeout(() => { if (cgGeoEditModalMap) cgGeoEditModalMap.invalidateSize(); }, 180);
+        } else {
+          updateGeoModalPinVisual(cli.lat, cli.lng, false);
+        }
+      }, 60);
+    }
+
+    function closeClientGeoModal() {
+      document.getElementById('client-geo-edit-modal').classList.add('hidden');
+    }
+
+    function onGeoManualLatLngInput() {
+      const lat = parseFloat(document.getElementById('geo-inp-lat')?.value);
+      const lng = parseFloat(document.getElementById('geo-inp-lng')?.value);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        cgGeoEditCurrentSource = 'LINK_MAPS';
+        updateGeoModalPinVisual(lat, lng, true);
+      }
+    }
+
+    function captureGpsInGeoModal() {
       if (!('geolocation' in navigator)) {
-        alert('GPS indisponível neste aparelho.');
+        alert('Geolocalização não suportada neste aparelho.');
         return;
       }
+      const btn = document.getElementById('btn-geo-capture-gps');
+      const fb = document.getElementById('geo-edit-gps-feedback');
+      if (btn) btn.disabled = true;
+      if (fb) fb.textContent = '⏳ Obtendo GPS de alta precisão do seu celular...';
+
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          cgUserCoords = { lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)), accuracy: Math.round(pos.coords.accuracy || 0) };
-          doSave(cgUserCoords.lat, cgUserCoords.lng);
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          const acc = Math.round(pos.coords.accuracy || 0);
+          cgUserCoords = { lat, lng, accuracy: acc };
+          cgGeoEditCurrentSource = 'GPS_MANUAL';
+          updateGeoModalPinVisual(lat, lng, true);
+          if (fb) fb.textContent = `🟢 GPS capturado com precisão de ±${acc}m! Clique em "Salvar Alteração" abaixo para confirmar.`;
+          if (btn) btn.disabled = false;
         },
-        () => alert('Libere o GPS do celular para calibrar o pino deste cliente.'),
-        { enableHighAccuracy: true, timeout: 9000 }
+        () => {
+          if (fb) fb.textContent = '⚠️ Não foi possível obter o GPS. Libere a permissão de localização ou arraste o pino manualmente no mapa.';
+          if (btn) btn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
       );
+    }
+
+    async function geocodeAddressInGeoModal() {
+      const end = (document.getElementById('geo-inp-endereco')?.value || '').trim();
+      const bai = (document.getElementById('geo-inp-bairro')?.value || '').trim();
+      const cid = (document.getElementById('geo-inp-cidade')?.value || '').trim();
+      if (!end && !bai && !cid) {
+        alert('Informe pelo menos a rua ou bairro e cidade para buscar no mapa.');
+        return;
+      }
+      const btn = document.getElementById('btn-geo-search-addr');
+      const fb = document.getElementById('geo-edit-gps-feedback');
+      if (btn) btn.disabled = true;
+      if (fb) fb.textContent = '🔍 Buscando endereço no mapa...';
+      try {
+        const q = [end, bai, cid, 'São Paulo', 'Brasil'].filter(Boolean).join(', ');
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(q)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            cgGeoEditCurrentSource = 'ENDERECO_CORRIGIDO';
+            updateGeoModalPinVisual(parseFloat(data[0].lat), parseFloat(data[0].lon), true);
+            if (fb) fb.textContent = '🎯 Endereço encontrado no mapa! Confira o pino (você pode arrastar se precisar) e clique em "Salvar Alteração".';
+          } else {
+            if (fb) fb.textContent = '⚠️ Endereço exato não localizado no OpenStreetMap. Tente tirar o número ou arraste o pino direto no mapa.';
+          }
+        }
+      } catch (e) {
+        if (fb) fb.textContent = '⚠️ Sem conexão para buscar endereço. Use o GPS atual ou arraste o pino no mapa.';
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function parseLatLngFromText(raw) {
+      const txt = String(raw || '').trim();
+      if (!txt) return null;
+      // Padrões comuns do Google Maps: @-22.8935,-47.2245 ou q=-22.8935,-47.2245 ou !3d-22.8935!4d-47.2245 ou par direto "-22.89, -47.22"
+      const m3d = txt.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+      if (m3d) return { lat: parseFloat(m3d[1]), lng: parseFloat(m3d[2]) };
+      const mAt = txt.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);
+      if (mAt) return { lat: parseFloat(mAt[1]), lng: parseFloat(mAt[2]) };
+      const mPair = txt.match(/(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/);
+      if (mPair) {
+        const lat = parseFloat(mPair[1]);
+        const lng = parseFloat(mPair[2]);
+        if (lat >= -35 && lat <= 6 && lng >= -75 && lng <= -30) return { lat, lng };
+      }
+      return null;
+    }
+
+    function applyPastedCoordsInGeoModal() {
+      const raw = document.getElementById('geo-inp-paste')?.value || '';
+      const parsed = parseLatLngFromText(raw);
+      if (!parsed) {
+        alert('Não encontrei latitude/longitude válidas nesse texto. Cole coordenadas como "-22.8935, -47.2245" ou um link completo do Google Maps (que contenha @lat,lng).');
+        return;
+      }
+      cgGeoEditCurrentSource = 'LINK_MAPS';
+      updateGeoModalPinVisual(parsed.lat, parsed.lng, true);
+      const fb = document.getElementById('geo-edit-gps-feedback');
+      if (fb) fb.textContent = `📌 Coordenadas extraídas (${parsed.lat.toFixed(6)}, ${parsed.lng.toFixed(6)})! Clique em "Salvar Alteração" para gravar.`;
+    }
+
+    async function saveClientGeoModal() {
+      if (!cgGeoEditCurrentKey) return;
+      const lat = parseFloat(document.getElementById('geo-inp-lat')?.value);
+      const lng = parseFloat(document.getElementById('geo-inp-lng')?.value);
+      if (isNaN(lat) || isNaN(lng) || lat < -35 || lat > 6 || lng < -75 || lng > -30) {
+        alert('Coordenadas inválidas. Capture o GPS, busque o endereço ou marque o ponto no mapa.');
+        return;
+      }
+
+      const end = (document.getElementById('geo-inp-endereco')?.value || '').trim();
+      const bai = (document.getElementById('geo-inp-bairro')?.value || '').trim();
+      const cid = (document.getElementById('geo-inp-cidade')?.value || '').trim();
+      const nome = document.getElementById('geo-edit-client-name')?.textContent || cgGeoEditCurrentKey;
+      const userLabel = currentUser ? (currentUser.nome || currentUser.user) : 'Vendedor';
+      const nowInfo = (typeof getBrasiliaTimeInfo === 'function') ? getBrasiliaTimeInfo() : { dataBr: new Date().toLocaleDateString('pt-BR'), horaBr: '00:00:00' };
+      const whenStr = `${nowInfo.dataBr} ${nowInfo.horaBr.slice(0, 5)}`;
+
+      const saveBtn = document.getElementById('btn-geo-save');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ Salvando...'; }
+
+      const saved = saveGeoCacheEntry(cgGeoEditCurrentKey, lat, lng, cgGeoEditCurrentSource || 'GPS_MANUAL', {
+        cliente_nome: nome,
+        endereco: end,
+        bairro: bai,
+        cidade: cid,
+        atualizado_por: userLabel,
+        atualizado_em: whenStr
+      });
+
+      const queueItem = { cliente_key: cgGeoEditCurrentKey, ...saved };
+      const pending = getPendingGeoQueue().filter(x => x.cliente_key !== cgGeoEditCurrentKey);
+      pending.push(queueItem);
+      savePendingGeoQueue(pending);
+
+      let syncedCloud = false;
+      const cfg = (typeof getSupabaseConfig === 'function') ? getSupabaseConfig() : { url: '', anonKey: '' };
+      if (cfg.url && cfg.anonKey) {
+        try {
+          syncedCloud = await pushSingleClientGeoToSupabase(cfg, queueItem);
+          if (syncedCloud) {
+            savePendingGeoQueue(getPendingGeoQueue().filter(x => x.cliente_key !== cgGeoEditCurrentKey));
+          }
+        } catch (e) {}
+      }
+
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 Salvar Alteração'; }
+      closeClientGeoModal();
+      renderRota();
+      if (activeRotaSubTab === 'mapa') renderMapModule(false);
+
+      if (syncedCloud) {
+        alert(`✅ Localização de "${nome}" atualizada e salva na nuvem (Supabase) para toda a equipe!`);
+      } else {
+        alert(`✅ Localização de "${nome}" salva neste aparelho! (Será enviada para a nuvem assim que houver conexão / tabela app_client_geo ativa no Supabase.)`);
+      }
+    }
+
+    async function resetClientGeoOverride() {
+      if (!cgGeoEditCurrentKey) return;
+      if (!confirm('Restaurar a localização padrão original da base para este cliente neste aparelho?')) return;
+      const cache = getGeoCache();
+      delete cache[cgGeoEditCurrentKey];
+      try { localStorage.setItem(GEO_CACHE_STORAGE_KEY, JSON.stringify(cache)); } catch (e) {}
+      savePendingGeoQueue(getPendingGeoQueue().filter(x => x.cliente_key !== cgGeoEditCurrentKey));
+      closeClientGeoModal();
+      renderRota();
+      if (activeRotaSubTab === 'mapa') renderMapModule(false);
+    }
+
+    async function saveCurrentVisitGpsAsClientGeo() {
+      if (!currentEditingVisit) return;
+      const cliName = currentEditingVisit.fora_da_rota
+        ? ((document.getElementById('vis-extra-nome')?.value || currentEditingVisit.cliente || '').trim())
+        : (currentEditingVisit.cliente || '').trim();
+      if (!cliName) {
+        alert('Informe ou selecione o cliente antes de salvar a geolocalização.');
+        return;
+      }
+      if (currentEditingVisit.gps_lat === null || currentEditingVisit.gps_lng === null) {
+        alert('Capture o GPS primeiro clicando em "📍 Atualizar GPS".');
+        return;
+      }
+      const key = normVisitName(cliName);
+      const userLabel = currentUser ? (currentUser.nome || currentUser.user) : 'Vendedor';
+      const nowInfo = (typeof getBrasiliaTimeInfo === 'function') ? getBrasiliaTimeInfo() : { dataBr: new Date().toLocaleDateString('pt-BR'), horaBr: '00:00:00' };
+      const saved = saveGeoCacheEntry(key, currentEditingVisit.gps_lat, currentEditingVisit.gps_lng, 'GPS_MANUAL', {
+        cliente_nome: cliName,
+        cidade: currentEditingVisit.cidade || '',
+        atualizado_por: userLabel,
+        atualizado_em: `${nowInfo.dataBr} ${nowInfo.horaBr.slice(0, 5)}`
+      });
+      const queueItem = { cliente_key: key, ...saved };
+      const pending = getPendingGeoQueue().filter(x => x.cliente_key !== key);
+      pending.push(queueItem);
+      savePendingGeoQueue(pending);
+
+      let syncedCloud = false;
+      const cfg = (typeof getSupabaseConfig === 'function') ? getSupabaseConfig() : { url: '', anonKey: '' };
+      if (cfg.url && cfg.anonKey) {
+        try {
+          syncedCloud = await pushSingleClientGeoToSupabase(cfg, queueItem);
+          if (syncedCloud) savePendingGeoQueue(getPendingGeoQueue().filter(x => x.cliente_key !== key));
+        } catch (e) {}
+      }
+      renderRota();
+      if (activeRotaSubTab === 'mapa') renderMapModule(false);
+      alert(syncedCloud
+        ? `✅ GPS oficial de "${cliName}" atualizado e sincronizado na nuvem!`
+        : `✅ GPS oficial de "${cliName}" salvo neste aparelho!`);
     }
 
     function openVisitForAnyClient(clientKey) {
@@ -8434,13 +8969,18 @@ notify pgrst, 'reload schema';`;
 
       return cgMapClientsCache.map(c => {
         const pos = getResolvedClientCoords(c, geoCache, visitGpsByName);
+        const ov = pos.override;
         const distKm = cgUserCoords ? haversineKm(cgUserCoords.lat, cgUserCoords.lng, pos.lat, pos.lng) : null;
         return {
           ...c,
+          endereco: (ov && ov.endereco) ? ov.endereco : c.endereco,
+          bairro: (ov && ov.bairro) ? ov.bairro : c.bairro,
+          cidade: (ov && ov.cidade) ? ov.cidade : c.cidade,
           lat: pos.lat,
           lng: pos.lng,
           coordSource: pos.source,
           coordLabel: pos.label,
+          geoOverride: ov || null,
           distKm: distKm,
           visitedToday: visitedTodaySet.has(c.key)
         };
@@ -8743,7 +9283,7 @@ notify pgrst, 'reload schema';`;
                 <button type="button" onclick="openVisitForAnyClient('${safeKey}')" style="background:#16A34A;color:#fff;border:none;border-radius:7px;padding:4px 7px;font-weight:800;font-size:10px;cursor:pointer;">📍 Check-in</button>
                 <button type="button" onclick="openSimForMapClient('${safeKey}')" style="background:#B04A2D;color:#fff;border:none;border-radius:7px;padding:4px 7px;font-weight:800;font-size:10px;cursor:pointer;">🛒 Pedido</button>
                 <a href="${navUrl}" target="_blank" style="background:#2563EB;color:#fff;text-decoration:none;border-radius:7px;padding:4px 7px;font-weight:800;font-size:10px;">🗺️ Ir</a>
-                <button type="button" onclick="calibrateClientToCurrentGps('${safeKey}')" style="background:#F5F5F4;color:#3E3E3F;border:1px solid #D6D3D1;border-radius:7px;padding:3px 6px;font-weight:700;font-size:10px;cursor:pointer;">📌 Fixar GPS aqui</button>
+                <button type="button" onclick="openClientGeoModal('${safeKey}')" style="background:#EFF6FF;color:#1E3A8A;border:1px solid #BFDBFE;border-radius:7px;padding:4px 7px;font-weight:800;font-size:10px;cursor:pointer;">📌 Corrigir Local</button>
               </div>
             </div>
           `;
@@ -8804,6 +9344,7 @@ notify pgrst, 'reload schema';`;
                 <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-stone-200/70" onclick="event.stopPropagation()">
                   <span class="text-[9px] font-bold text-stone-400">${escHtml(c.coordLabel)}${c.visitedToday ? ' • ✅ Hoje' : ''}</span>
                   <div class="flex items-center gap-1">
+                    <button type="button" onclick="openClientGeoModal('${safeKey}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[10px] font-black" title="Atualizar geolocalização/endereço">📌 Local</button>
                     <button type="button" onclick="toggleClientInManualRoute('${safeKey}')" class="px-2 py-1 rounded-lg text-[10px] font-black ${mOrder ? 'bg-stone-600 text-white' : 'bg-purple-600 hover:bg-purple-700 text-white'}">${mOrder ? '✓ Na Rota' : '+ Rota'}</button>
                     <button type="button" onclick="openVisitForAnyClient('${safeKey}')" class="px-2 py-1 rounded-lg bg-cg_green hover:opacity-95 text-white text-[10px] font-black">📍 Check-in</button>
                   </div>
@@ -8877,6 +9418,7 @@ notify pgrst, 'reload schema';`;
               </div>
               <!-- Controles discretos no canto superior direito -->
               <div class="flex items-center gap-1 shrink-0 bg-stone-50 border border-stone-200/80 rounded-xl p-0.5">
+                <button type="button" onclick="openClientGeoModal('${safeKey}')" class="w-7 h-7 rounded-lg hover:bg-blue-100 text-blue-700 font-black text-xs flex items-center justify-center transition" title="Corrigir localização GPS deste cliente">📌</button>
                 <button type="button" onclick="moveManualRouteStop(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg hover:bg-stone-200 disabled:opacity-30 text-cg_dark font-black text-xs flex items-center justify-center transition" title="Subir na ordem">↑</button>
                 <button type="button" onclick="moveManualRouteStop(${idx}, 1)" ${idx === stops.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg hover:bg-stone-200 disabled:opacity-30 text-cg_dark font-black text-xs flex items-center justify-center transition" title="Descer na ordem">↓</button>
                 <button type="button" onclick="toggleClientInManualRoute('${safeKey}')" class="w-7 h-7 rounded-lg hover:bg-red-100 text-red-600 font-black text-xs flex items-center justify-center transition" title="Remover do roteiro">✕</button>
@@ -14180,6 +14722,7 @@ Boas vendas hoje! 🚀`;
     function updateDailyAlertBannerUI() {
       if (!currentUser) return;
       const info = getBrasiliaTimeInfo();
+      const isGer = isGerenciaUser();
       const firstName = String(currentUser.nome || currentUser.user || '').split(' ')[0];
       const banner = document.getElementById('home-daily-alert-banner');
       const badge = document.getElementById('daily-shift-badge');
@@ -14207,71 +14750,144 @@ Boas vendas hoje! 🚀`;
         }
       }
 
+      const vSum = getTodayVisitsSummaryForUser();
+      const seller = vSum.sellerName || 'Raul';
+      const valStr = vSum.valorVendidoHoje > 0 ? ` (${fmtBRL(vSum.valorVendidoHoje)})` : '';
+      const openNames = vSum.emAbertoList.slice(0, 2).map(v => v.cliente).join(', ');
+      const extraOpenTxt = vSum.emAbertoCount > 2 ? ` e mais ${vSum.emAbertoCount - 2}` : '';
+
       if (info.hour < 12) {
-        // MANHÃ: Boas vendas + números + analisar clientes
-        banner.className = 'card p-4 md:p-5 border-l-4 border-l-cg_gold bg-gradient-to-r from-amber-50/90 via-white to-stone-50 shadow-sm space-y-3';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_gold text-cg_dark';
-        badge.textContent = '🌅 Alerta da Manhã • Boas Vendas';
-        titleEl.textContent = `🌅 Bom dia, ${firstName}! Boas vendas hoje!`;
-        bodyEl.textContent = 'Verifique seus números, acompanhe sua meta do mês e analise seus clientes antes de iniciar as visitas.';
-        actionsEl.innerHTML = `
-          <button type="button" onclick="openMenu('metas')" class="px-3 py-2 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">🎯 Ver Meus Números</button>
-          <button type="button" onclick="openMenu('positivacao')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:opacity-95 text-white font-black text-xs shadow-sm transition">✅ Analisar Clientes</button>
-        `;
-      } else if (info.hour < 17) {
-        // MEIO DO DIA: Motivação de vendas + alerta rápido se houver check-in aberto em loja
-        const vSumMid = getTodayVisitsSummaryForUser();
-        banner.className = 'card p-4 md:p-5 border-l-4 border-l-cg_rust bg-gradient-to-r from-orange-50/90 via-white to-amber-50/40 shadow-sm space-y-3';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_rust text-white';
-        badge.textContent = vSumMid.emAbertoCount > 0
-          ? `🔥 Meio do Dia • ⏱️ ${vSumMid.emAbertoCount} Check-out Pendente`
-          : '🔥 Motivação de Vendas • Meio do Dia';
-        titleEl.textContent = `🔥 Bora acelerar nas vendas, ${firstName}!`;
-        bodyEl.textContent = vSumMid.emAbertoCount > 0
-          ? `${getTodayMiddayMotivation()} (Você tem ${vSumMid.emAbertoCount} visita(s) aberta(s) sem check-out hoje.)`
-          : getTodayMiddayMotivation();
-        actionsEl.innerHTML = `
-          ${vSumMid.emAbertoCount > 0 ? `<button type="button" onclick="openFirstPendingVisitCheckout()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-sm transition">⏱️ Fechar Check-out (${vSumMid.emAbertoCount})</button>` : ''}
-          <button type="button" onclick="openMenu('sim')" class="px-3 py-2 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">🛒 Tirar Pedido</button>
-          <button type="button" onclick="openMenu('curvac')" class="px-3 py-2 rounded-xl bg-blue-600 hover:opacity-95 text-white font-black text-xs shadow-sm transition">📲 Disparo Curva C</button>
-        `;
-      } else {
-        // FIM DO DIA: Resumo de visitas realizadas + Lembrete de fechar check-outs + Check-in de uso/dúvidas
-        const alreadyDone = localStorage.getItem(`cg_eod_checkin_done_${currentUser.user}_${info.isoDate}`) === '1';
-        const vSum = getTodayVisitsSummaryForUser();
-        const hasPendingOut = vSum.emAbertoCount > 0;
-        const openNames = vSum.emAbertoList.slice(0, 2).map(v => v.cliente).join(', ');
-
-        banner.className = hasPendingOut
-          ? 'card p-4 md:p-5 border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50 via-white to-stone-50 shadow-sm space-y-3'
-          : 'card p-4 md:p-5 border-l-4 border-l-cg_green bg-gradient-to-r from-emerald-50/90 via-white to-stone-50 shadow-sm space-y-3';
-        badge.className = hasPendingOut
-          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500 text-white'
-          : 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_green text-white';
-        badge.textContent = hasPendingOut
-          ? `⚠️ Fim de Dia • ${vSum.emAbertoCount} Check-out(s) em Aberto`
-          : (alreadyDone ? '✅ Check-in de Hoje Respondido' : '🌙 Check-in de Fim de Dia');
-
-        titleEl.textContent = hasPendingOut
-          ? `⚠️ ${firstName}, finalize ${vSum.emAbertoCount} check-out(s) aberto(s) antes de encerrar!`
-          : `🌙 E aí, ${firstName}, como foi utilizar a ferramenta hoje?`;
-
-        if (hasPendingOut) {
-          bodyEl.textContent = `Você registrou ${vSum.totalHoje} visita(s) hoje (${vSum.vendasHoje} venda(s)), mas ainda há check-in sem check-out em: ${openNames}${vSum.emAbertoCount > 2 ? ' e mais ' + (vSum.emAbertoCount - 2) : ''}. Feche os check-outs e responda ao check-in do dia.`;
-        } else if (vSum.totalHoje > 0) {
-          bodyEl.textContent = `Resumo de hoje: ${vSum.totalHoje} visita(s) finalizada(s) (${vSum.vendasHoje} venda(s)${vSum.rupturasCount > 0 ? ', ' + vSum.rupturasCount + ' alerta(s) de gôndola' : ''}). ${alreadyDone ? 'Obrigado pelo retorno de hoje!' : 'Utilizou bem a ferramenta? Responda em 10 segundos.'}`;
+        // MANHÃ
+        if (isGer) {
+          banner.className = 'card p-4 md:p-5 border-l-4 border-l-blue-600 bg-gradient-to-r from-blue-50/80 via-white to-stone-50 shadow-sm space-y-3';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-600 text-white';
+          badge.textContent = `🌅 Manhã • Acompanhamento do Vendedor ${seller}`;
+          titleEl.textContent = `🌅 Bom dia! Produtividade em campo do vendedor ${seller}`;
+          bodyEl.textContent = vSum.totalHoje > 0
+            ? `Hoje o seu vendedor ${seller} já registrou ${vSum.totalHoje} visita(s) (${vSum.vendasHoje} venda(s)${valStr}${vSum.emAbertoCount > 0 ? ' • ' + vSum.emAbertoCount + ' em andamento' : ''}). Acompanhe fotos e GPS na Central de Auditoria.`
+            : `Acompanhe o início da rota do seu vendedor ${seller}, revise os clientes prioritários da Matriz RFV e confira as metas do mês.`;
+          actionsEl.innerHTML = `
+            <button type="button" onclick="openMenu('auditoria')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-sm transition">🛡️ Central de Auditoria</button>
+            <button type="button" onclick="openMenu('rfv')" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition">💎 Matriz RFV</button>
+          `;
         } else {
-          bodyEl.textContent = alreadyDone
-            ? 'Obrigado pelo seu retorno de hoje! Se surgir alguma dúvida ou sugestão, você pode atualizar sua resposta a qualquer momento.'
-            : 'Nenhuma visita registrada na rota hoje ainda. Utilizou o aplicativo hoje? Tem alguma dúvida? Responda em 10 segundos.';
+          banner.className = 'card p-4 md:p-5 border-l-4 border-l-cg_gold bg-gradient-to-r from-amber-50/90 via-white to-stone-50 shadow-sm space-y-3';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_gold text-cg_dark';
+          badge.textContent = '🌅 Alerta da Manhã • Boas Vendas';
+          titleEl.textContent = `🌅 Bom dia, ${firstName}! Boas vendas hoje!`;
+          bodyEl.textContent = vSum.totalHoje > 0
+            ? `Você já registrou ${vSum.totalHoje} visita(s) hoje (${vSum.vendasHoje} venda(s)${valStr}). Continue firme na sua rota e lembre-se das 2 fotos obrigatórias em cada loja!`
+            : 'Verifique seus números, acompanhe sua meta do mês e analise seus clientes antes de iniciar as suas visitas.';
+          actionsEl.innerHTML = `
+            <button type="button" onclick="openMenu('rota')" class="px-3 py-2 rounded-xl bg-cg_gold hover:opacity-95 text-cg_dark font-black text-xs shadow-sm transition">🗺️ Minha Rota</button>
+            <button type="button" onclick="openMenu('metas')" class="px-3 py-2 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">🎯 Meus Números</button>
+            <button type="button" onclick="openMenu('positivacao')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:opacity-95 text-white font-black text-xs shadow-sm transition">✅ Clientes</button>
+          `;
         }
+      } else if (info.hour < 17) {
+        // MEIO DO DIA
+        if (isGer) {
+          const hasOpen = vSum.emAbertoCount > 0;
+          banner.className = hasOpen
+            ? 'card p-4 md:p-5 border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50/90 via-white to-stone-50 shadow-sm space-y-3'
+            : 'card p-4 md:p-5 border-l-4 border-l-blue-600 bg-gradient-to-r from-blue-50/80 via-white to-stone-50 shadow-sm space-y-3';
+          badge.className = hasOpen
+            ? 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500 text-white'
+            : 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-600 text-white';
+          badge.textContent = hasOpen
+            ? `📊 Parcial de Campo • ${seller} c/ ${vSum.emAbertoCount} Check-out Aberto`
+            : `📊 Parcial de Campo • Vendedor ${seller}`;
+          titleEl.textContent = vSum.totalHoje > 0
+            ? `📊 Parcial do dia: seu vendedor ${seller} já fez ${vSum.totalHoje} visita(s) hoje`
+            : `📊 Parcial do dia: vendedor ${seller} ainda sem visitas registradas`;
+          bodyEl.textContent = vSum.totalHoje > 0
+            ? `Até agora o seu vendedor ${seller} realizou ${vSum.totalHoje} visita(s) (${vSum.vendasHoje} venda(s)${valStr}, ${vSum.fotosCount} foto(s)${hasOpen ? ' • ' + vSum.emAbertoCount + ' check-out(s) aberto(s) em ' + openNames + extraOpenTxt : ''}${vSum.rupturasCount > 0 ? ' • ' + vSum.rupturasCount + ' alerta(s) de gôndola' : ''}).`
+            : `Até o momento o seu vendedor ${seller} ainda não lançou nenhuma visita no módulo de rotas hoje. Confira os acessos na Central de Auditoria.`;
+          actionsEl.innerHTML = `
+            <button type="button" onclick="openMenu('auditoria')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-sm transition">🛡️ Auditar ${seller}</button>
+            <button type="button" onclick="syncVisitsWithSupabase(true)" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-cg_dark font-black text-xs transition">🔄 Sincronizar</button>
+          `;
+        } else {
+          banner.className = 'card p-4 md:p-5 border-l-4 border-l-cg_rust bg-gradient-to-r from-orange-50/90 via-white to-amber-50/40 shadow-sm space-y-3';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_rust text-white';
+          badge.textContent = vSum.emAbertoCount > 0
+            ? `🔥 Meio do Dia • ⏱️ ${vSum.emAbertoCount} Check-out Pendente`
+            : '🔥 Motivação de Vendas • Meio do Dia';
+          titleEl.textContent = `🔥 Bora acelerar nas vendas, ${firstName}!`;
+          bodyEl.textContent = vSum.emAbertoCount > 0
+            ? `${getTodayMiddayMotivation()} (Você já fez ${vSum.totalHoje} visita(s) hoje e tem ${vSum.emAbertoCount} check-out(s) aberto(s) em ${openNames}${extraOpenTxt}.)`
+            : (vSum.totalHoje > 0
+              ? `${getTodayMiddayMotivation()} (Até agora você realizou ${vSum.totalHoje} visita(s) e ${vSum.vendasHoje} venda(s) hoje.)`
+              : getTodayMiddayMotivation());
+          actionsEl.innerHTML = `
+            ${vSum.emAbertoCount > 0 ? `<button type="button" onclick="openFirstPendingVisitCheckout()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-sm transition">⏱️ Fechar Meu Check-out (${vSum.emAbertoCount})</button>` : ''}
+            <button type="button" onclick="openMenu('sim')" class="px-3 py-2 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">🛒 Tirar Pedido</button>
+            <button type="button" onclick="openMenu('curvac')" class="px-3 py-2 rounded-xl bg-blue-600 hover:opacity-95 text-white font-black text-xs shadow-sm transition">📲 Disparo Curva C</button>
+          `;
+        }
+      } else {
+        // FIM DO DIA (17h em diante)
+        const alreadyDone = localStorage.getItem(`cg_eod_checkin_done_${currentUser.user}_${info.isoDate}`) === '1';
+        const hasPendingOut = vSum.emAbertoCount > 0;
 
-        actionsEl.innerHTML = `
-          ${hasPendingOut ? `<button type="button" onclick="openFirstPendingVisitCheckout()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-sm transition">⏱️ Fechar Check-out (${vSum.emAbertoCount})</button>` : (vSum.totalHoje > 0 ? `<button type="button" onclick="openMenu('rota'); setRotaSubTab('historico');" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-cg_dark font-black text-xs transition">🗓️ Visitas Hoje (${vSum.totalHoje})</button>` : '')}
-          <button type="button" onclick="openEodCheckinModal(true)" class="px-3.5 py-2 rounded-xl bg-cg_green hover:opacity-95 text-white font-black text-xs shadow-sm transition">
-            ${alreadyDone ? '✏️ Editar Check-in' : '💬 Responder Agora'}
-          </button>
-        `;
+        if (isGer) {
+          banner.className = hasPendingOut
+            ? 'card p-4 md:p-5 border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50 via-white to-stone-50 shadow-sm space-y-3'
+            : 'card p-4 md:p-5 border-l-4 border-l-blue-600 bg-gradient-to-r from-blue-50/85 via-white to-stone-50 shadow-sm space-y-3';
+          badge.className = hasPendingOut
+            ? 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500 text-white'
+            : 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-600 text-white';
+          badge.textContent = hasPendingOut
+            ? `⚠️ Fechamento do Dia • ${seller} c/ ${vSum.emAbertoCount} Check-out Aberto`
+            : `📊 Fechamento de Campo • Vendedor ${seller}`;
+
+          if (hasPendingOut) {
+            titleEl.textContent = `⚠️ Seu vendedor ${seller} fez ${vSum.totalHoje} visita(s), mas deixou ${vSum.emAbertoCount} em aberto`;
+            bodyEl.textContent = `Produtividade de hoje: o seu vendedor ${seller} realizou ${vSum.totalHoje} visita(s) (${vSum.finalizadas} finalizada(s) e ${vSum.vendasHoje} venda(s)${valStr}), mas ainda falta fechar o check-out em: ${openNames}${extraOpenTxt}.`;
+          } else if (vSum.totalHoje > 0) {
+            titleEl.textContent = `📊 Fechamento do dia: seu vendedor ${seller} fez ${vSum.totalHoje} visita(s) hoje`;
+            bodyEl.textContent = `Hoje o seu vendedor ${seller} concluiu ${vSum.totalHoje} visita(s), fechou ${vSum.vendasHoje} venda(s)${valStr} e registrou ${vSum.fotosCount} foto(s)${vSum.rupturasCount > 0 ? ' • ' + vSum.rupturasCount + ' alerta(s) de ruptura/baixo na gôndola' : ''}.`;
+          } else {
+            titleEl.textContent = `🌙 Fechamento do dia: vendedor ${seller} sem visitas registradas hoje`;
+            bodyEl.textContent = `Até o momento, o seu vendedor ${seller} não registrou nenhuma visita no aplicativo hoje. Confira os acessos e feedbacks dele na Central de Auditoria.`;
+          }
+
+          actionsEl.innerHTML = `
+            <button type="button" onclick="openMenu('auditoria')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-sm transition">🛡️ Auditar ${seller} (${vSum.totalHoje})</button>
+            <button type="button" onclick="openEodCheckinModal(true)" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-cg_dark font-black text-xs transition">📋 Resumo do Dia</button>
+          `;
+        } else {
+          banner.className = hasPendingOut
+            ? 'card p-4 md:p-5 border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50 via-white to-stone-50 shadow-sm space-y-3'
+            : 'card p-4 md:p-5 border-l-4 border-l-cg_green bg-gradient-to-r from-emerald-50/90 via-white to-stone-50 shadow-sm space-y-3';
+          badge.className = hasPendingOut
+            ? 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500 text-white'
+            : 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-cg_green text-white';
+          badge.textContent = hasPendingOut
+            ? `⚠️ Fim de Dia • ${vSum.emAbertoCount} Check-out(s) em Aberto`
+            : (alreadyDone ? '✅ Check-in de Hoje Respondido' : '🌙 Check-in de Fim de Dia');
+
+          titleEl.textContent = hasPendingOut
+            ? `⚠️ ${firstName}, finalize seus ${vSum.emAbertoCount} check-out(s) aberto(s) antes de encerrar!`
+            : `🌙 E aí, ${firstName}, como foi seu dia em campo hoje?`;
+
+          if (hasPendingOut) {
+            bodyEl.textContent = `Você realizou ${vSum.totalHoje} visita(s) hoje (${vSum.vendasHoje} venda(s)${valStr}), mas ainda há check-in sem check-out em: ${openNames}${extraOpenTxt}. Feche seus check-outs (com as 2 fotos obrigatórias) e responda ao check-in do dia.`;
+          } else if (vSum.totalHoje > 0) {
+            bodyEl.textContent = `Seu resumo de hoje: você finalizou ${vSum.totalHoje} visita(s) (${vSum.vendasHoje} venda(s)${valStr}${vSum.rupturasCount > 0 ? ', ' + vSum.rupturasCount + ' alerta(s) de gôndola' : ''}). ${alreadyDone ? 'Obrigado pelo seu retorno de hoje!' : 'Utilizou bem a ferramenta? Responda em 10 segundos.'}`;
+          } else {
+            bodyEl.textContent = alreadyDone
+              ? 'Obrigado pelo seu retorno de hoje! Se surgir alguma dúvida ou sugestão, você pode atualizar sua resposta a qualquer momento.'
+              : 'Você ainda não registrou nenhuma visita na rota hoje. Utilizou o aplicativo hoje? Tem alguma dúvida? Responda em 10 segundos.';
+          }
+
+          actionsEl.innerHTML = `
+            ${hasPendingOut ? `<button type="button" onclick="openFirstPendingVisitCheckout()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-sm transition">⏱️ Fechar Meu Check-out (${vSum.emAbertoCount})</button>` : (vSum.totalHoje > 0 ? `<button type="button" onclick="openMenu('rota'); setRotaSubTab('historico');" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-cg_dark font-black text-xs transition">🗓️ Minhas Visitas (${vSum.totalHoje})</button>` : '')}
+            <button type="button" onclick="openEodCheckinModal(true)" class="px-3.5 py-2 rounded-xl bg-cg_green hover:opacity-95 text-white font-black text-xs shadow-sm transition">
+              ${alreadyDone ? '✏️ Editar Check-in' : '💬 Responder Agora'}
+            </button>
+          `;
+        }
       }
     }
 
@@ -14335,38 +14951,105 @@ Boas vendas hoje! 🚀`;
 
     function handleAlertNavigationAction(action) {
       if (!currentUser) return;
-      if (action === 'morning') openMenu('positivacao');
+      if (isGerenciaUser()) {
+        if (action === 'morning' || action === 'midday') openMenu('auditoria');
+        else if (action === 'evening') openEodCheckinModal(true);
+        else if (action === 'verse') openDailyVerseModal(true);
+        else goHome();
+        return;
+      }
+      if (action === 'morning') openMenu('rota');
       else if (action === 'midday') openMenu('sim');
       else if (action === 'evening') openEodCheckinModal(true);
       else if (action === 'verse') openDailyVerseModal(true);
       else goHome();
     }
 
-    function triggerTestDailyAlert(slot) {
+    function buildDailyAlertPayload(slot) {
+      const isGer = isGerenciaUser();
       const firstName = currentUser ? String(currentUser.nome || currentUser.user).split(' ')[0] : 'Colaborador';
+      const vSum = getTodayVisitsSummaryForUser();
+      const seller = vSum.sellerName || 'Raul';
+      const valStr = vSum.valorVendidoHoje > 0 ? ` (${fmtBRL(vSum.valorVendidoHoje)})` : '';
+
       if (slot === 'morning') {
-        sendSystemNotification(
-          `🌅 Bom dia, ${firstName}! Boas vendas hoje!`,
-          'Verifique seus números, confira sua meta do mês e analise seus clientes antes de iniciar a rota.',
-          'morning',
-          'cg-test-morning'
-        );
-        alert('Alerta da Manhã disparado! (Se as notificações estiverem ativas no celular, ele aparece na barra superior agora.)');
+        if (isGer) {
+          return {
+            title: `🌅 Bom dia! Acompanhamento do vendedor ${seller}`,
+            body: vSum.totalHoje > 0
+              ? `Hoje o seu vendedor ${seller} já iniciou o campo com ${vSum.totalHoje} visita(s) e ${vSum.vendasHoje} venda(s)${valStr}. Toque para ver na Central de Auditoria.`
+              : `Confira as metas do mês, a Matriz RFV e acompanhe o início das visitas do seu vendedor ${seller} pela Central de Auditoria.`
+          };
+        }
+        return {
+          title: `🌅 Bom dia, ${firstName}! Boas vendas hoje!`,
+          body: 'Verifique seus números, confira sua meta do mês e analise os clientes da sua rota antes da primeira visita.'
+        };
+      }
+
+      if (slot === 'midday') {
+        if (isGer) {
+          return {
+            title: `📊 Parcial do dia: seu vendedor ${seller}`,
+            body: vSum.totalHoje > 0
+              ? `Até agora o seu vendedor ${seller} realizou ${vSum.totalHoje} visita(s) hoje (${vSum.vendasHoje} venda(s)${valStr}${vSum.emAbertoCount > 0 ? ', ' + vSum.emAbertoCount + ' check-out em aberto' : ''}). Toque para auditar.`
+              : `Até o momento, o seu vendedor ${seller} ainda não registrou nenhuma visita hoje. Toque para conferir na Central de Auditoria.`
+          };
+        }
+        return {
+          title: `🔥 Bora acelerar nas vendas, ${firstName}!`,
+          body: vSum.emAbertoCount > 0
+            ? `${getTodayMiddayMotivation()} Atenção: você tem ${vSum.emAbertoCount} check-out(s) aberto(s) hoje.`
+            : (vSum.totalHoje > 0 ? `${getTodayMiddayMotivation()} Até agora você fez ${vSum.totalHoje} visita(s) hoje.` : getTodayMiddayMotivation())
+        };
+      }
+
+      // slot === 'evening'
+      if (isGer) {
+        if (vSum.emAbertoCount > 0) {
+          return {
+            title: `⚠️ Fechamento: seu vendedor ${seller} fez ${vSum.totalHoje} visita(s) (${vSum.emAbertoCount} aberta)`,
+            body: `Hoje o seu vendedor ${seller} realizou ${vSum.totalHoje} visita(s) e ${vSum.vendasHoje} venda(s)${valStr}, mas deixou ${vSum.emAbertoCount} check-out(s) em aberto. Toque para ver o resumo.`
+          };
+        }
+        if (vSum.totalHoje > 0) {
+          return {
+            title: `📊 Resumo do dia: seu vendedor ${seller} fez ${vSum.totalHoje} visita(s) hoje`,
+            body: `Produtividade do ${seller}: ${vSum.totalHoje} visita(s) finalizada(s), ${vSum.vendasHoje} venda(s)${valStr} e ${vSum.fotosCount} foto(s)${vSum.rupturasCount > 0 ? ' • ' + vSum.rupturasCount + ' alerta(s) de gôndola' : ''}.`
+          };
+        }
+        return {
+          title: `📊 Resumo do dia: vendedor ${seller} sem visitas registradas`,
+          body: `O seu vendedor ${seller} não registrou visitas na rota hoje até o momento. Toque para conferir os acessos na Central de Auditoria.`
+        };
+      } else {
+        if (vSum.emAbertoCount > 0) {
+          return {
+            title: `⚠️ ${firstName}, você tem ${vSum.emAbertoCount} check-out(s) aberto(s) hoje!`,
+            body: `Você registrou ${vSum.totalHoje} visita(s) hoje, mas falta finalizar o check-out (com as 2 fotos obrigatórias). Toque para concluir.`
+          };
+        }
+        if (vSum.totalHoje > 0) {
+          return {
+            title: `🌙 E aí, ${firstName}, como foi seu dia hoje?`,
+            body: `Hoje você concluiu ${vSum.totalHoje} visita(s) (${vSum.vendasHoje} venda(s)${valStr}). Como foi usar a ferramenta? Toque para responder.`
+          };
+        }
+        return {
+          title: `🌙 E aí, ${firstName}, como foi utilizar a ferramenta hoje?`,
+          body: 'Você ainda não registrou visitas hoje. Utilizou o aplicativo? Tem alguma dúvida? Toque para responder em 10 segundos.'
+        };
+      }
+    }
+
+    function triggerTestDailyAlert(slot) {
+      const msg = buildDailyAlertPayload(slot);
+      sendSystemNotification(msg.title, msg.body, slot, `cg-test-${slot}`);
+      if (slot === 'morning') {
+        alert(`Alerta da Manhã disparado!\n\n${msg.title}\n${msg.body}`);
       } else if (slot === 'midday') {
-        sendSystemNotification(
-          `🔥 Bora acelerar nas vendas, ${firstName}!`,
-          getTodayMiddayMotivation(),
-          'midday',
-          'cg-test-midday'
-        );
-        alert('Alerta de Motivação (Meio do Dia) disparado!');
+        alert(`Alerta do Meio do Dia disparado!\n\n${msg.title}\n${msg.body}`);
       } else if (slot === 'evening') {
-        sendSystemNotification(
-          `🌙 E aí, ${firstName}, como foi utilizar a ferramenta hoje?`,
-          'Utilizou o aplicativo hoje? Tem alguma dúvida? Toque para responder.',
-          'evening',
-          'cg-test-evening'
-        );
         openEodCheckinModal(true);
       }
     }
@@ -14374,7 +15057,6 @@ Boas vendas hoje! 🚀`;
     function evaluateScheduledDailyAlerts() {
       if (!currentUser) return;
       const info = getBrasiliaTimeInfo();
-      const firstName = String(currentUser.nome || currentUser.user || '').split(' ')[0];
       const userKey = currentUser.user;
 
       updateDailyAlertBannerUI();
@@ -14384,12 +15066,8 @@ Boas vendas hoje! 🚀`;
         const kMorning = `cg_alert_sent_morning_${userKey}_${info.isoDate}`;
         if (!localStorage.getItem(kMorning)) {
           localStorage.setItem(kMorning, '1');
-          sendSystemNotification(
-            `🌅 Bom dia, ${firstName}! Boas vendas hoje!`,
-            'Verifique seus números, confira sua meta e analise seus clientes da rota antes da primeira visita.',
-            'morning',
-            `cg-morning-${info.isoDate}`
-          );
+          const m = buildDailyAlertPayload('morning');
+          sendSystemNotification(m.title, m.body, 'morning', `cg-morning-${info.isoDate}`);
         }
       }
 
@@ -14398,30 +15076,18 @@ Boas vendas hoje! 🚀`;
         const kMid = `cg_alert_sent_midday_${userKey}_${info.isoDate}`;
         if (!localStorage.getItem(kMid)) {
           localStorage.setItem(kMid, '1');
-          sendSystemNotification(
-            `🔥 Motivação de Vendas, ${firstName}!`,
-            getTodayMiddayMotivation(),
-            'midday',
-            `cg-midday-${info.isoDate}`
-          );
+          const m = buildDailyAlertPayload('midday');
+          sendSystemNotification(m.title, m.body, 'midday', `cg-midday-${info.isoDate}`);
         }
       }
 
-      // 3. Fim do dia (17:30 em diante) — inclui resumo de visitas e lembrete de check-outs abertos
+      // 3. Fim do dia (17:30 em diante) — diferenciado entre Vendedor (1ª/2ª pessoa) e Gerência (relatório do vendedor)
       if ((info.hour === 17 && info.minute >= 30) || info.hour >= 18) {
         const kEve = `cg_alert_sent_evening_${userKey}_${info.isoDate}`;
         if (!localStorage.getItem(kEve)) {
           localStorage.setItem(kEve, '1');
-          const vSum = getTodayVisitsSummaryForUser();
-          const eveTitle = vSum.emAbertoCount > 0
-            ? `⚠️ ${firstName}, você tem ${vSum.emAbertoCount} check-out(s) aberto(s) hoje!`
-            : `🌙 E aí, ${firstName}, como foi utilizar a ferramenta?`;
-          const eveBody = vSum.emAbertoCount > 0
-            ? `Você registrou ${vSum.totalHoje} visita(s) hoje, mas falta finalizar o check-out. Toque para fechar suas visitas e responder ao check-in.`
-            : (vSum.totalHoje > 0
-              ? `Hoje você concluiu ${vSum.totalHoje} visita(s) (${vSum.vendasHoje} venda(s)). Como foi usar a ferramenta? Toque para responder.`
-              : 'Nenhuma visita registrada hoje ainda. Utilizou o aplicativo? Tem alguma dúvida? Toque para responder em 10 segundos.');
-          sendSystemNotification(eveTitle, eveBody, 'evening', `cg-evening-${info.isoDate}`);
+          const m = buildDailyAlertPayload('evening');
+          sendSystemNotification(m.title, m.body, 'evening', `cg-evening-${info.isoDate}`);
         }
         checkAndOpenEodAutoPrompt();
       }
@@ -14434,7 +15100,7 @@ Boas vendas hoje! 🚀`;
     }
 
     // =========================================================================
-    // CHECK-IN INTERATIVO DE FIM DE DIA (USO & DÚVIDAS)
+    // CHECK-IN INTERATIVO DE FIM DE DIA (USO & DÚVIDAS) / RESUMO GERENCIAL
     // =========================================================================
     function checkAndOpenEodAutoPrompt() {
       if (!currentUser) return;
@@ -14451,28 +15117,59 @@ Boas vendas hoje! 🚀`;
 
     function openEodCheckinModal(manual = false) {
       if (!currentUser) return;
+      const isGer = isGerenciaUser();
       const firstName = String(currentUser.nome || currentUser.user || '').split(' ')[0];
-      document.getElementById('eod-modal-title').textContent = `E aí, ${firstName}, como foi utilizar a ferramenta hoje?`;
+      const vSum = getTodayVisitsSummaryForUser();
+      const seller = vSum.sellerName || 'Raul';
+      const valStr = vSum.valorVendidoHoje > 0 ? ` • <strong>${fmtBRL(vSum.valorVendidoHoje)}</strong>` : '';
 
-      // Preenche resumo das visitas de hoje e alerta de check-outs abertos
+      const titleEl = document.getElementById('eod-modal-title');
+      if (titleEl) {
+        titleEl.textContent = isGer
+          ? `Produtividade do vendedor ${seller} hoje`
+          : `E aí, ${firstName}, como foi utilizar a ferramenta hoje?`;
+      }
+
+      // Preenche resumo das visitas de hoje (perspectiva Gerência vs Vendedor)
       const sumBox = document.getElementById('eod-visits-summary-box');
       if (sumBox) {
-        const vSum = getTodayVisitsSummaryForUser();
-        const openHtml = vSum.emAbertoCount > 0
-          ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 space-y-1.5">
-               <p class="text-[11px] font-black text-amber-950">⚠️ ${vSum.emAbertoCount} ${vSum.emAbertoCount === 1 ? 'visita ainda aberta sem check-out' : 'visitas ainda abertas sem check-out'}:</p>
-               <p class="text-[11px] text-amber-900">${vSum.emAbertoList.map(v => escHtml(v.cliente) + ' (' + escHtml(v.hora_checkin) + ')').join(' • ')}</p>
-               <button type="button" onclick="openFirstPendingVisitCheckout()" class="w-full py-1.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-black text-[11px] shadow-xs transition">⏱️ Finalizar Check-out Agora</button>
-             </div>`
-          : '';
-        sumBox.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[10px] font-black uppercase text-stone-500">🗺️ Resumo de Visitas Hoje</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${vSum.totalHoje > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600'}">${vSum.totalHoje} ${vSum.totalHoje === 1 ? 'loja' : 'lojas'} • ${vSum.vendasHoje} ${vSum.vendasHoje === 1 ? 'venda' : 'vendas'}</span>
-          </div>
-          ${vSum.totalHoje === 0 ? '<p class="text-[11px] text-stone-500">Nenhuma visita registrada na rota hoje. Se rodou em campo, lembre-se de registrar no módulo <strong>Rotas de Visita</strong>.</p>' : `<p class="text-[11px] text-stone-600">✅ <strong>${vSum.finalizadas}</strong> finalizada(s) • ⏱️ <strong>${vSum.emAbertoCount}</strong> em aberto${vSum.rupturasCount > 0 ? ' • 🚨 <strong>' + vSum.rupturasCount + '</strong> com ruptura/baixo na gôndola' : ''}</p>`}
-          ${openHtml}
-        `;
+        if (isGer) {
+          const openHtml = vSum.emAbertoCount > 0
+            ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 space-y-1.5">
+                 <p class="text-[11px] font-black text-amber-950">⚠️ O vendedor ${escHtml(seller)} deixou ${vSum.emAbertoCount} ${vSum.emAbertoCount === 1 ? 'visita aberta sem check-out' : 'visitas abertas sem check-out'}:</p>
+                 <p class="text-[11px] text-amber-900">${vSum.emAbertoList.map(v => escHtml(v.cliente) + ' (' + escHtml(v.hora_checkin) + ')').join(' • ')}</p>
+               </div>`
+            : '';
+          sumBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10px] font-black uppercase text-blue-900">📊 Resumo de Campo — Vendedor ${escHtml(seller)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${vSum.totalHoje > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600'}">${vSum.totalHoje} ${vSum.totalHoje === 1 ? 'visita' : 'visitas'} • ${vSum.vendasHoje} ${vSum.vendasHoje === 1 ? 'venda' : 'vendas'}</span>
+            </div>
+            ${vSum.totalHoje === 0
+              ? `<p class="text-[11px] text-stone-600">O seu vendedor <strong>${escHtml(seller)}</strong> ainda não registrou nenhuma visita em campo hoje.</p>`
+              : `<p class="text-[11px] text-stone-700">Seu vendedor <strong>${escHtml(seller)}</strong> fez <strong>${vSum.totalHoje}</strong> visita(s) hoje (<strong>${vSum.finalizadas}</strong> finalizada(s), <strong>${vSum.vendasHoje}</strong> venda(s)${valStr}, <strong>${vSum.fotosCount}</strong> foto(s)${vSum.rupturasCount > 0 ? ', 🚨 <strong>' + vSum.rupturasCount + '</strong> com ruptura/baixo na gôndola' : ''}).</p>`}
+            ${openHtml}
+            <button type="button" onclick="closeEodCheckinModal(); openMenu('auditoria');" class="w-full py-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] shadow-xs transition">🛡️ Abrir Central de Auditoria</button>
+          `;
+        } else {
+          const openHtml = vSum.emAbertoCount > 0
+            ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 space-y-1.5">
+                 <p class="text-[11px] font-black text-amber-950">⚠️ Você tem ${vSum.emAbertoCount} ${vSum.emAbertoCount === 1 ? 'visita ainda aberta sem check-out' : 'visitas ainda abertas sem check-out'}:</p>
+                 <p class="text-[11px] text-amber-900">${vSum.emAbertoList.map(v => escHtml(v.cliente) + ' (' + escHtml(v.hora_checkin) + ')').join(' • ')}</p>
+                 <button type="button" onclick="openFirstPendingVisitCheckout()" class="w-full py-1.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-black text-[11px] shadow-xs transition">⏱️ Finalizar Meu Check-out Agora</button>
+               </div>`
+            : '';
+          sumBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10px] font-black uppercase text-stone-500">🗺️ Suas Visitas Hoje</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${vSum.totalHoje > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600'}">${vSum.totalHoje} ${vSum.totalHoje === 1 ? 'loja' : 'lojas'} • ${vSum.vendasHoje} ${vSum.vendasHoje === 1 ? 'venda' : 'vendas'}</span>
+            </div>
+            ${vSum.totalHoje === 0
+              ? '<p class="text-[11px] text-stone-500">Você ainda não registrou visitas na rota hoje. Se rodou em campo, lembre-se de lançar no módulo <strong>Rotas de Visita</strong>.</p>'
+              : `<p class="text-[11px] text-stone-600">Hoje você concluiu <strong>${vSum.finalizadas}</strong> visita(s)${valStr} • ⏱️ <strong>${vSum.emAbertoCount}</strong> em aberto • 📷 <strong>${vSum.fotosCount}</strong> foto(s)${vSum.rupturasCount > 0 ? ' • 🚨 <strong>' + vSum.rupturasCount + '</strong> alerta(s) de gôndola' : ''}</p>`}
+            ${openHtml}
+          `;
+        }
       }
 
       selectedEodUsage = '';
@@ -14853,7 +15550,12 @@ create policy "Permitir select anon feedback" on public.app_feedback_logs for se
               </button>
             </div>
           </div>
-          <p id="vis-gps-status" class="text-[11px] font-semibold text-stone-500">📍 GPS não capturado ainda</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p id="vis-gps-status" class="text-[11px] font-semibold text-stone-500">📍 GPS não capturado ainda</p>
+            <button type="button" onclick="saveCurrentVisitGpsAsClientGeo()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-black text-[10px] transition" title="Salva a coordenada atual do GPS como localização oficial deste cliente no mapa">
+              📌 Salvar GPS no Cadastro do Cliente
+            </button>
+          </div>
         </div>
 
         <!-- Roteiro Estruturado de Visita -->
@@ -14973,26 +15675,35 @@ create policy "Permitir select anon feedback" on public.app_feedback_logs for se
           </div>
         </div>
 
-        <!-- Fotos do PDV & Pesquisa de Preço da Concorrência -->
-        <div class="p-3.5 rounded-xl bg-white border border-stone-200 space-y-3">
-          <p class="text-[11px] font-black uppercase text-cg_dark">📷 Evidências Fotográficas (Câmera ou Galeria)</p>
+        <!-- Fotos Obrigatórias: PDV/Gôndola & Pesquisa de Preço da Concorrência -->
+        <div id="vis-photos-section" class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-300 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <p class="text-[11px] font-black uppercase text-amber-950">📷 Evidências Fotográficas Obrigatórias * (2 fotos)</p>
+            <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[9px] font-black uppercase">Obrigatório p/ finalizar visita</span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <!-- Foto PDV -->
-            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
-              <label class="block text-[10px] font-black uppercase text-cg_dark">1. Foto do PDV / Gôndola</label>
+            <!-- Foto PDV / Gôndola -->
+            <div id="vis-card-photo-pdv" class="p-2.5 rounded-xl bg-white border-2 border-amber-300 space-y-2 transition">
+              <div class="flex items-center justify-between gap-1">
+                <label class="block text-[10px] font-black uppercase text-cg_dark">1. Foto da Gôndola / PDV *</label>
+                <span id="vis-photo-badge-pdv" class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-black">⚠️ Obrigatória</span>
+              </div>
               <input type="file" id="vis-file-pdv" accept="image/*" capture="environment" onchange="handleVisitPhotoUpload('pdv', this)" class="block w-full text-[11px] text-stone-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-black file:bg-cg_dark file:text-white hover:file:bg-stone-700 cursor-pointer" />
               <div id="vis-prev-wrap-pdv" class="hidden relative rounded-xl overflow-hidden border border-stone-300">
-                <img id="vis-prev-pdv" src="" class="w-full h-32 object-cover cursor-pointer" onclick="openVisitPhotoLightbox(this.src, 'Prévia — Foto PDV')" />
+                <img id="vis-prev-pdv" src="" class="w-full h-32 object-cover cursor-pointer" onclick="openVisitPhotoLightbox(this.src, 'Prévia — Foto da Gôndola / PDV')" />
                 <button type="button" onclick="removeVisitPhoto('pdv')" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-black shadow">✕ Remover</button>
               </div>
             </div>
 
             <!-- Foto Pesquisa de Preço Concorrência -->
-            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
-              <label class="block text-[10px] font-black uppercase text-cg_dark">2. Foto Pesquisa Preço / Concorrência</label>
+            <div id="vis-card-photo-conc" class="p-2.5 rounded-xl bg-white border-2 border-amber-300 space-y-2 transition">
+              <div class="flex items-center justify-between gap-1">
+                <label class="block text-[10px] font-black uppercase text-cg_dark">2. Foto Pesquisa de Preço *</label>
+                <span id="vis-photo-badge-conc" class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-black">⚠️ Obrigatória</span>
+              </div>
               <input type="file" id="vis-file-conc" accept="image/*" capture="environment" onchange="handleVisitPhotoUpload('conc', this)" class="block w-full text-[11px] text-stone-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-black file:bg-cg_rust file:text-white hover:file:opacity-90 cursor-pointer" />
               <div id="vis-prev-wrap-conc" class="hidden relative rounded-xl overflow-hidden border border-stone-300">
-                <img id="vis-prev-conc" src="" class="w-full h-32 object-cover cursor-pointer" onclick="openVisitPhotoLightbox(this.src, 'Prévia — Pesquisa Preço Concorrência')" />
+                <img id="vis-prev-conc" src="" class="w-full h-32 object-cover cursor-pointer" onclick="openVisitPhotoLightbox(this.src, 'Prévia — Foto Pesquisa de Preço')" />
                 <button type="button" onclick="removeVisitPhoto('conc')" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-black shadow">✕ Remover</button>
               </div>
             </div>
@@ -15022,6 +15733,110 @@ create policy "Permitir select anon feedback" on public.app_feedback_logs for se
         <button type="button" onclick="closeVisitPhotoLightbox()" class="px-3 py-1 rounded-lg bg-stone-700 hover:bg-stone-600 text-white text-xs font-black">✕ Fechar</button>
       </div>
       <img id="lightbox-photo-img" src="" class="w-full max-h-[80vh] object-contain rounded-xl border border-stone-700 bg-black" />
+    </div>
+  </div>
+
+
+  <!-- =========================================================================
+       MODAL 6: ATUALIZAR GEOLOCALIZAÇÃO E ENDEREÇO DO CLIENTE (v70)
+  ========================================================================== -->
+  <div id="client-geo-edit-modal" class="hidden fixed inset-0 z-[55] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="card max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden border-t-4 border-t-blue-600 shadow-2xl">
+      <!-- Header -->
+      <div class="bg-cg_dark text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <span class="text-[10px] font-black uppercase tracking-wider text-cg_gold block">📌 Correção de Cadastro &amp; Localização</span>
+          <h3 id="geo-edit-client-name" class="text-sm sm:text-base font-black leading-tight truncate">Cliente</h3>
+          <p id="geo-edit-client-meta" class="text-[11px] text-stone-300 truncate">Cidade • Origem atual</p>
+        </div>
+        <button type="button" onclick="closeClientGeoModal()" class="w-8 h-8 rounded-lg bg-stone-700 hover:bg-stone-600 text-white font-black text-sm shrink-0">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 space-y-3.5 bg-cg_cream overflow-y-auto flex-1 text-xs">
+        <!-- Ação Principal: Capturar GPS Atual na Porta da Loja -->
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-black uppercase text-blue-950">1. Está na porta do cliente agora?</p>
+              <p class="text-[10px] text-blue-800">Use o GPS do seu celular para cravar o ponto exato da loja.</p>
+            </div>
+            <button type="button" id="btn-geo-capture-gps" onclick="captureGpsInGeoModal()" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-sm transition">
+              📍 Usar Meu GPS Atual
+            </button>
+          </div>
+          <p id="geo-edit-gps-feedback" class="text-[10px] font-bold text-stone-600">Toque no botão acima ou arraste/toque no mapa abaixo para ajustar o pino.</p>
+        </div>
+
+        <!-- Mini-Mapa Interativo com Pino Arrastável -->
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <label class="text-[10px] font-black uppercase text-stone-600">2. Ajuste Fino no Mapa (Arraste o pino ou toque no local exato)</label>
+            <span id="geo-edit-coords-pill" class="px-2 py-0.5 rounded-full bg-stone-200 text-cg_dark font-mono text-[10px] font-bold">-22.90, -47.06</span>
+          </div>
+          <div id="geo-edit-mini-map" class="w-full h-[220px] sm:h-[250px] rounded-xl border-2 border-stone-300 bg-stone-100 overflow-hidden"></div>
+        </div>
+
+        <!-- Endereço Editável + Busca no OpenStreetMap -->
+        <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <label class="text-[10px] font-black uppercase text-cg_dark">3. Corrigir Endereço do Cadastro (Opcional)</label>
+            <button type="button" id="btn-geo-search-addr" onclick="geocodeAddressInGeoModal()" class="px-2.5 py-1 rounded-lg bg-cg_gold hover:opacity-90 text-cg_dark font-black text-[10px] transition">
+              🔍 Buscar Endereço no Mapa
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Rua e Número:</label>
+              <input type="text" id="geo-inp-endereco" placeholder="Ex: Av. Brasil, 525" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Bairro:</label>
+              <input type="text" id="geo-inp-bairro" placeholder="Ex: Jardim Amanda I" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Cidade:</label>
+              <input type="text" id="geo-inp-cidade" placeholder="Ex: Hortolândia" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Colar Link do Google Maps ou Coordenadas Diretas -->
+        <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
+          <label class="block text-[10px] font-black uppercase text-stone-600">4. Ou colar Link do Google Maps / Coordenadas (Lat, Lng)</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="geo-inp-paste" placeholder="Cole link do Maps ou ex: -22.8935, -47.2245" class="flex-1 min-w-0 border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-mono bg-white" />
+            <button type="button" onclick="applyPastedCoordsInGeoModal()" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-black text-[11px] shrink-0">Aplicar</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-stone-400 mb-0.5">Latitude:</label>
+              <input type="number" step="any" id="geo-inp-lat" onchange="onGeoManualLatLngInput()" class="w-full border border-stone-300 rounded-lg px-2.5 py-1 text-xs font-mono bg-stone-50" />
+            </div>
+            <div>
+              <label class="block text-[9px] font-bold uppercase text-stone-400 mb-0.5">Longitude:</label>
+              <input type="number" step="any" id="geo-inp-lng" onchange="onGeoManualLatLngInput()" class="w-full border border-stone-300 rounded-lg px-2.5 py-1 text-xs font-mono bg-stone-50" />
+            </div>
+          </div>
+        </div>
+
+        <p id="geo-edit-audit-info" class="hidden text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></p>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 py-3 bg-white border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" id="btn-geo-reset" onclick="resetClientGeoOverride()" class="hidden px-3 py-2 rounded-xl bg-stone-100 hover:bg-red-50 hover:text-red-700 text-stone-600 font-bold text-xs transition">
+          ↩️ Restaurar Padrão
+        </button>
+        <div class="flex items-center gap-2 ml-auto w-full sm:w-auto justify-end">
+          <button type="button" onclick="closeClientGeoModal()" class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-cg_dark font-bold text-xs transition">
+            Cancelar
+          </button>
+          <button type="button" id="btn-geo-save" onclick="saveClientGeoModal()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-cg_green hover:opacity-95 text-white font-black text-xs shadow-md transition">
+            💾 Salvar Alteração
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
