@@ -419,13 +419,13 @@
           </div>
         </button>
 
-        <!-- Card: Ponto e Despesas (Novo Espaço) -->
-        <button onclick="alert('Módulo em desenvolvimento!')" class="text-left card p-5 flex flex-col justify-between hover:shadow-lg transition group border-l-4 border-l-stone-400 bg-stone-50 opacity-80 cursor-not-allowed">
+        <!-- Card: Ponto & Despesas (KM, Odômetro, Pedágios e Reembolso) -->
+        <button onclick="openMenu('ponto')" class="text-left card p-5 flex flex-col justify-between hover:shadow-lg transition group border-l-4 border-l-cyan-600 bg-cyan-50/20">
           <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-xl bg-stone-400 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">⏱️</div>
+            <div class="w-12 h-12 rounded-xl bg-cyan-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0 group-hover:scale-105 transition">⏱️</div>
             <div>
-              <h3 class="text-base font-black text-stone-600">Ponto & Despesas <span class="text-[9px] bg-stone-200 px-1 rounded ml-1">EM BREVE</span></h3>
-              <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Check-in de início/fim de jornada e lançamento de reembolso (pedágio, combustível e alimentação).</p>
+              <h3 class="text-base font-black text-cg_dark">Ponto &amp; Despesas</h3>
+              <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Início/fim de jornada com KM e foto do odômetro, confronto com check-ins, pedágios, extras autorizados e fechamento mensal.</p>
             </div>
           </div>
         </button>
@@ -480,7 +480,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 72</p>
+          <p id="app-version-label">Versão 73</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -2557,9 +2557,12 @@
         </div>
 
         <!-- Navegação por Sub-abas Limpas (Zero Rolagem Infinita) -->
-        <div class="grid grid-cols-3 gap-1.5 bg-black/30 p-1 rounded-xl border border-white/10">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-black/30 p-1 rounded-xl border border-white/10">
           <button type="button" id="aud-tab-visitas" onclick="setAuditoriaSubTab('visitas')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-black bg-blue-600 text-white shadow transition">
             🗺️ Visitas &amp; Campo
+          </button>
+          <button type="button" id="aud-tab-ponto" onclick="setAuditoriaSubTab('ponto')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
+            ⛽ Ponto &amp; Despesas
           </button>
           <button type="button" id="aud-tab-acessos" onclick="setAuditoriaSubTab('acessos')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
             🔐 Acessos ao Sistema
@@ -2846,7 +2849,87 @@
         </div>
       </div>
       </div>
-    </section>
+    
+      <!-- SUB-ABA 4: AUDITORIA DE PONTO (KM x CHECK-INS), ODÔMETRO E REEMBOLSOS -->
+      <div id="aud-pane-ponto" class="hidden space-y-4">
+        <!-- Filtros + Configuração da Tarifa R$/km -->
+        <div class="card p-4 space-y-3 border-t-4 border-t-cyan-600">
+          <div class="flex flex-wrap items-start justify-between gap-2.5">
+            <div>
+              <h3 class="text-sm font-black text-cg_dark uppercase">⛽ Auditoria de Odômetro, Confronto KM × Check-ins &amp; Despesas</h3>
+              <p class="text-[11px] text-stone-500 mt-0.5">Confira lado a lado o KM digitado vs. foto do painel, valide divergências com os check-ins e aprove pedágios/extras para o fechamento mensal.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="generateReimbursementPDF('auditoria')" class="px-3 py-1.5 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">
+                📄 PDF Fechamento
+              </button>
+              <button type="button" onclick="exportPontoAuditoriaCSV()" class="px-2.5 py-1.5 rounded-xl bg-cg_dark hover:bg-stone-800 text-white font-bold text-xs transition">
+                📥 CSV
+              </button>
+              <button type="button" onclick="copyPontoTablesSQL()" class="px-2.5 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-cg_dark font-bold text-xs transition" title="Copiar SQL das tabelas app_workday_logs e app_expense_logs">
+                📋 SQL Supabase
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Mês de Referência:</label>
+              <input type="month" id="aud-ponto-month" onchange="renderPontoAuditoria()" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Colaborador:</label>
+              <select id="aud-ponto-vend" onchange="renderPontoAuditoria()" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-white">
+                <option value="TODOS">Todos os Colaboradores</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Filtro de Status:</label>
+              <select id="aud-ponto-status" onchange="renderPontoAuditoria()" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-white">
+                <option value="TODOS">Todos</option>
+                <option value="PENDENTE">⏳ Pendentes de Conferência</option>
+                <option value="APROVADO">✅ Aprovados</option>
+                <option value="DIVERGENCIA">🚩 Divergências / Reprovados</option>
+              </select>
+            </div>
+            <div class="p-2 rounded-xl bg-cyan-50/70 border border-cyan-200">
+              <label class="block text-[10px] font-black uppercase text-cyan-950 mb-1">Tarifa Reembolso (R$/km):</label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" step="0.01" min="0.10" id="aud-ponto-km-rate" value="0.87" class="w-full border border-cyan-300 rounded-lg px-2 py-1 text-xs font-black bg-white text-cg_dark" />
+                <button type="button" onclick="saveKmRateFromAudit()" class="px-2.5 py-1 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-black text-[11px] shrink-0">Salvar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPIs de Fechamento Mensal (Auditoria) -->
+          <div id="aud-ponto-kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs pt-1"></div>
+        </div>
+
+        <!-- Bloco 1: Conferência de Jornadas & Odômetros (KM x Fotos x Check-ins) -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
+            <div>
+              <h4 class="text-xs md:text-sm font-black uppercase text-cg_dark">🚗 Conferência de Jornadas &amp; Odômetros (Foto vs. Digitado vs. Check-ins)</h4>
+              <p class="text-[11px] text-stone-500">Toque em qualquer foto do odômetro para ampliar em tela cheia e conferir com o número digitado.</p>
+            </div>
+            <span id="aud-ponto-wd-count" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-cg_dark">0 dias</span>
+          </div>
+          <div id="aud-ponto-workdays-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Bloco 2: Conferência de Despesas (Pedágios & Outros Autorizados) -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
+            <div>
+              <h4 class="text-xs md:text-sm font-black uppercase text-cg_dark">🧾 Conferência de Despesas (Pedágios &amp; Outros com Autorização)</h4>
+              <p class="text-[11px] text-stone-500">Confira o recibo/comprovante e a autorização antes de aprovar para o fechamento do reembolso.</p>
+            </div>
+            <span id="aud-ponto-exp-count" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-cg_dark">0 despesas</span>
+          </div>
+          <div id="aud-ponto-expenses-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+</section>
 
     <!-- =========================================================================
          MÓDULO: POSITIVAÇÃO DE VENDAS (POR CLIENTE E POR MUNICÍPIO / MÊS)
@@ -3218,6 +3301,301 @@
         </div>
 
         <div id="rfv-clients-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         MÓDULO: PONTO DE JORNADA (KM/ODÔMETRO) & DESPESAS DE REEMBOLSO — v73
+    ========================================================================== -->
+    <section id="sec-ponto" class="hidden space-y-4">
+      <!-- Cabeçalho Executivo do Módulo Ponto & Despesas -->
+      <div class="card p-4 md:p-5 border-l-4 border-l-cyan-500 bg-gradient-to-r from-slate-900 via-cg_dark to-cyan-950 text-white space-y-3.5 shadow-md">
+        <div class="flex flex-wrap items-start justify-between gap-2.5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm md:text-base font-black uppercase tracking-wide">⏱️ Ponto de Jornada (KM) &amp; Despesas</h2>
+              <span id="ponto-sync-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-950">💾 Local + Nuvem</span>
+            </div>
+            <p class="text-[11px] text-stone-300 mt-0.5">Registre o odômetro saindo e chegando em casa com foto obrigatória, lance pedágios/extras autorizados e gere o fechamento mensal.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-ponto-goto-auditoria" onclick="openPontoAuditoriaShortcut()" class="hidden px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-sm transition">
+              🛡️ Auditar Ponto
+            </button>
+            <button type="button" onclick="syncPontoAndExpensesWithSupabase(true)" class="px-3 py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-white font-bold text-xs transition">
+              🔄 Sincronizar
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Sub-abas do Módulo -->
+        <div class="grid grid-cols-3 gap-1.5 bg-black/30 p-1 rounded-xl border border-white/10">
+          <button type="button" id="ponto-tab-jornada" onclick="setPontoSubTab('jornada')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-black bg-cyan-500 text-slate-950 shadow transition">
+            🚗 Ponto (KM)
+          </button>
+          <button type="button" id="ponto-tab-despesas" onclick="setPontoSubTab('despesas')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
+            🧾 Despesas
+          </button>
+          <button type="button" id="ponto-tab-fechamento" onclick="setPontoSubTab('fechamento')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
+            💰 Fechamento
+          </button>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           SUB-ABA 1: PONTO DO DIA (INÍCIO / FIM DE JORNADA + CONFRONTO CHECK-IN)
+      ====================================================================== -->
+      <div id="ponto-pane-jornada" class="space-y-4">
+        <!-- Seletor de Data & Referência -->
+        <div class="card p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">Data da Jornada:</label>
+              <input type="date" id="ponto-inp-date" onchange="loadWorkdayFormForDate()" class="border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-black bg-white text-cg_dark" />
+            </div>
+            <div class="pt-3 sm:pt-4">
+              <span id="ponto-prev-km-pill" class="inline-block px-2.5 py-1 rounded-lg bg-stone-100 border border-stone-200 text-[11px] font-bold text-stone-600">Último KM anterior: —</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="ponto-rate-pill" class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-950 font-black text-[11px]">Tarifa: R$ 0,87/km</span>
+          </div>
+        </div>
+
+        <!-- Cartão de Confronto Ao Vivo do Dia (KM Odômetro x Check-ins) -->
+        <div id="ponto-day-confronto-card" class="card p-4 border-l-4 border-l-cyan-600 bg-white space-y-2.5 text-xs"></div>
+
+        <!-- Dois Cartões Lado a Lado: Início (Saindo de Casa) e Fim (Chegando em Casa) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- CARD 1: INÍCIO DA JORNADA -->
+          <div class="card p-4 space-y-3 border-t-4 border-t-emerald-600">
+            <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-2">
+              <div>
+                <h3 class="text-sm font-black text-cg_dark uppercase">🌅 1. Início da Jornada (Saindo de Casa)</h3>
+                <p class="text-[11px] text-stone-500">Digite o KM do painel ao sair de casa e tire a foto do odômetro.</p>
+              </div>
+              <span id="ponto-ini-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-stone-600">Pendente</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[10px] font-black uppercase text-stone-600 mb-1">KM Inicial do Veículo *</label>
+                <input type="number" inputmode="numeric" id="ponto-inp-km-ini" placeholder="Ex: 84250" class="w-full border-2 border-stone-300 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm font-black bg-white text-cg_dark" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-black uppercase text-stone-600 mb-1">Horário Saída:</label>
+                <input type="time" id="ponto-inp-hora-ini" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold bg-stone-50" />
+              </div>
+            </div>
+
+            <!-- GPS Saída -->
+            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+              <span id="ponto-gps-ini-status" class="text-[11px] font-semibold text-stone-500">📍 GPS de saída não capturado</span>
+              <button type="button" onclick="captureWorkdayGps('ini')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300 text-cg_dark font-black text-[10px] transition">
+                📍 Capturar GPS Saída
+              </button>
+            </div>
+
+            <!-- Foto Obrigatória Odômetro Início -->
+            <div id="ponto-card-photo-ini" class="p-3 rounded-xl bg-amber-50/70 border-2 border-amber-300 space-y-2 transition">
+              <div class="flex items-center justify-between gap-1">
+                <label class="text-[10px] font-black uppercase text-cg_dark">📷 Foto do Painel / Odômetro Inicial *</label>
+                <span id="ponto-photo-badge-ini" class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-black">⚠️ Obrigatória</span>
+              </div>
+              <input type="file" id="ponto-file-ini" accept="image/*" capture="environment" onchange="handlePontoPhotoUpload('ini', this)" class="block w-full text-[11px] text-stone-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-black file:bg-emerald-700 file:text-white hover:file:bg-emerald-800 cursor-pointer" />
+              <div id="ponto-prev-wrap-ini" class="hidden relative rounded-xl overflow-hidden border border-stone-300">
+                <img id="ponto-prev-ini" src="" class="w-full h-36 object-cover cursor-pointer" onclick="openVisitPhotoLightbox(this.src, 'Odômetro — Início da Jornada')" />
+                <button type="button" onclick="removePontoPhoto('ini')" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-black shadow">✕ Remover</button>
+              </div>
+            </div>
+
+            <button type="button" onclick="saveWorkdayStart()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition">
+              🚗 Salvar Início de Jornada
+            </button>
+          </div>
+
+          <!-- CARD 2: FIM DA JORNADA -->
+          <div class="card p-4 space-y-3 border-t-4 border-t-cg_rust">
+            <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-2">
+              <div>
+                <h3 class="text-sm font-black text-cg_dark uppercase">🌙 2. Fim da Jornada (Chegando em Casa)</h3>
+                <p class="text-[11px] text-stone-500">Ao encerrar o expediente em casa, lance o KM final com a foto do painel.</p>
+              </div>
+              <span id="ponto-fim-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-stone-600">Em aberto</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[10px] font-black uppercase text-stone-600 mb-1">KM Final do Veículo *</label>
+                <input type="number" inputmode="numeric" id="ponto-inp-km-fim" placeholder="Ex: 84342" class="w-full border-2 border-stone-300 focus:border-cg_rust rounded-xl px-3 py-2 text-sm font-black bg-white text-cg_dark" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-black uppercase text-stone-600 mb-1">Horário Chegada:</label>
+                <input type="time" id="ponto-inp-hora-fim" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold bg-stone-50" />
+              </div>
+            </div>
+
+            <!-- GPS Chegada -->
+            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+              <span id="ponto-gps-fim-status" class="text-[11px] font-semibold text-stone-500">📍 GPS de chegada não capturado</span>
+              <button type="button" onclick="captureWorkdayGps('fim')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300 text-cg_dark font-black text-[10px] transition">
+                📍 Capturar GPS Chegada
+              </button>
+            </div>
+
+            <!-- Foto Obrigatória Odômetro Fim -->
+            <div id="ponto-card-photo-fim" class="p-3 rounded-xl bg-amber-50/70 border-2 border-amber-300 space-y-2 transition">
+              <div class="flex items-center justify-between gap-1">
+                <label class="text-[10px] font-black uppercase text-cg_dark">📷 Foto do Painel / Odômetro Final *</label>
+                <span id="ponto-photo-badge-fim" class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-black">⚠️ Obrigatória</span>
+              </div>
+              <input type="file" id="ponto-file-fim" accept="image/*" capture="environment" onchange="handlePontoPhotoUpload('fim', this)" class="block w-full text-[11px] text-stone-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-black file:bg-cg_rust file:text-white hover:file:opacity-90 cursor-pointer" />
+              <div id="ponto-prev-wrap-fim" class="hidden relative rounded-xl overflow-hidden border border-stone-300">
+                <img id="ponto-prev-fim" src="" class="w-full h-36 object-cover cursor-pointer" onclick="openVisitPhotoLightbox(this.src, 'Odômetro — Fim da Jornada')" />
+                <button type="button" onclick="removePontoPhoto('fim')" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-black shadow">✕ Remover</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Observação / Justificativa de Desvio (Opcional):</label>
+              <input type="text" id="ponto-inp-obs" placeholder="Ex: Retorno na distribuidora para retirar mercadoria ou desvio por obra" class="w-full border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white" />
+            </div>
+
+            <button type="button" onclick="saveWorkdayFinish()" class="w-full py-2.5 px-4 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">
+              🏁 Finalizar Jornada do Dia
+            </button>
+          </div>
+        </div>
+
+        <!-- Histórico Recente de Jornadas do Mês -->
+        <div class="card p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 border-b border-stone-200 pb-2">
+            <h4 class="text-xs font-black uppercase text-cg_dark">🗓️ Jornadas Registradas no Mês</h4>
+            <span id="ponto-recent-count" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-stone-700">0 dias</span>
+          </div>
+          <div id="ponto-recent-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           SUB-ABA 2: LANÇAMENTO DE DESPESAS (PEDÁGIOS & OUTROS COM AUTORIZAÇÃO)
+      ====================================================================== -->
+      <div id="ponto-pane-despesas" class="hidden space-y-4">
+        <div class="card p-4 space-y-3 border-t-4 border-t-cg_gold">
+          <div class="border-b border-stone-100 pb-2">
+            <h3 class="text-sm font-black text-cg_dark uppercase">🧾 Lançar Despesa de Trabalho</h3>
+            <p class="text-[11px] text-stone-500">Categorias permitidas: <strong>Pedágio</strong> e <strong>Outros (com autorização prévia)</strong>. Anexe sempre o comprovante.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div>
+              <label class="block text-[10px] font-black uppercase text-stone-600 mb-1">Data *</label>
+              <input type="date" id="exp-inp-date" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-black uppercase text-stone-600 mb-1">Categoria *</label>
+              <select id="exp-sel-cat" onchange="onExpenseCategoryChange()" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-black bg-white text-cg_dark">
+                <option value="Pedágio">🛣️ Pedágio</option>
+                <option value="Outros (com autorização)">📌 Outros (com autorização)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-black uppercase text-stone-600 mb-1">Valor (R$) *</label>
+              <input type="number" step="0.01" min="0.01" inputmode="decimal" id="exp-inp-valor" placeholder="Ex: 14.80" class="w-full border-2 border-stone-300 rounded-xl px-3 py-2 text-xs font-black bg-white text-cg_dark" />
+            </div>
+            <div id="exp-auth-wrap" class="hidden">
+              <label class="block text-[10px] font-black uppercase text-rose-800 mb-1">Autorizado por *</label>
+              <input type="text" id="exp-inp-auth" placeholder="Nome de quem autorizou" class="w-full border-2 border-rose-300 rounded-xl px-3 py-2 text-xs font-bold bg-rose-50/40" />
+            </div>
+          </div>
+
+          <div class="text-xs">
+            <label class="block text-[10px] font-black uppercase text-stone-600 mb-1">Descrição / Praça / Detalhe *</label>
+            <input type="text" id="exp-inp-desc" placeholder="Ex: Pedágio Rod. Bandeirantes — Limeira/Campinas" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white" />
+          </div>
+
+          <!-- Foto Obrigatória do Recibo / Comprovante -->
+          <div id="ponto-card-photo-exp" class="p-3 rounded-xl bg-amber-50/70 border-2 border-amber-300 space-y-2 transition">
+            <div class="flex items-center justify-between gap-1">
+              <label class="text-[10px] font-black uppercase text-cg_dark">📷 Foto do Recibo / Comprovante / Tag *</label>
+              <span id="ponto-photo-badge-exp" class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-black">⚠️ Obrigatória</span>
+            </div>
+            <input type="file" id="ponto-file-exp" accept="image/*" capture="environment" onchange="handlePontoPhotoUpload('exp', this)" class="block w-full text-[11px] text-stone-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-black file:bg-cg_dark file:text-white hover:file:bg-stone-700 cursor-pointer" />
+            <div id="ponto-prev-wrap-exp" class="hidden relative rounded-xl overflow-hidden border border-stone-300 max-w-xs">
+              <img id="ponto-prev-exp" src="" class="w-full h-36 object-cover cursor-pointer" onclick="openVisitPhotoLightbox(this.src, 'Comprovante de Despesa')" />
+              <button type="button" onclick="removePontoPhoto('exp')" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-black shadow">✕ Remover</button>
+            </div>
+          </div>
+
+          <button type="button" onclick="saveNewExpense()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-cg_dark hover:bg-stone-800 text-white font-black text-xs shadow-sm transition">
+            💾 Salvar Despesa para Reembolso
+          </button>
+        </div>
+
+        <!-- Lista de Despesas do Mês -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
+            <div>
+              <h4 class="text-xs font-black uppercase text-cg_dark">📋 Despesas Lançadas</h4>
+              <p class="text-[11px] text-stone-500">Somente itens aprovados pela gerência entram no valor final do reembolso.</p>
+            </div>
+            <input type="month" id="exp-list-month" onchange="renderExpensesList()" class="border border-stone-300 rounded-xl px-2.5 py-1 text-xs font-bold bg-white" />
+          </div>
+          <div id="exp-month-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           SUB-ABA 3: FECHAMENTO MENSAL & SOLICITAÇÃO DE REEMBOLSO
+      ====================================================================== -->
+      <div id="ponto-pane-fechamento" class="hidden space-y-4">
+        <div class="card p-4 space-y-3 border-t-4 border-t-emerald-600">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h3 class="text-sm font-black text-cg_dark uppercase">💰 Fechamento Mensal &amp; Solicitação de Reembolso</h3>
+              <p class="text-[11px] text-stone-500">Resumo consolidado de KM rodado, pedágios e despesas autorizadas do mês selecionado.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="month" id="ponto-close-month" onchange="renderPontoFechamento()" class="border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-black bg-white text-cg_dark" />
+              <button type="button" onclick="requestMonthlyReimbursementWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition">
+                📲 Solicitar Fechamento (WhatsApp)
+              </button>
+              <button type="button" onclick="generateReimbursementPDF('colaborador')" class="px-3 py-1.5 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition">
+                📄 Gerar PDF Reembolso
+              </button>
+            </div>
+          </div>
+
+          <div id="ponto-close-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs"></div>
+          <div id="ponto-close-pending-alert" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950"></div>
+        </div>
+
+        <!-- Extrato Detalhado Dia a Dia + Despesas -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 card p-4 space-y-2.5">
+            <h4 class="text-xs font-black uppercase text-cg_dark border-b border-stone-200 pb-2">🚗 Extrato de KM por Dia</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-[11px]">
+                <thead class="bg-stone-100 text-stone-600 uppercase text-[10px]">
+                  <tr>
+                    <th class="p-2">Data</th>
+                    <th class="p-2">KM Ini → Fim</th>
+                    <th class="p-2 text-right">KM Valid.</th>
+                    <th class="p-2 text-right">Check-ins</th>
+                    <th class="p-2 text-right">Valor</th>
+                    <th class="p-2 text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-close-workdays" class="divide-y divide-stone-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 card p-4 space-y-2.5">
+            <h4 class="text-xs font-black uppercase text-cg_dark border-b border-stone-200 pb-2">🧾 Extrato de Pedágios &amp; Outros</h4>
+            <div id="close-expenses-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -3869,7 +4247,7 @@
     // Nova Lógica de Navegação em Cards
     function goHome() {
       // Oculta todas as seções internas
-      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv'].forEach(t => {
+      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv', 'ponto'].forEach(t => {
         const el = document.getElementById('sec-' + t);
         if (el) el.classList.add('hidden');
       });
@@ -3884,7 +4262,7 @@
     function openMenu(tab) {
       // Oculta a Home e todas as outras seções
       document.getElementById('sec-home').classList.add('hidden');
-      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv'].forEach(t => {
+      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv', 'ponto'].forEach(t => {
         const el = document.getElementById('sec-' + t);
         if (el) el.classList.add('hidden');
       });
@@ -3909,6 +4287,9 @@
       if (tab === 'rfv') {
         initRfvModule();
         renderRfvModule();
+      }
+      if (tab === 'ponto') {
+        openPontoModule();
       }
       if (tab === 'admin') {
         if (!isGerenciaUser()) { goHome(); return; }
@@ -3938,7 +4319,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '72';
+    const APP_VERSION = '73';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -6271,7 +6652,7 @@
     function setAuditoriaSubTab(tab) {
       if (!isGerenciaUser()) { goHome(); return; }
       activeAuditoriaSubTab = tab;
-      ['visitas', 'acessos', 'checkins'].forEach(t => {
+      ['visitas', 'ponto', 'acessos', 'checkins'].forEach(t => {
         const pane = document.getElementById('aud-pane-' + t);
         const btn = document.getElementById('aud-tab-' + t);
         if (pane) pane.classList.toggle('hidden', t !== tab);
@@ -6283,6 +6664,10 @@
       });
       if (tab === 'visitas') {
         renderVisitAudit();
+      } else if (tab === 'ponto') {
+        initPontoAuditControls();
+        renderPontoAuditoria();
+        syncPontoAndExpensesWithSupabase(false);
       } else if (tab === 'acessos') {
         syncSupabaseConfigInputs();
         loadSupabaseAccessLogs();
@@ -6294,13 +6679,16 @@
     function openAuditoriaScreen() {
       setAuditoriaSubTab(activeAuditoriaSubTab || 'visitas');
       syncVisitsWithSupabase(false);
+      if (typeof syncPontoAndExpensesWithSupabase === 'function') syncPontoAndExpensesWithSupabase(false);
     }
 
     async function refreshAllAuditoriaData(showToast = false) {
       await syncVisitsWithSupabase(showToast);
+      if (typeof syncPontoAndExpensesWithSupabase === 'function') await syncPontoAndExpensesWithSupabase(false);
       syncSupabaseConfigInputs();
       await loadSupabaseAccessLogs();
       await loadDailyCheckinFeedbacks();
+      if (activeAuditoriaSubTab === 'ponto') renderPontoAuditoria();
     }
 
     function parseRupturaObj(val) {
@@ -10083,6 +10471,1687 @@ notify pgrst, 'reload schema';`;
       a.href = URL.createObjectURL(blob);
       a.download = `Matriz_RFV_Casagrande_${getTodayIsoBR()}.csv`;
       a.click();
+    }
+
+    // =========================================================================
+    // MÓDULO: PONTO DE JORNADA (KM/ODÔMETRO), CONFRONTO CHECK-INS & DESPESAS (v73)
+    // =========================================================================
+    const WORKDAY_LOGS_KEY = 'cg_workday_logs_v1';
+    const PENDING_WORKDAYS_KEY = 'cg_pending_workdays_v1';
+    const EXPENSE_LOGS_KEY = 'cg_expense_logs_v1';
+    const PENDING_EXPENSES_KEY = 'cg_pending_expenses_v1';
+    const KM_RATE_STORAGE_KEY = 'cg_ponto_km_rate_v1';
+    const DEFAULT_KM_RATE = 0.87;
+    const PONTO_ROAD_FACTOR = 1.28; // Fator viário sobre distância linha reta (casa -> lojas -> casa)
+
+    let activePontoSubTab = 'jornada';
+    let pontoSyncInFlight = false;
+    let tempPontoPhotoIni = '';
+    let tempPontoPhotoFim = '';
+    let tempPontoPhotoExp = '';
+    let tempPontoGpsIni = { lat: null, lng: null };
+    let tempPontoGpsFim = { lat: null, lng: null };
+
+    function getPontoKmRate() {
+      try {
+        const raw = localStorage.getItem(KM_RATE_STORAGE_KEY);
+        const val = parseFloat(raw);
+        if (!isNaN(val) && val > 0) return val;
+      } catch (e) {}
+      return DEFAULT_KM_RATE;
+    }
+
+    function savePontoKmRate(val) {
+      const n = parseFloat(String(val).replace(',', '.'));
+      if (isNaN(n) || n <= 0) return false;
+      try { localStorage.setItem(KM_RATE_STORAGE_KEY, n.toFixed(2)); } catch (e) {}
+      return true;
+    }
+
+    function getCurrentYearMonthBR() {
+      return getTodayIsoBR().slice(0, 7);
+    }
+
+    function formatMonthBR(ym) {
+      if (!ym || !ym.includes('-')) return ym || '';
+      const [y, m] = ym.split('-');
+      const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      return `${names[Math.max(0, Math.min(11, Number(m) - 1))]}/${y}`;
+    }
+
+    function getWorkdayLogs() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(WORKDAY_LOGS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveWorkdayLogsLocal(list) {
+      const sorted = [...list].sort((a, b) => String(b.data_iso || '').localeCompare(String(a.data_iso || ''))).slice(0, 180);
+      // Protege cota de 5MB do localStorage mantendo fotos em base64 nos 14 dias mais recentes localmente
+      const trimmed = sorted.map((w, idx) => idx >= 14 ? { ...w, foto_km_inicio: '', foto_km_fim: '' } : w);
+      try {
+        localStorage.setItem(WORKDAY_LOGS_KEY, JSON.stringify(trimmed));
+      } catch (e) {
+        const ultra = trimmed.map((w, idx) => idx >= 5 ? { ...w, foto_km_inicio: '', foto_km_fim: '' } : w);
+        try { localStorage.setItem(WORKDAY_LOGS_KEY, JSON.stringify(ultra)); } catch (e2) {}
+      }
+    }
+
+    function getPendingWorkdayQueue() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(PENDING_WORKDAYS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function savePendingWorkdayQueue(arr) {
+      try { localStorage.setItem(PENDING_WORKDAYS_KEY, JSON.stringify(arr.slice(-30))); } catch (e) {}
+    }
+
+    function getExpenseLogs() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(EXPENSE_LOGS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveExpenseLogsLocal(list) {
+      const sorted = [...list].sort((a, b) => String(b.data_iso || '').localeCompare(String(a.data_iso || '')) || String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, 300);
+      const trimmed = sorted.map((ex, idx) => idx >= 20 ? { ...ex, foto_recibo: '' } : ex);
+      try {
+        localStorage.setItem(EXPENSE_LOGS_KEY, JSON.stringify(trimmed));
+      } catch (e) {
+        const ultra = trimmed.map((ex, idx) => idx >= 6 ? { ...ex, foto_recibo: '' } : ex);
+        try { localStorage.setItem(EXPENSE_LOGS_KEY, JSON.stringify(ultra)); } catch (e2) {}
+      }
+    }
+
+    function getPendingExpenseQueue() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(PENDING_EXPENSES_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function savePendingExpenseQueue(arr) {
+      try { localStorage.setItem(PENDING_EXPENSES_KEY, JSON.stringify(arr.slice(-40))); } catch (e) {}
+    }
+
+    function updatePontoSyncBadge(text, cls) {
+      const el = document.getElementById('ponto-sync-badge');
+      if (el) {
+        el.textContent = text;
+        el.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black ' + cls;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // CONFRONTO AUTOMÁTICO: KM ODÔMETRO VS. CHECK-INS DO DIA (CASA -> LOJAS -> CASA)
+    // -------------------------------------------------------------------------
+    function computeWorkdayConfronto(workday) {
+      const dataIso = workday ? workday.data_iso : getTodayIsoBR();
+      const userKey = workday ? String(workday.usuario || '').toLowerCase() : (currentUser ? String(currentUser.user || '').toLowerCase() : 'raul');
+      const allDayVisits = getVisitLogs().filter(v => v.data_iso === dataIso);
+      const dayVisits = allDayVisits
+        .filter(v => !userKey || String(v.usuario || '').toLowerCase() === userKey || userKey === 'admin' || userKey === 'gerencia')
+        .sort((a, b) => String(a.hora_checkin || '').localeCompare(String(b.hora_checkin || '')));
+
+      // Mapa de fallback de coordenadas caso alguma visita tenha sido salva sem GPS
+      const mapLookup = new Map();
+      try {
+        if (typeof getEnrichedMapClients === 'function') {
+          getEnrichedMapClients().forEach(c => mapLookup.set(c.key, { lat: c.lat, lng: c.lng }));
+        }
+      } catch (e) {}
+
+      const points = [];
+      const hasStartGps = workday && workday.gps_inicio_lat != null && workday.gps_inicio_lng != null;
+      const hasEndGps = workday && workday.gps_fim_lat != null && workday.gps_fim_lng != null;
+
+      if (hasStartGps) {
+        points.push({ lat: Number(workday.gps_inicio_lat), lng: Number(workday.gps_inicio_lng), label: 'Casa (Saída)' });
+      }
+      dayVisits.forEach(v => {
+        if (v.gps_lat != null && v.gps_lng != null) {
+          points.push({ lat: Number(v.gps_lat), lng: Number(v.gps_lng), label: v.cliente });
+        } else {
+          const fallback = mapLookup.get(normVisitName(v.cliente));
+          if (fallback && fallback.lat && fallback.lng) {
+            points.push({ lat: fallback.lat, lng: fallback.lng, label: v.cliente });
+          }
+        }
+      });
+      if (hasEndGps) {
+        points.push({ lat: Number(workday.gps_fim_lat), lng: Number(workday.gps_fim_lng), label: 'Casa (Chegada)' });
+      } else if (hasStartGps && dayVisits.length > 0) {
+        // Se ainda não capturou GPS de chegada mas já finalizou o dia em casa, estima o retorno ao ponto de saída
+        points.push({ lat: Number(workday.gps_inicio_lat), lng: Number(workday.gps_inicio_lng), label: 'Retorno est. Casa' });
+      }
+
+      let straightKm = 0;
+      for (let i = 1; i < points.length; i++) {
+        straightKm += haversineKm(points[i - 1].lat, points[i - 1].lng, points[i].lat, points[i].lng);
+      }
+      const kmEstimado = points.length >= 2 ? Number((straightKm * PONTO_ROAD_FACTOR).toFixed(1)) : 0;
+
+      const kmIni = workday && workday.km_inicio != null ? Number(workday.km_inicio) : null;
+      const kmFim = workday && workday.km_fim != null ? Number(workday.km_fim) : null;
+      const kmRodado = (kmIni !== null && kmFim !== null && kmFim >= kmIni) ? Number((kmFim - kmIni).toFixed(1)) : null;
+      const kmEfetivo = (workday && workday.km_aprovado != null && workday.km_aprovado !== '') ? Number(workday.km_aprovado) : kmRodado;
+
+      let diffKm = null;
+      let diffPct = null;
+      let level = 'ABERTO'; // ABERTO | OK | ATENCAO | DIVERGENCIA | SEM_GPS
+      let label = '⏳ Jornada em aberto';
+      let badgeCls = 'bg-stone-100 text-stone-700';
+
+      if (kmRodado !== null) {
+        if (dayVisits.length === 0) {
+          diffKm = kmRodado;
+          diffPct = kmRodado > 0 ? 100 : 0;
+          if (kmRodado > 15) {
+            level = 'DIVERGENCIA';
+            label = '🔴 Sem check-ins no dia';
+            badgeCls = 'bg-red-100 text-red-800';
+          } else {
+            level = 'OK';
+            label = '🟢 Compatível (baixo KM)';
+            badgeCls = 'bg-emerald-100 text-emerald-800';
+          }
+        } else if (kmEstimado <= 0) {
+          level = 'SEM_GPS';
+          label = '⚪ Sem GPS p/ confronto';
+          badgeCls = 'bg-stone-100 text-stone-600';
+        } else {
+          diffKm = Number((kmRodado - kmEstimado).toFixed(1));
+          const absDiff = Math.abs(diffKm);
+          diffPct = kmEstimado > 0 ? Number(((absDiff / kmEstimado) * 100).toFixed(1)) : 100;
+          if (diffPct <= 20 || absDiff <= 15) {
+            level = 'OK';
+            label = '🟢 Compatível';
+            badgeCls = 'bg-emerald-100 text-emerald-800';
+          } else if (diffPct <= 35) {
+            level = 'ATENCAO';
+            label = '🟡 Atenção (21%–35%)';
+            badgeCls = 'bg-amber-100 text-amber-900';
+          } else {
+            level = 'DIVERGENCIA';
+            label = '🔴 Divergência Alta (>35%)';
+            badgeCls = 'bg-red-100 text-red-800';
+          }
+        }
+      }
+
+      return {
+        checkinsCount: dayVisits.length,
+        visitNames: dayVisits.map(v => v.cliente),
+        kmRodado,
+        kmEfetivo,
+        kmEstimado,
+        diffKm,
+        diffPct,
+        level,
+        label,
+        badgeCls
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // SUPABASE SYNC: app_workday_logs & app_expense_logs
+    // -------------------------------------------------------------------------
+    async function pushSingleWorkdayToSupabase(cfg, wd) {
+      const payload = {
+        workday_uid: wd.workday_uid,
+        usuario: wd.usuario,
+        vendedor_nome: wd.vendedor_nome || wd.usuario,
+        data_iso: wd.data_iso,
+        data_br: wd.data_br || formatIsoDateBR(wd.data_iso),
+        hora_inicio: wd.hora_inicio || '',
+        km_inicio: wd.km_inicio != null ? Number(wd.km_inicio) : null,
+        gps_inicio_lat: wd.gps_inicio_lat != null ? Number(wd.gps_inicio_lat) : null,
+        gps_inicio_lng: wd.gps_inicio_lng != null ? Number(wd.gps_inicio_lng) : null,
+        foto_km_inicio: wd.foto_km_inicio || '',
+        hora_fim: wd.hora_fim || '',
+        km_fim: wd.km_fim != null ? Number(wd.km_fim) : null,
+        gps_fim_lat: wd.gps_fim_lat != null ? Number(wd.gps_fim_lat) : null,
+        gps_fim_lng: wd.gps_fim_lng != null ? Number(wd.gps_fim_lng) : null,
+        foto_km_fim: wd.foto_km_fim || '',
+        km_rodado: wd.km_rodado != null ? Number(wd.km_rodado) : null,
+        km_estimado_checkins: wd.km_estimado_checkins != null ? Number(wd.km_estimado_checkins) : 0,
+        checkins_count: wd.checkins_count != null ? Number(wd.checkins_count) : 0,
+        divergencia_pct: wd.divergencia_pct != null ? Number(wd.divergencia_pct) : 0,
+        km_aprovado: wd.km_aprovado != null && wd.km_aprovado !== '' ? Number(wd.km_aprovado) : null,
+        tarifa_km: wd.tarifa_km != null ? Number(wd.tarifa_km) : getPontoKmRate(),
+        status_aprovacao: wd.status_aprovacao || 'PENDENTE',
+        obs_vendedor: wd.obs_vendedor || '',
+        obs_gerencia: wd.obs_gerencia || '',
+        aprovado_por: wd.aprovado_por || '',
+        updated_at: new Date().toISOString()
+      };
+      const res = await fetch(`${cfg.url}/rest/v1/app_workday_logs?on_conflict=workday_uid`, {
+        method: 'POST',
+        headers: getSupabaseAuthHeaders(cfg.anonKey, {
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        }),
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    }
+
+    async function pushSingleExpenseToSupabase(cfg, ex) {
+      const payload = {
+        expense_uid: ex.expense_uid,
+        usuario: ex.usuario,
+        vendedor_nome: ex.vendedor_nome || ex.usuario,
+        data_iso: ex.data_iso,
+        data_br: ex.data_br || formatIsoDateBR(ex.data_iso),
+        categoria: ex.categoria,
+        descricao: ex.descricao || '',
+        valor: Number(ex.valor || 0),
+        autorizado_por: ex.autorizado_por || '',
+        foto_recibo: ex.foto_recibo || '',
+        status_aprovacao: ex.status_aprovacao || 'PENDENTE',
+        obs_gerencia: ex.obs_gerencia || '',
+        aprovado_por: ex.aprovado_por || '',
+        updated_at: new Date().toISOString()
+      };
+      const res = await fetch(`${cfg.url}/rest/v1/app_expense_logs?on_conflict=expense_uid`, {
+        method: 'POST',
+        headers: getSupabaseAuthHeaders(cfg.anonKey, {
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        }),
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    }
+
+    async function syncPontoAndExpensesWithSupabase(showToast = false) {
+      if (pontoSyncInFlight) return;
+      const cfg = (typeof getSupabaseConfig === 'function') ? getSupabaseConfig() : { url: '', anonKey: '' };
+      if (!cfg.url || !cfg.anonKey) {
+        updatePontoSyncBadge('💾 Modo Local', 'bg-amber-100 text-amber-950');
+        return;
+      }
+
+      pontoSyncInFlight = true;
+      updatePontoSyncBadge('⏳ Sincronizando...', 'bg-blue-100 text-blue-900');
+
+      try {
+        // 1. Envia filas pendentes
+        const qWd = getPendingWorkdayQueue();
+        if (qWd.length > 0) {
+          const remWd = [];
+          for (const item of qWd) {
+            try { if (!(await pushSingleWorkdayToSupabase(cfg, item))) remWd.push(item); } catch (e) { remWd.push(item); }
+          }
+          savePendingWorkdayQueue(remWd);
+        }
+        const qEx = getPendingExpenseQueue();
+        if (qEx.length > 0) {
+          const remEx = [];
+          for (const item of qEx) {
+            try { if (!(await pushSingleExpenseToSupabase(cfg, item))) remEx.push(item); } catch (e) { remEx.push(item); }
+          }
+          savePendingExpenseQueue(remEx);
+        }
+
+        // 2. Baixa registros remotos de Ponto e Despesas
+        const [resWd, resEx] = await Promise.all([
+          fetch(`${cfg.url}/rest/v1/app_workday_logs?select=*&order=data_iso.desc&limit=120`, { headers: getSupabaseAuthHeaders(cfg.anonKey) }),
+          fetch(`${cfg.url}/rest/v1/app_expense_logs?select=*&order=data_iso.desc&limit=200`, { headers: getSupabaseAuthHeaders(cfg.anonKey) })
+        ]);
+
+        if (resWd.ok && resEx.ok) {
+          const remoteWds = await resWd.json();
+          const remoteExs = await resEx.json();
+
+          if (Array.isArray(remoteWds)) {
+            const localMap = new Map();
+            getWorkdayLogs().forEach(w => localMap.set(w.workday_uid, w));
+            remoteWds.forEach(r => {
+              const prev = localMap.get(r.workday_uid) || {};
+              localMap.set(r.workday_uid, {
+                ...prev,
+                ...r,
+                foto_km_inicio: r.foto_km_inicio || prev.foto_km_inicio || '',
+                foto_km_fim: r.foto_km_fim || prev.foto_km_fim || ''
+              });
+            });
+            saveWorkdayLogsLocal(Array.from(localMap.values()));
+          }
+
+          if (Array.isArray(remoteExs)) {
+            const exMap = new Map();
+            getExpenseLogs().forEach(x => exMap.set(x.expense_uid, x));
+            remoteExs.forEach(r => {
+              const prev = exMap.get(r.expense_uid) || {};
+              exMap.set(r.expense_uid, {
+                ...prev,
+                ...r,
+                foto_recibo: r.foto_recibo || prev.foto_recibo || ''
+              });
+            });
+            saveExpenseLogsLocal(Array.from(exMap.values()));
+          }
+
+          updatePontoSyncBadge('🟢 Nuvem Sincronizada', 'bg-emerald-100 text-emerald-900');
+          renderActivePontoViews();
+          if (showToast) alert('✅ Ponto (KM) e Despesas sincronizados com a nuvem!');
+        } else {
+          const code = !resWd.ok ? resWd.status : resEx.status;
+          updatePontoSyncBadge(`🟡 Tabelas Ponto pendentes (HTTP ${code})`, 'bg-amber-100 text-amber-950');
+          if (showToast) {
+            alert(`Ponto salvo localmente! Para sincronizar na nuvem, execute o SQL das tabelas app_workday_logs e app_expense_logs no Supabase (botão "📋 SQL Supabase" na Auditoria).`);
+          }
+        }
+      } catch (e) {
+        updatePontoSyncBadge('🟡 Offline (Salvo no aparelho)', 'bg-amber-100 text-amber-950');
+      } finally {
+        pontoSyncInFlight = false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // NAVEGAÇÃO & CONTROLE DE INTERFACE DO MÓDULO PONTO
+    // -------------------------------------------------------------------------
+    function openPontoModule() {
+      const btnAud = document.getElementById('btn-ponto-goto-auditoria');
+      if (btnAud) btnAud.classList.toggle('hidden', !isGerenciaUser());
+
+      const today = getTodayIsoBR();
+      const ym = getCurrentYearMonthBR();
+      const dateInp = document.getElementById('ponto-inp-date');
+      if (dateInp && !dateInp.value) dateInp.value = today;
+      const expDate = document.getElementById('exp-inp-date');
+      if (expDate && !expDate.value) expDate.value = today;
+      const expMonth = document.getElementById('exp-list-month');
+      if (expMonth && !expMonth.value) expMonth.value = ym;
+      const closeMonth = document.getElementById('ponto-close-month');
+      if (closeMonth && !closeMonth.value) closeMonth.value = ym;
+
+      setPontoSubTab(activePontoSubTab || 'jornada');
+      syncPontoAndExpensesWithSupabase(false);
+    }
+
+    function openPontoAuditoriaShortcut() {
+      openMenu('auditoria');
+      setAuditoriaSubTab('ponto');
+    }
+
+    function setPontoSubTab(tab) {
+      activePontoSubTab = tab;
+      ['jornada', 'despesas', 'fechamento'].forEach(t => {
+        const pane = document.getElementById('ponto-pane-' + t);
+        const btn = document.getElementById('ponto-tab-' + t);
+        if (pane) pane.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = (t === tab)
+            ? 'py-2 px-2 rounded-lg text-[11px] md:text-xs font-black bg-cyan-500 text-slate-950 shadow transition'
+            : 'py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition';
+        }
+      });
+      renderActivePontoViews();
+    }
+
+    function renderActivePontoViews() {
+      const ratePill = document.getElementById('ponto-rate-pill');
+      if (ratePill) ratePill.textContent = `Tarifa: ${fmtBRL(getPontoKmRate())}/km`;
+      if (activePontoSubTab === 'jornada') loadWorkdayFormForDate();
+      else if (activePontoSubTab === 'despesas') renderExpensesList();
+      else if (activePontoSubTab === 'fechamento') renderPontoFechamento();
+      if (isGerenciaUser() && activeAuditoriaSubTab === 'ponto') renderPontoAuditoria();
+    }
+
+    function renderPontoPhotoPreview(type, dataUrl) {
+      const imgEl = document.getElementById('ponto-prev-' + type);
+      const wrapEl = document.getElementById('ponto-prev-wrap-' + type);
+      const badgeEl = document.getElementById('ponto-photo-badge-' + type);
+      const cardEl = document.getElementById('ponto-card-photo-' + type);
+      if (!imgEl || !wrapEl) return;
+      if (dataUrl) {
+        imgEl.src = dataUrl;
+        wrapEl.classList.remove('hidden');
+        if (badgeEl) {
+          badgeEl.textContent = '✅ Foto OK';
+          badgeEl.className = 'px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black';
+        }
+        if (cardEl) cardEl.className = 'p-3 rounded-xl bg-emerald-50/40 border-2 border-emerald-400 space-y-2 transition';
+      } else {
+        imgEl.src = '';
+        wrapEl.classList.add('hidden');
+        if (badgeEl) {
+          badgeEl.textContent = '⚠️ Obrigatória';
+          badgeEl.className = 'px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-black';
+        }
+        if (cardEl) cardEl.className = 'p-3 rounded-xl bg-amber-50/70 border-2 border-amber-300 space-y-2 transition';
+      }
+    }
+
+    function handlePontoPhotoUpload(type, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 900;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.65);
+          if (type === 'ini') { tempPontoPhotoIni = compressed; if (tempPontoGpsIni.lat === null) captureWorkdayGps('ini', true); }
+          else if (type === 'fim') { tempPontoPhotoFim = compressed; if (tempPontoGpsFim.lat === null) captureWorkdayGps('fim', true); }
+          else tempPontoPhotoExp = compressed;
+          renderPontoPhotoPreview(type, compressed);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePontoPhoto(type) {
+      const inp = document.getElementById('ponto-file-' + type);
+      if (inp) inp.value = '';
+      if (type === 'ini') tempPontoPhotoIni = '';
+      else if (type === 'fim') tempPontoPhotoFim = '';
+      else tempPontoPhotoExp = '';
+      renderPontoPhotoPreview(type, '');
+    }
+
+    function captureWorkdayGps(which, silent = false) {
+      const stEl = document.getElementById(`ponto-gps-${which}-status`);
+      if (!('geolocation' in navigator)) {
+        if (stEl) stEl.textContent = '⚠️ GPS indisponível neste navegador';
+        return;
+      }
+      if (stEl) stEl.textContent = '⏳ Capturando GPS...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          const acc = Math.round(pos.coords.accuracy || 0);
+          if (which === 'ini') tempPontoGpsIni = { lat, lng };
+          else tempPontoGpsFim = { lat, lng };
+          if (stEl) stEl.innerHTML = `<span class="text-emerald-800 font-black">🟢 GPS ${which === 'ini' ? 'Saída' : 'Chegada'} OK</span> (${lat}, ${lng} • ±${acc}m)`;
+        },
+        () => {
+          if (stEl) stEl.textContent = '⚠️ GPS não liberado (permita a localização para confronto automático)';
+          if (!silent) alert('Não foi possível obter o GPS. Libere a permissão de localização do navegador.');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    }
+
+    function getActiveSellerScopeUser() {
+      if (!currentUser) return 'raul';
+      return String(currentUser.user || 'raul').toLowerCase();
+    }
+
+    function loadWorkdayFormForDate() {
+      const dateIso = document.getElementById('ponto-inp-date')?.value || getTodayIsoBR();
+      const userKey = getActiveSellerScopeUser();
+      const uid = `wd_${userKey}_${dateIso}`;
+      const all = getWorkdayLogs();
+      const existing = all.find(w => w.workday_uid === uid) || all.find(w => w.data_iso === dateIso && String(w.usuario || '').toLowerCase() === userKey);
+
+      // Referência do último KM final anterior a esta data
+      const prevDay = all
+        .filter(w => String(w.usuario || '').toLowerCase() === userKey && w.data_iso < dateIso && w.km_fim != null)
+        .sort((a, b) => String(b.data_iso).localeCompare(String(a.data_iso)))[0];
+      const prevPill = document.getElementById('ponto-prev-km-pill');
+      if (prevPill) {
+        prevPill.textContent = prevDay
+          ? `Último KM anterior (${formatIsoDateBR(prevDay.data_iso)}): ${Number(prevDay.km_fim).toLocaleString('pt-BR')} km`
+          : 'Último KM anterior: primeiro registro';
+      }
+
+      const kmIniEl = document.getElementById('ponto-inp-km-ini');
+      const hIniEl = document.getElementById('ponto-inp-hora-ini');
+      const kmFimEl = document.getElementById('ponto-inp-km-fim');
+      const hFimEl = document.getElementById('ponto-inp-hora-fim');
+      const obsEl = document.getElementById('ponto-inp-obs');
+      const iniBadge = document.getElementById('ponto-ini-status-badge');
+      const fimBadge = document.getElementById('ponto-fim-status-badge');
+
+      if (existing) {
+        if (kmIniEl) kmIniEl.value = existing.km_inicio != null ? existing.km_inicio : '';
+        if (hIniEl) hIniEl.value = existing.hora_inicio || getNowTimeHHMM();
+        if (kmFimEl) kmFimEl.value = existing.km_fim != null ? existing.km_fim : '';
+        if (hFimEl) hFimEl.value = existing.hora_fim || getNowTimeHHMM();
+        if (obsEl) obsEl.value = existing.obs_vendedor || '';
+
+        tempPontoPhotoIni = existing.foto_km_inicio || '';
+        tempPontoPhotoFim = existing.foto_km_fim || '';
+        tempPontoGpsIni = { lat: existing.gps_inicio_lat ?? null, lng: existing.gps_inicio_lng ?? null };
+        tempPontoGpsFim = { lat: existing.gps_fim_lat ?? null, lng: existing.gps_fim_lng ?? null };
+
+        if (iniBadge) {
+          iniBadge.textContent = existing.km_inicio != null ? `✅ Registrado (${existing.hora_inicio || ''})` : 'Pendente';
+          iniBadge.className = existing.km_inicio != null ? 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800' : 'px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-stone-600';
+        }
+        if (fimBadge) {
+          fimBadge.textContent = existing.km_fim != null ? `🏁 Encerrado (${existing.hora_fim || ''})` : 'Em aberto';
+          fimBadge.className = existing.km_fim != null ? 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800' : 'px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900';
+        }
+      } else {
+        if (kmIniEl) kmIniEl.value = '';
+        if (hIniEl) hIniEl.value = getNowTimeHHMM();
+        if (kmFimEl) kmFimEl.value = '';
+        if (hFimEl) hFimEl.value = '';
+        if (obsEl) obsEl.value = '';
+        tempPontoPhotoIni = '';
+        tempPontoPhotoFim = '';
+        tempPontoGpsIni = { lat: null, lng: null };
+        tempPontoGpsFim = { lat: null, lng: null };
+        if (iniBadge) { iniBadge.textContent = 'Pendente'; iniBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-stone-600'; }
+        if (fimBadge) { fimBadge.textContent = 'Em aberto'; fimBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-100 text-stone-600'; }
+      }
+
+      renderPontoPhotoPreview('ini', tempPontoPhotoIni);
+      renderPontoPhotoPreview('fim', tempPontoPhotoFim);
+
+      const gpsIniEl = document.getElementById('ponto-gps-ini-status');
+      if (gpsIniEl) {
+        gpsIniEl.innerHTML = tempPontoGpsIni.lat != null
+          ? `<span class="text-emerald-800 font-black">🟢 GPS Saída salvo</span> (${tempPontoGpsIni.lat}, ${tempPontoGpsIni.lng})`
+          : '📍 GPS de saída não capturado';
+      }
+      const gpsFimEl = document.getElementById('ponto-gps-fim-status');
+      if (gpsFimEl) {
+        gpsFimEl.innerHTML = tempPontoGpsFim.lat != null
+          ? `<span class="text-emerald-800 font-black">🟢 GPS Chegada salvo</span> (${tempPontoGpsFim.lat}, ${tempPontoGpsFim.lng})`
+          : '📍 GPS de chegada não capturado';
+      }
+
+      renderWorkdayConfrontoCard(existing || { data_iso: dateIso, usuario: userKey });
+      renderRecentWorkdaysList();
+    }
+
+    function renderWorkdayConfrontoCard(wd) {
+      const box = document.getElementById('ponto-day-confronto-card');
+      if (!box) return;
+      const conf = computeWorkdayConfronto(wd);
+      const rate = getPontoKmRate();
+      const kmVal = conf.kmEfetivo != null ? conf.kmEfetivo * rate : 0;
+
+      const apprBadge = wd && wd.status_aprovacao === 'APROVADO'
+        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">✅ Aprovado pela Gerência</span>'
+        : (wd && wd.status_aprovacao === 'DIVERGENCIA'
+          ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-black">🚩 Sinalizado Divergência</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black">⏳ Aguardando Conferência</span>');
+
+      const diffTxt = conf.diffKm !== null
+        ? `${conf.diffKm >= 0 ? '+' : ''}${conf.diffKm.toFixed(1).replace('.', ',')} km (${conf.diffPct.toFixed(0)}%)`
+        : '—';
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <strong class="text-xs font-black uppercase text-cg_dark">📊 Confronto do Dia (${formatIsoDateBR(wd.data_iso)})</strong>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${conf.badgeCls}">${conf.label}</span>
+          </div>
+          ${wd && wd.km_inicio != null ? apprBadge : ''}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="p-2 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="block text-[9px] font-bold uppercase text-stone-500">KM Rodado (Odômetro)</span>
+            <strong class="text-sm font-black text-cg_dark">${conf.kmRodado !== null ? conf.kmRodado.toFixed(1).replace('.', ',') + ' km' : 'Em aberto'}</strong>
+            ${wd && wd.km_aprovado != null && Number(wd.km_aprovado) !== Number(conf.kmRodado) ? `<span class="block text-[9px] font-black text-blue-700">Ajustado: ${Number(wd.km_aprovado).toFixed(1).replace('.', ',')} km</span>` : ''}
+          </div>
+          <div class="p-2 rounded-xl bg-blue-50/60 border border-blue-200">
+            <span class="block text-[9px] font-bold uppercase text-blue-900">KM Estimado (Check-ins)</span>
+            <strong class="text-sm font-black text-blue-900">${conf.kmEstimado > 0 ? conf.kmEstimado.toFixed(1).replace('.', ',') + ' km' : '—'}</strong>
+            <span class="block text-[9px] font-bold text-blue-700">${conf.checkinsCount} check-in(s) no dia</span>
+          </div>
+          <div class="p-2 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="block text-[9px] font-bold uppercase text-stone-500">Diferença (Odôm. × Rota)</span>
+            <strong class="text-sm font-black text-cg_dark">${diffTxt}</strong>
+            <span class="block text-[9px] text-stone-400">Tol.: ≤20% ou ≤15 km</span>
+          </div>
+          <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <span class="block text-[9px] font-bold uppercase text-emerald-900">Reembolso KM do Dia</span>
+            <strong class="text-sm font-black text-cg_green">${conf.kmEfetivo !== null ? fmtBRL(kmVal) : '—'}</strong>
+            <span class="block text-[9px] font-bold text-emerald-800">${fmtBRL(rate)}/km</span>
+          </div>
+        </div>
+        ${wd && wd.obs_gerencia ? `<p class="text-[11px] font-bold text-blue-900 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">💬 Nota da Gerência: ${escHtml(wd.obs_gerencia)}</p>` : ''}
+      `;
+    }
+
+    async function persistWorkdayRecord(wd, successMsg) {
+      const list = getWorkdayLogs();
+      const idx = list.findIndex(x => x.workday_uid === wd.workday_uid);
+      if (idx >= 0) list[idx] = wd;
+      else list.unshift(wd);
+      saveWorkdayLogsLocal(list);
+
+      const pending = getPendingWorkdayQueue().filter(x => x.workday_uid !== wd.workday_uid);
+      pending.push(wd);
+      savePendingWorkdayQueue(pending);
+
+      let synced = false;
+      const cfg = (typeof getSupabaseConfig === 'function') ? getSupabaseConfig() : { url: '', anonKey: '' };
+      if (cfg.url && cfg.anonKey) {
+        try {
+          synced = await pushSingleWorkdayToSupabase(cfg, wd);
+          if (synced) {
+            savePendingWorkdayQueue(getPendingWorkdayQueue().filter(x => x.workday_uid !== wd.workday_uid));
+            updatePontoSyncBadge('🟢 Nuvem Sincronizada', 'bg-emerald-100 text-emerald-900');
+          }
+        } catch (e) {}
+      }
+
+      loadWorkdayFormForDate();
+      alert(synced ? `${successMsg}\n\n🟢 Sincronizado na nuvem com sucesso!` : `${successMsg}\n\n💾 Salvo neste aparelho (será sincronizado automaticamente).`);
+    }
+
+    async function saveWorkdayStart() {
+      const dateIso = document.getElementById('ponto-inp-date')?.value || getTodayIsoBR();
+      const kmIniRaw = document.getElementById('ponto-inp-km-ini')?.value;
+      const kmIni = parseFloat(String(kmIniRaw || '').replace(',', '.'));
+      const hIni = (document.getElementById('ponto-inp-hora-ini')?.value || getNowTimeHHMM()).trim();
+
+      if (isNaN(kmIni) || kmIni <= 0) {
+        alert('Informe o KM Inicial do veículo antes de salvar.');
+        document.getElementById('ponto-inp-km-ini')?.focus();
+        return;
+      }
+      if (!tempPontoPhotoIni) {
+        const c = document.getElementById('ponto-card-photo-ini');
+        if (c) c.className = 'p-3 rounded-xl bg-red-50 border-2 border-red-500 space-y-2 transition';
+        alert('📷 Foto obrigatória!\n\nTire a foto do painel mostrando o odômetro inicial antes de iniciar a jornada.');
+        return;
+      }
+
+      const userKey = getActiveSellerScopeUser();
+      const uid = `wd_${userKey}_${dateIso}`;
+      const existing = getWorkdayLogs().find(w => w.workday_uid === uid) || {};
+
+      const wd = {
+        ...existing,
+        workday_uid: uid,
+        usuario: userKey,
+        vendedor_nome: currentUser ? (currentUser.nome || currentUser.user) : 'Raul Marcovich',
+        data_iso: dateIso,
+        data_br: formatIsoDateBR(dateIso),
+        hora_inicio: hIni,
+        km_inicio: kmIni,
+        gps_inicio_lat: tempPontoGpsIni.lat,
+        gps_inicio_lng: tempPontoGpsIni.lng,
+        foto_km_inicio: tempPontoPhotoIni,
+        tarifa_km: existing.tarifa_km || getPontoKmRate(),
+        status_aprovacao: existing.status_aprovacao || 'PENDENTE'
+      };
+
+      if (wd.km_fim != null && wd.km_fim >= wd.km_inicio) {
+        wd.km_rodado = Number((wd.km_fim - wd.km_inicio).toFixed(1));
+        const conf = computeWorkdayConfronto(wd);
+        wd.km_estimado_checkins = conf.kmEstimado;
+        wd.checkins_count = conf.checkinsCount;
+        wd.divergencia_pct = conf.diffPct || 0;
+      }
+
+      await persistWorkdayRecord(wd, `✅ Início da jornada de ${wd.data_br} registrado (${kmIni.toLocaleString('pt-BR')} km)!`);
+    }
+
+    async function saveWorkdayFinish() {
+      const dateIso = document.getElementById('ponto-inp-date')?.value || getTodayIsoBR();
+      const userKey = getActiveSellerScopeUser();
+      const uid = `wd_${userKey}_${dateIso}`;
+      const existing = getWorkdayLogs().find(w => w.workday_uid === uid);
+
+      const kmIni = existing && existing.km_inicio != null
+        ? Number(existing.km_inicio)
+        : parseFloat(String(document.getElementById('ponto-inp-km-ini')?.value || '').replace(',', '.'));
+
+      if (isNaN(kmIni) || kmIni <= 0 || !tempPontoPhotoIni) {
+        alert('Registre primeiro o Início da Jornada (KM Inicial + Foto do Odômetro Inicial) antes de finalizar o dia.');
+        return;
+      }
+
+      const kmFim = parseFloat(String(document.getElementById('ponto-inp-km-fim')?.value || '').replace(',', '.'));
+      const hFim = (document.getElementById('ponto-inp-hora-fim')?.value || getNowTimeHHMM()).trim();
+      const obs = (document.getElementById('ponto-inp-obs')?.value || '').trim();
+
+      if (isNaN(kmFim) || kmFim <= 0) {
+        alert('Informe o KM Final do veículo ao chegar em casa.');
+        document.getElementById('ponto-inp-km-fim')?.focus();
+        return;
+      }
+      if (kmFim < kmIni) {
+        alert(`O KM Final (${kmFim}) não pode ser menor que o KM Inicial (${kmIni}). Confira o painel do veículo.`);
+        return;
+      }
+      if (!tempPontoPhotoFim) {
+        const c = document.getElementById('ponto-card-photo-fim');
+        if (c) c.className = 'p-3 rounded-xl bg-red-50 border-2 border-red-500 space-y-2 transition';
+        alert('📷 Foto obrigatória!\n\nTire a foto do painel mostrando o odômetro final antes de encerrar a jornada.');
+        return;
+      }
+
+      const kmRodado = Number((kmFim - kmIni).toFixed(1));
+      const wd = {
+        ...(existing || {}),
+        workday_uid: uid,
+        usuario: userKey,
+        vendedor_nome: currentUser ? (currentUser.nome || currentUser.user) : 'Raul Marcovich',
+        data_iso: dateIso,
+        data_br: formatIsoDateBR(dateIso),
+        hora_inicio: (existing && existing.hora_inicio) || (document.getElementById('ponto-inp-hora-ini')?.value || getNowTimeHHMM()),
+        km_inicio: kmIni,
+        gps_inicio_lat: tempPontoGpsIni.lat ?? (existing ? existing.gps_inicio_lat : null),
+        gps_inicio_lng: tempPontoGpsIni.lng ?? (existing ? existing.gps_inicio_lng : null),
+        foto_km_inicio: tempPontoPhotoIni,
+        hora_fim: hFim,
+        km_fim: kmFim,
+        gps_fim_lat: tempPontoGpsFim.lat,
+        gps_fim_lng: tempPontoGpsFim.lng,
+        foto_km_fim: tempPontoPhotoFim,
+        km_rodado: kmRodado,
+        obs_vendedor: obs,
+        tarifa_km: (existing && existing.tarifa_km) || getPontoKmRate(),
+        status_aprovacao: 'PENDENTE'
+      };
+
+      const conf = computeWorkdayConfronto(wd);
+      wd.km_estimado_checkins = conf.kmEstimado;
+      wd.checkins_count = conf.checkinsCount;
+      wd.divergencia_pct = conf.diffPct || 0;
+
+      await persistWorkdayRecord(wd, `🏁 Jornada encerrada! Rodados ${kmRodado.toFixed(1).replace('.', ',')} km (${fmtBRL(kmRodado * getPontoKmRate())}) • Confronto: ${conf.label}`);
+    }
+
+    function renderRecentWorkdaysList() {
+      const wrap = document.getElementById('ponto-recent-list');
+      const cntEl = document.getElementById('ponto-recent-count');
+      if (!wrap) return;
+      const dateIso = document.getElementById('ponto-inp-date')?.value || getTodayIsoBR();
+      const ym = dateIso.slice(0, 7);
+      const userKey = getActiveSellerScopeUser();
+      const items = getWorkdayLogs()
+        .filter(w => String(w.data_iso || '').startsWith(ym) && (isGerenciaUser() || String(w.usuario || '').toLowerCase() === userKey))
+        .sort((a, b) => String(b.data_iso).localeCompare(String(a.data_iso)));
+
+      if (cntEl) cntEl.textContent = `${items.length} ${items.length === 1 ? 'dia' : 'dias'}`;
+      if (!items.length) {
+        wrap.innerHTML = '<p class="text-xs text-stone-400 text-center py-4 font-semibold">Nenhuma jornada registrada neste mês ainda.</p>';
+        return;
+      }
+
+      wrap.innerHTML = items.map(w => {
+        const conf = computeWorkdayConfronto(w);
+        const stBadge = w.status_aprovacao === 'APROVADO'
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black">✅ Aprovado</span>'
+          : (w.status_aprovacao === 'DIVERGENCIA'
+            ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-black">🚩 Divergência</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9px] font-black">⏳ Pendente</span>');
+        return `
+          <div onclick="document.getElementById('ponto-inp-date').value='${w.data_iso}'; loadWorkdayFormForDate();" class="p-2.5 rounded-xl border border-stone-200 hover:bg-cyan-50/40 cursor-pointer flex flex-wrap items-center justify-between gap-2 text-xs transition">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="font-black text-cg_dark">📅 ${formatIsoDateBR(w.data_iso)}</strong>
+                <span class="text-[10px] font-bold text-stone-500">${escHtml(w.hora_inicio || '—')} – ${escHtml(w.hora_fim || 'em aberto')}</span>
+                ${stBadge}
+              </div>
+              <p class="text-[11px] text-stone-600 mt-0.5">KM: <strong>${w.km_inicio ?? '—'}</strong> → <strong>${w.km_fim ?? '—'}</strong> (${conf.kmRodado !== null ? conf.kmRodado.toFixed(1).replace('.', ',') + ' km' : 'em aberto'}) • Check-ins: ${conf.checkinsCount} (${conf.kmEstimado > 0 ? conf.kmEstimado + ' km est.' : '—'})</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${conf.badgeCls}">${conf.label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // DESPESAS (PEDÁGIO & OUTROS COM AUTORIZAÇÃO)
+    // -------------------------------------------------------------------------
+    function onExpenseCategoryChange() {
+      const cat = document.getElementById('exp-sel-cat')?.value || 'Pedágio';
+      const wrap = document.getElementById('exp-auth-wrap');
+      const desc = document.getElementById('exp-inp-desc');
+      if (wrap) wrap.classList.toggle('hidden', cat === 'Pedágio');
+      if (desc) {
+        desc.placeholder = cat === 'Pedágio'
+          ? 'Ex: Pedágio Rod. Bandeirantes — Limeira/Campinas'
+          : 'Ex: Despesa extra previamente autorizada pela diretoria';
+      }
+    }
+
+    async function saveNewExpense() {
+      const dateIso = document.getElementById('exp-inp-date')?.value || getTodayIsoBR();
+      const categoria = document.getElementById('exp-sel-cat')?.value || 'Pedágio';
+      const valor = parseFloat(String(document.getElementById('exp-inp-valor')?.value || '').replace(',', '.'));
+      const desc = (document.getElementById('exp-inp-desc')?.value || '').trim();
+      const authPor = (document.getElementById('exp-inp-auth')?.value || '').trim();
+
+      if (isNaN(valor) || valor <= 0) {
+        alert('Informe o valor válido da despesa (R$).');
+        document.getElementById('exp-inp-valor')?.focus();
+        return;
+      }
+      if (!desc) {
+        alert('Informe a descrição da despesa (praça de pedágio ou motivo).');
+        document.getElementById('exp-inp-desc')?.focus();
+        return;
+      }
+      if (categoria !== 'Pedágio' && !authPor) {
+        alert('Para despesas da categoria "Outros (com autorização)", informe obrigatoriamente quem autorizou.');
+        document.getElementById('exp-inp-auth')?.focus();
+        return;
+      }
+      if (!tempPontoPhotoExp) {
+        const c = document.getElementById('ponto-card-photo-exp');
+        if (c) c.className = 'p-3 rounded-xl bg-red-50 border-2 border-red-500 space-y-2 transition';
+        alert('📷 Foto obrigatória!\n\nAnexe a foto do recibo, cupom ou comprovante de pedágio/despesa.');
+        return;
+      }
+
+      const ex = {
+        expense_uid: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        usuario: getActiveSellerScopeUser(),
+        vendedor_nome: currentUser ? (currentUser.nome || currentUser.user) : 'Raul Marcovich',
+        data_iso: dateIso,
+        data_br: formatIsoDateBR(dateIso),
+        categoria,
+        descricao: desc,
+        valor: Number(valor.toFixed(2)),
+        autorizado_por: categoria === 'Pedágio' ? '' : authPor,
+        foto_recibo: tempPontoPhotoExp,
+        status_aprovacao: 'PENDENTE',
+        obs_gerencia: '',
+        aprovado_por: '',
+        created_at: new Date().toISOString()
+      };
+
+      const list = getExpenseLogs();
+      list.unshift(ex);
+      saveExpenseLogsLocal(list);
+
+      const pending = getPendingExpenseQueue();
+      pending.push(ex);
+      savePendingExpenseQueue(pending);
+
+      let synced = false;
+      const cfg = (typeof getSupabaseConfig === 'function') ? getSupabaseConfig() : { url: '', anonKey: '' };
+      if (cfg.url && cfg.anonKey) {
+        try {
+          synced = await pushSingleExpenseToSupabase(cfg, ex);
+          if (synced) {
+            savePendingExpenseQueue(getPendingExpenseQueue().filter(x => x.expense_uid !== ex.expense_uid));
+            updatePontoSyncBadge('🟢 Nuvem Sincronizada', 'bg-emerald-100 text-emerald-900');
+          }
+        } catch (e) {}
+      }
+
+      // Limpa campos
+      document.getElementById('exp-inp-valor').value = '';
+      document.getElementById('exp-inp-desc').value = '';
+      document.getElementById('exp-inp-auth').value = '';
+      removePontoPhoto('exp');
+      const mEl = document.getElementById('exp-list-month');
+      if (mEl) mEl.value = dateIso.slice(0, 7);
+
+      renderExpensesList();
+      alert(synced ? `✅ Despesa de ${fmtBRL(ex.valor)} (${ex.categoria}) lançada e sincronizada na nuvem!` : `✅ Despesa de ${fmtBRL(ex.valor)} salva localmente!`);
+    }
+
+    function deleteExpenseLocal(uid) {
+      if (!confirm('Remover esta despesa lançada?')) return;
+      saveExpenseLogsLocal(getExpenseLogs().filter(x => x.expense_uid !== uid));
+      savePendingExpenseQueue(getPendingExpenseQueue().filter(x => x.expense_uid !== uid));
+      renderExpensesList();
+      if (isGerenciaUser() && activeAuditoriaSubTab === 'ponto') renderPontoAuditoria();
+    }
+
+    function renderExpensesList() {
+      const wrap = document.getElementById('exp-month-list');
+      if (!wrap) return;
+      const ym = document.getElementById('exp-list-month')?.value || getCurrentYearMonthBR();
+      const userKey = getActiveSellerScopeUser();
+      const items = getExpenseLogs().filter(e =>
+        String(e.data_iso || '').startsWith(ym) && (isGerenciaUser() || String(e.usuario || '').toLowerCase() === userKey)
+      );
+
+      if (!items.length) {
+        wrap.innerHTML = '<p class="text-xs text-stone-400 text-center py-5 font-semibold">Nenhuma despesa lançada neste mês.</p>';
+        return;
+      }
+
+      wrap.innerHTML = items.map(e => {
+        const stCls = e.status_aprovacao === 'APROVADO'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (e.status_aprovacao === 'REPROVADO' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900');
+        const stTxt = e.status_aprovacao === 'APROVADO' ? '✅ Aprovado' : (e.status_aprovacao === 'REPROVADO' ? '❌ Reprovado' : '⏳ Pendente');
+        const canDel = e.status_aprovacao === 'PENDENTE' || isGerenciaUser();
+        return `
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-cg_dark text-white text-[10px] font-black">${e.categoria === 'Pedágio' ? '🛣️ Pedágio' : '📌 Outros'}</span>
+                <strong class="text-cg_dark font-black">${formatIsoDateBR(e.data_iso)}</strong>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-black ${stCls}">${stTxt}</span>
+              </div>
+              <p class="text-stone-700 font-semibold break-words">${escHtml(e.descricao)}${e.autorizado_por ? ' • <span class="text-rose-800 font-bold">Autoriz.: ' + escHtml(e.autorizado_por) + '</span>' : ''}</p>
+              ${e.obs_gerencia ? `<p class="text-[10px] font-bold text-blue-900">💬 Gerência: ${escHtml(e.obs_gerencia)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <strong class="text-sm font-black text-cg_dark">${fmtBRL(e.valor)}</strong>
+              ${e.foto_recibo ? `<button type="button" onclick="openExpenseReceiptLightbox('${e.expense_uid}')" class="px-2 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-black text-[10px]">📷 Recibo</button>` : ''}
+              ${canDel ? `<button type="button" onclick="deleteExpenseLocal('${e.expense_uid}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-black text-[10px]" title="Remover">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openExpenseReceiptLightbox(uid) {
+      const ex = getExpenseLogs().find(x => x.expense_uid === uid);
+      if (ex && ex.foto_recibo) {
+        openVisitPhotoLightbox(ex.foto_recibo, `${ex.categoria} — ${formatIsoDateBR(ex.data_iso)} (${fmtBRL(ex.valor)})`);
+      }
+    }
+
+    function openWorkdayPhotoLightbox(uid, which) {
+      const wd = getWorkdayLogs().find(x => x.workday_uid === uid);
+      if (!wd) return;
+      const src = which === 'ini' ? wd.foto_km_inicio : wd.foto_km_fim;
+      if (!src) return;
+      const kmTxt = which === 'ini' ? `KM Inicial digitado: ${wd.km_inicio}` : `KM Final digitado: ${wd.km_fim}`;
+      openVisitPhotoLightbox(src, `${formatIsoDateBR(wd.data_iso)} • ${wd.vendedor_nome || wd.usuario} — ${kmTxt}`);
+    }
+
+    // -------------------------------------------------------------------------
+    // CÁLCULO CONSOLIDADO DE FECHAMENTO MENSAL (USADO PELO VENDEDOR E GERÊNCIA)
+    // -------------------------------------------------------------------------
+    function buildMonthlyReimbursementData(ym, sellerFilter = 'TODOS') {
+      const rate = getPontoKmRate();
+      let wds = getWorkdayLogs().filter(w => String(w.data_iso || '').startsWith(ym));
+      let exs = getExpenseLogs().filter(e => String(e.data_iso || '').startsWith(ym));
+
+      if (sellerFilter !== 'TODOS') {
+        const sf = sellerFilter.toLowerCase();
+        wds = wds.filter(w => String(w.usuario || '').toLowerCase() === sf || String(w.vendedor_nome || '').toLowerCase() === sf);
+        exs = exs.filter(e => String(e.usuario || '').toLowerCase() === sf || String(e.vendedor_nome || '').toLowerCase() === sf);
+      }
+
+      wds.sort((a, b) => String(a.data_iso).localeCompare(String(b.data_iso)));
+      exs.sort((a, b) => String(a.data_iso).localeCompare(String(b.data_iso)));
+
+      let kmDigitadoTotal = 0;
+      let kmAprovadoTotal = 0;
+      let kmPendenteTotal = 0;
+      let wdPendentesCnt = 0;
+      let wdDivergCnt = 0;
+
+      wds.forEach(w => {
+        const conf = computeWorkdayConfronto(w);
+        const rawKm = conf.kmRodado || 0;
+        const effKm = conf.kmEfetivo || 0;
+        kmDigitadoTotal += rawKm;
+        if (w.status_aprovacao === 'APROVADO') kmAprovadoTotal += effKm;
+        else if (w.status_aprovacao === 'DIVERGENCIA') wdDivergCnt++;
+        else { kmPendenteTotal += rawKm; wdPendentesCnt++; }
+      });
+
+      let pedagiosAprov = 0, outrosAprov = 0, expPendenteVal = 0, expPendentesCnt = 0;
+      exs.forEach(e => {
+        const val = Number(e.valor || 0);
+        if (e.status_aprovacao === 'APROVADO') {
+          if (e.categoria === 'Pedágio') pedagiosAprov += val;
+          else outrosAprov += val;
+        } else if (e.status_aprovacao === 'PENDENTE') {
+          expPendenteVal += val;
+          expPendentesCnt++;
+        }
+      });
+
+      const valorKmAprov = kmAprovadoTotal * rate;
+      const valorKmPendente = kmPendenteTotal * rate;
+      const totalAprovado = valorKmAprov + pedagiosAprov + outrosAprov;
+      const totalPrevisto = totalAprovado + valorKmPendente + expPendenteVal;
+
+      return {
+        ym, rate, wds, exs,
+        kmDigitadoTotal, kmAprovadoTotal, kmPendenteTotal,
+        wdPendentesCnt, wdDivergCnt,
+        pedagiosAprov, outrosAprov, expPendenteVal, expPendentesCnt,
+        valorKmAprov, valorKmPendente, totalAprovado, totalPrevisto
+      };
+    }
+
+    function renderPontoFechamento() {
+      const ym = document.getElementById('ponto-close-month')?.value || getCurrentYearMonthBR();
+      const scope = isGerenciaUser() ? 'TODOS' : getActiveSellerScopeUser();
+      const d = buildMonthlyReimbursementData(ym, scope);
+
+      const kpiEl = document.getElementById('ponto-close-kpis');
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-cyan-50/70 border border-cyan-200">
+            <span class="block text-[9px] font-black uppercase text-cyan-900">🚗 KM Aprovado (${fmtBRL(d.rate)}/km)</span>
+            <strong class="text-base font-black text-cg_dark">${d.kmAprovadoTotal.toFixed(1).replace('.', ',')} km</strong>
+            <span class="block text-[11px] font-black text-cyan-800">${fmtBRL(d.valorKmAprov)}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="block text-[9px] font-black uppercase text-stone-600">🛣️ Pedágios Aprovados</span>
+            <strong class="text-base font-black text-cg_dark">${fmtBRL(d.pedagiosAprov)}</strong>
+            <span class="block text-[10px] font-semibold text-stone-500">${d.exs.filter(x => x.categoria === 'Pedágio' && x.status_aprovacao === 'APROVADO').length} recibo(s)</span>
+          </div>
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="block text-[9px] font-black uppercase text-stone-600">📌 Outros Autorizados</span>
+            <strong class="text-base font-black text-cg_dark">${fmtBRL(d.outrosAprov)}</strong>
+            <span class="block text-[10px] font-semibold text-stone-500">${d.exs.filter(x => x.categoria !== 'Pedágio' && x.status_aprovacao === 'APROVADO').length} item(ns)</span>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-600 text-white shadow-sm">
+            <span class="block text-[9px] font-black uppercase text-emerald-100">💰 Reembolso Aprovado</span>
+            <strong class="text-lg font-black">${fmtBRL(d.totalAprovado)}</strong>
+            <span class="block text-[10px] font-bold text-emerald-100">Previsto c/ pend.: ${fmtBRL(d.totalPrevisto)}</span>
+          </div>
+        `;
+      }
+
+      const alertEl = document.getElementById('ponto-close-pending-alert');
+      if (alertEl) {
+        if (d.wdPendentesCnt > 0 || d.expPendentesCnt > 0 || d.wdDivergCnt > 0) {
+          alertEl.classList.remove('hidden');
+          alertEl.textContent = `⏳ Há ${d.wdPendentesCnt} dia(s) de KM e ${d.expPendentesCnt} despesa(s) aguardando conferência da gerência${d.wdDivergCnt > 0 ? ' • ' + d.wdDivergCnt + ' dia(s) sinalizado(s) com divergência' : ''}.`;
+        } else {
+          alertEl.classList.add('hidden');
+        }
+      }
+
+      const tbody = document.getElementById('tbody-close-workdays');
+      if (tbody) {
+        tbody.innerHTML = d.wds.length === 0
+          ? '<tr><td colspan="6" class="p-4 text-center text-stone-400 font-semibold">Nenhuma jornada neste mês.</td></tr>'
+          : d.wds.map(w => {
+              const conf = computeWorkdayConfronto(w);
+              const kmEff = conf.kmEfetivo || 0;
+              const st = w.status_aprovacao === 'APROVADO' ? '✅' : (w.status_aprovacao === 'DIVERGENCIA' ? '🚩' : '⏳');
+              return `
+                <tr class="hover:bg-stone-50">
+                  <td class="p-2 font-black text-cg_dark whitespace-nowrap">${formatIsoDateBR(w.data_iso)}</td>
+                  <td class="p-2 font-mono text-stone-600 whitespace-nowrap">${w.km_inicio ?? '—'} → ${w.km_fim ?? '—'}</td>
+                  <td class="p-2 text-right font-black">${kmEff.toFixed(1).replace('.', ',')} km</td>
+                  <td class="p-2 text-right text-blue-800 font-bold">${conf.checkinsCount} (${conf.kmEstimado > 0 ? conf.kmEstimado + ' km' : '—'})</td>
+                  <td class="p-2 text-right font-black text-cg_green">${fmtBRL(kmEff * d.rate)}</td>
+                  <td class="p-2 text-center">${st}</td>
+                </tr>
+              `;
+            }).join('');
+      }
+
+      const exBox = document.getElementById('close-expenses-list');
+      if (exBox) {
+        exBox.innerHTML = d.exs.length === 0
+          ? '<p class="text-xs text-stone-400 text-center py-4 font-semibold">Nenhuma despesa lançada neste mês.</p>'
+          : d.exs.map(e => `
+              <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-black text-cg_dark truncate">${formatIsoDateBR(e.data_iso)} • ${escHtml(e.categoria)}</p>
+                  <p class="text-[11px] text-stone-500 truncate">${escHtml(e.descricao)}${e.autorizado_por ? ' (' + escHtml(e.autorizado_por) + ')' : ''}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <strong class="block font-black text-cg_dark">${fmtBRL(e.valor)}</strong>
+                  <span class="text-[9px] font-black ${e.status_aprovacao === 'APROVADO' ? 'text-emerald-700' : (e.status_aprovacao === 'REPROVADO' ? 'text-red-600' : 'text-amber-700')}">${e.status_aprovacao}</span>
+                </div>
+              </div>
+            `).join('');
+      }
+    }
+
+    function requestMonthlyReimbursementWhatsApp() {
+      const ym = document.getElementById('ponto-close-month')?.value || getCurrentYearMonthBR();
+      const scope = isGerenciaUser() ? 'TODOS' : getActiveSellerScopeUser();
+      const d = buildMonthlyReimbursementData(ym, scope);
+      const colab = currentUser ? (currentUser.nome || currentUser.user) : 'Raul Marcovich';
+      const lines = [
+        `*💰 SOLICITAÇÃO DE FECHAMENTO & REEMBOLSO — DISTRIBUIDORA CASAGRANDE*`,
+        `📅 *Mês:* ${formatMonthBR(ym)} | 👤 *Colaborador:* ${colab}`,
+        '────────────────────',
+        `🚗 *KM Rodado Total:* ${d.kmDigitadoTotal.toFixed(1).replace('.', ',')} km (${d.wds.length} dia(s))`,
+        `✅ *KM Aprovado:* ${d.kmAprovadoTotal.toFixed(1).replace('.', ',')} km × ${fmtBRL(d.rate)}/km = *${fmtBRL(d.valorKmAprov)}*`,
+        `🛣️ *Pedágios Aprovados:* *${fmtBRL(d.pedagiosAprov)}*`,
+        `📌 *Outros Autorizados:* *${fmtBRL(d.outrosAprov)}*`,
+        '────────────────────',
+        `💵 *TOTAL APROVADO P/ REEMBOLSO:* *${fmtBRL(d.totalAprovado)}*`,
+        d.totalPrevisto > d.totalAprovado ? `⏳ _Em conferência pela gerência: +${fmtBRL(d.totalPrevisto - d.totalAprovado)} (Total previsto: ${fmtBRL(d.totalPrevisto)})_` : '✅ _Todos os lançamentos do mês já conferidos._'
+      ];
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    }
+
+    function generateReimbursementPDF(source = 'colaborador') {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('Biblioteca de PDF ainda carregando. Verifique sua conexão e tente novamente.');
+        return;
+      }
+      const ym = source === 'auditoria'
+        ? (document.getElementById('aud-ponto-month')?.value || getCurrentYearMonthBR())
+        : (document.getElementById('ponto-close-month')?.value || getCurrentYearMonthBR());
+      const seller = source === 'auditoria'
+        ? (document.getElementById('aud-ponto-vend')?.value || 'TODOS')
+        : (isGerenciaUser() ? 'TODOS' : getActiveSellerScopeUser());
+
+      const d = buildMonthlyReimbursementData(ym, seller);
+      if (d.wds.length === 0 && d.exs.length === 0) {
+        alert('Não há jornadas ou despesas registradas neste mês para gerar o PDF.');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const colabLabel = seller === 'TODOS' ? (d.wds[0]?.vendedor_nome || d.exs[0]?.vendedor_nome || 'Raul Marcovich') : seller;
+
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('DISTRIBUIDORA CASAGRANDE', 105, 16, { align: 'center' });
+      doc.setFontSize(10);
+      doc.text(`RELATORIO DE FECHAMENTO DE KM E DESPESAS — ${formatMonthBR(ym)}`, 105, 22, { align: 'center' });
+
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Colaborador: ${colabLabel}`, 14, 31);
+      doc.text(`Tarifa KM: ${fmtBRL(d.rate)}/km`, 125, 31);
+      doc.text(`Emitido em: ${new Date().toLocaleDateString('pt-BR')} ${getNowTimeHHMM()}`, 14, 36);
+      doc.text(`Total Aprovado: ${fmtBRL(d.totalAprovado)}`, 125, 36);
+
+      // Tabela 1: Resumo Financeiro
+      doc.autoTable({
+        startY: 41,
+        head: [['Rubrica de Reembolso', 'Quantidade / Base', 'Valor Aprovado', 'Em Conferencia']],
+        body: [
+          ['Quilometragem (KM Rodado)', `${d.kmAprovadoTotal.toFixed(1).replace('.', ',')} km x ${fmtBRL(d.rate)}`, fmtBRL(d.valorKmAprov), fmtBRL(d.valorKmPendente)],
+          ['Pedagios', `${d.exs.filter(x => x.categoria === 'Pedágio' && x.status_aprovacao === 'APROVADO').length} comprovante(s)`, fmtBRL(d.pedagiosAprov), '—'],
+          ['Outros (com autorizacao)', `${d.exs.filter(x => x.categoria !== 'Pedágio' && x.status_aprovacao === 'APROVADO').length} item(ns)`, fmtBRL(d.outrosAprov), fmtBRL(d.expPendenteVal)],
+          ['TOTAL DO REEMBOLSO', `${d.wds.length} dias / ${d.exs.length} despesas`, fmtBRL(d.totalAprovado), fmtBRL(d.totalPrevisto - d.totalAprovado)]
+        ],
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [62, 62, 63], textColor: 255, fontStyle: 'bold' },
+        didParseCell: (data) => {
+          if (data.row.index === 3) { data.cell.styles.fontStyle = 'bold'; data.cell.styles.fillColor = [236, 253, 245]; }
+        }
+      });
+
+      // Tabela 2: Jornadas Dia a Dia
+      let yNext = doc.lastAutoTable.finalY + 7;
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text('1. Extrato Diario de Ponto (Odometro x Confronto Check-ins)', 14, yNext);
+
+      const wdRows = d.wds.map(w => {
+        const conf = computeWorkdayConfronto(w);
+        const kmEff = conf.kmEfetivo || 0;
+        return [
+          formatIsoDateBR(w.data_iso),
+          `${w.hora_inicio || '-'} / ${w.hora_fim || '-'}`,
+          `${w.km_inicio ?? '-'} -> ${w.km_fim ?? '-'}`,
+          `${(conf.kmRodado || 0).toFixed(1).replace('.', ',')} km`,
+          `${kmEff.toFixed(1).replace('.', ',')} km`,
+          `${conf.checkinsCount} (${conf.kmEstimado > 0 ? conf.kmEstimado + ' km' : '-'})`,
+          fmtBRL(kmEff * d.rate),
+          w.status_aprovacao || 'PENDENTE'
+        ];
+      });
+
+      doc.autoTable({
+        startY: yNext + 3,
+        head: [['Data', 'Horario', 'Odometro', 'KM Digit.', 'KM Valid.', 'Check-ins', 'Valor', 'Status']],
+        body: wdRows.length ? wdRows : [['Sem registros no mes', '', '', '', '', '', '', '']],
+        styles: { fontSize: 7.5, cellPadding: 2 },
+        headStyles: { fillColor: [14, 116, 144], textColor: 255 }
+      });
+
+      // Tabela 3: Despesas
+      yNext = doc.lastAutoTable.finalY + 7;
+      if (yNext > 245) { doc.addPage(); yNext = 18; }
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text('2. Detalhamento de Pedagios e Outras Despesas Autorizadas', 14, yNext);
+
+      const exRows = d.exs.map(e => [
+        formatIsoDateBR(e.data_iso),
+        e.categoria,
+        e.descricao,
+        e.autorizado_por || '—',
+        fmtBRL(e.valor),
+        e.status_aprovacao || 'PENDENTE'
+      ]);
+
+      doc.autoTable({
+        startY: yNext + 3,
+        head: [['Data', 'Categoria', 'Descricao', 'Autorizado por', 'Valor', 'Status']],
+        body: exRows.length ? exRows : [['Sem despesas lancadas no mes', '', '', '', '', '']],
+        styles: { fontSize: 7.5, cellPadding: 2 },
+        headStyles: { fillColor: [176, 74, 45], textColor: 255 }
+      });
+
+      // Assinaturas
+      yNext = doc.lastAutoTable.finalY + 18;
+      if (yNext > 270) { doc.addPage(); yNext = 28; }
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'normal');
+      doc.line(20, yNext, 90, yNext);
+      doc.line(120, yNext, 190, yNext);
+      doc.text(`Colaborador: ${colabLabel}`, 55, yNext + 5, { align: 'center' });
+      doc.text('Aprovacao Gerencia / Financeiro', 155, yNext + 5, { align: 'center' });
+
+      doc.save(`Reembolso_KM_Despesas_Casagrande_${ym}.pdf`);
+    }
+
+    // -------------------------------------------------------------------------
+    // AUDITORIA GERENCIAL DE PONTO & DESPESAS (#aud-pane-ponto)
+    // -------------------------------------------------------------------------
+    function initPontoAuditControls() {
+      const mEl = document.getElementById('aud-ponto-month');
+      if (mEl && !mEl.value) mEl.value = getCurrentYearMonthBR();
+      const rateEl = document.getElementById('aud-ponto-km-rate');
+      if (rateEl) rateEl.value = getPontoKmRate().toFixed(2);
+    }
+
+    function saveKmRateFromAudit() {
+      const val = document.getElementById('aud-ponto-km-rate')?.value;
+      if (!savePontoKmRate(val)) {
+        alert('Informe um valor válido em R$/km (ex: 0.87).');
+        return;
+      }
+      renderPontoAuditoria();
+      alert(`✅ Tarifa de reembolso atualizada para ${fmtBRL(getPontoKmRate())}/km!`);
+    }
+
+    function renderPontoAuditoria() {
+      initPontoAuditControls();
+      const ym = document.getElementById('aud-ponto-month')?.value || getCurrentYearMonthBR();
+      const vendSel = document.getElementById('aud-ponto-vend');
+      const curVend = vendSel ? vendSel.value : 'TODOS';
+      const stFilter = document.getElementById('aud-ponto-status')?.value || 'TODOS';
+
+      // Popula filtro de colaboradores
+      if (vendSel) {
+        const sellers = Array.from(new Set([
+          ...getWorkdayLogs().map(w => w.vendedor_nome || w.usuario),
+          ...getExpenseLogs().map(e => e.vendedor_nome || e.usuario)
+        ].filter(Boolean))).sort();
+        vendSel.innerHTML = '<option value="TODOS">Todos os Colaboradores</option>' +
+          sellers.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+        vendSel.value = sellers.includes(curVend) ? curVend : 'TODOS';
+      }
+
+      const d = buildMonthlyReimbursementData(ym, vendSel ? vendSel.value : 'TODOS');
+
+      // KPIs Gerenciais
+      const kpiWrap = document.getElementById('aud-ponto-kpis');
+      if (kpiWrap) {
+        kpiWrap.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="block text-[9px] font-bold uppercase text-stone-500">KM Digitado / Aprovado</span>
+            <strong class="text-sm font-black text-cg_dark">${d.kmDigitadoTotal.toFixed(1).replace('.', ',')} / ${d.kmAprovadoTotal.toFixed(1).replace('.', ',')} km</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200">
+            <span class="block text-[9px] font-bold uppercase text-cyan-900">Valor KM (${fmtBRL(d.rate)}/km)</span>
+            <strong class="text-sm font-black text-cyan-900">${fmtBRL(d.valorKmAprov)}</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
+            <span class="block text-[9px] font-bold uppercase text-stone-500">Pedágios + Outros Aprov.</span>
+            <strong class="text-sm font-black text-cg_dark">${fmtBRL(d.pedagiosAprov + d.outrosAprov)}</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-600 text-white">
+            <span class="block text-[9px] font-bold uppercase text-emerald-100">Total Aprovado Mês</span>
+            <strong class="text-sm font-black">${fmtBRL(d.totalAprovado)}</strong>
+          </div>
+          <div class="col-span-2 lg:col-span-1 p-2.5 rounded-xl bg-amber-50 border border-amber-300">
+            <span class="block text-[9px] font-bold uppercase text-amber-900">Pendentes / Diverg.</span>
+            <strong class="text-sm font-black text-amber-950">${d.wdPendentesCnt + d.expPendentesCnt} pend. • ${d.wdDivergCnt} div.</strong>
+          </div>
+        `;
+      }
+
+      // 1. Lista de Conferência de Jornadas (Lado a Lado com Fotos do Odômetro)
+      let wdsView = [...d.wds].reverse();
+      if (stFilter !== 'TODOS') {
+        wdsView = wdsView.filter(w => (w.status_aprovacao || 'PENDENTE') === stFilter);
+      }
+      const wdCntEl = document.getElementById('aud-ponto-wd-count');
+      if (wdCntEl) wdCntEl.textContent = `${wdsView.length} ${wdsView.length === 1 ? 'dia' : 'dias'}`;
+
+      const wdWrap = document.getElementById('aud-ponto-workdays-list');
+      if (wdWrap) {
+        if (!wdsView.length) {
+          wdWrap.innerHTML = '<p class="text-xs text-stone-400 text-center py-5 font-semibold">Nenhuma jornada encontrada para este filtro.</p>';
+        } else {
+          wdWrap.innerHTML = wdsView.map(w => {
+            const conf = computeWorkdayConfronto(w);
+            const kmEff = conf.kmEfetivo || 0;
+            const st = w.status_aprovacao || 'PENDENTE';
+            const stCls = st === 'APROVADO' ? 'bg-emerald-100 text-emerald-800' : (st === 'DIVERGENCIA' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900');
+            const stLbl = st === 'APROVADO' ? '✅ Aprovado' : (st === 'DIVERGENCIA' ? '🚩 Divergência' : '⏳ Pendente');
+            const gpsIniUrl = (w.gps_inicio_lat != null && w.gps_inicio_lng != null) ? `https://www.google.com/maps?q=${w.gps_inicio_lat},${w.gps_inicio_lng}` : '';
+            const gpsFimUrl = (w.gps_fim_lat != null && w.gps_fim_lng != null) ? `https://www.google.com/maps?q=${w.gps_fim_lat},${w.gps_fim_lng}` : '';
+
+            return `
+              <div class="p-3.5 rounded-2xl bg-stone-50/70 border ${st === 'APROVADO' ? 'border-emerald-300' : (st === 'DIVERGENCIA' ? 'border-red-300 bg-red-50/20' : 'border-stone-200')} space-y-3 text-xs">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <strong class="text-sm font-black text-cg_dark">📅 ${formatIsoDateBR(w.data_iso)}</strong>
+                      <span class="text-[11px] font-bold text-stone-600">👤 ${escHtml(w.vendedor_nome || w.usuario)}</span>
+                      <span class="text-[11px] text-stone-500">🕒 ${escHtml(w.hora_inicio || '—')} às ${escHtml(w.hora_fim || 'em aberto')}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${stCls}">${stLbl}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${conf.badgeCls}">${conf.label}</span>
+                      <span class="text-[11px] font-bold text-cg_dark">Odômetro: <strong>${conf.kmRodado !== null ? conf.kmRodado.toFixed(1).replace('.', ',') + ' km' : 'Em aberto'}</strong></span>
+                      <span class="text-[11px] font-bold text-blue-800">Check-ins (${conf.checkinsCount}): <strong>${conf.kmEstimado > 0 ? conf.kmEstimado.toFixed(1).replace('.', ',') + ' km est.' : '—'}</strong></span>
+                      ${conf.diffKm !== null ? `<span class="text-[11px] font-black ${Math.abs(conf.diffPct || 0) > 35 ? 'text-red-700' : 'text-stone-600'}">Dif.: ${conf.diffKm >= 0 ? '+' : ''}${conf.diffKm.toFixed(1).replace('.', ',')} km (${(conf.diffPct || 0).toFixed(0)}%)</span>` : ''}
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="block text-[10px] font-bold uppercase text-stone-400">Valor Validado</span>
+                    <strong class="text-base font-black text-cg_green">${fmtBRL(kmEff * d.rate)}</strong>
+                    ${w.km_aprovado != null && Number(w.km_aprovado) !== Number(conf.kmRodado) ? `<span class="block text-[10px] font-black text-blue-700">KM ajustado: ${Number(w.km_aprovado).toFixed(1).replace('.', ',')} km</span>` : ''}
+                  </div>
+                </div>
+
+                <!-- Conferência Visual Lado a Lado: Digitado vs Foto do Odômetro -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="p-2.5 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
+                    ${w.foto_km_inicio
+                      ? `<img src="${w.foto_km_inicio}" onclick="openWorkdayPhotoLightbox('${w.workday_uid}', 'ini')" class="w-20 h-16 rounded-lg object-cover border border-stone-300 cursor-pointer shrink-0 hover:opacity-90" title="Clique para ampliar o odômetro inicial" />`
+                      : `<div class="w-20 h-16 rounded-lg bg-stone-100 border border-dashed border-stone-300 flex items-center justify-center text-[10px] text-stone-400 font-bold shrink-0">Sem foto</div>`}
+                    <div class="min-w-0 flex-1">
+                      <span class="block text-[9px] font-black uppercase text-emerald-800">🌅 Odômetro Inicial (Casa)</span>
+                      <strong class="text-base font-black text-cg_dark font-mono">${w.km_inicio != null ? Number(w.km_inicio).toLocaleString('pt-BR') + ' km' : '—'}</strong>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                        ${w.foto_km_inicio ? `<button type="button" onclick="openWorkdayPhotoLightbox('${w.workday_uid}', 'ini')" class="text-[10px] font-black text-blue-700 underline">🔍 Ampliar Foto</button>` : ''}
+                        ${gpsIniUrl ? `<a href="${gpsIniUrl}" target="_blank" class="text-[10px] font-bold text-stone-500 underline">📍 GPS Saída</a>` : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="p-2.5 rounded-xl bg-white border border-stone-200 flex items-center gap-3">
+                    ${w.foto_km_fim
+                      ? `<img src="${w.foto_km_fim}" onclick="openWorkdayPhotoLightbox('${w.workday_uid}', 'fim')" class="w-20 h-16 rounded-lg object-cover border border-stone-300 cursor-pointer shrink-0 hover:opacity-90" title="Clique para ampliar o odômetro final" />`
+                      : `<div class="w-20 h-16 rounded-lg bg-stone-100 border border-dashed border-stone-300 flex items-center justify-center text-[10px] text-stone-400 font-bold shrink-0">Em aberto</div>`}
+                    <div class="min-w-0 flex-1">
+                      <span class="block text-[9px] font-black uppercase text-cg_rust">🌙 Odômetro Final (Casa)</span>
+                      <strong class="text-base font-black text-cg_dark font-mono">${w.km_fim != null ? Number(w.km_fim).toLocaleString('pt-BR') + ' km' : 'Em aberto'}</strong>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                        ${w.foto_km_fim ? `<button type="button" onclick="openWorkdayPhotoLightbox('${w.workday_uid}', 'fim')" class="text-[10px] font-black text-blue-700 underline">🔍 Ampliar Foto</button>` : ''}
+                        ${gpsFimUrl ? `<a href="${gpsFimUrl}" target="_blank" class="text-[10px] font-bold text-stone-500 underline">📍 GPS Chegada</a>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                ${w.obs_vendedor ? `<p class="text-[11px] text-stone-600 bg-white border border-stone-200 rounded-lg px-2.5 py-1.5">📝 <strong>Vendedor:</strong> ${escHtml(w.obs_vendedor)}</p>` : ''}
+                ${w.obs_gerencia ? `<p class="text-[11px] text-blue-900 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">💬 <strong>Gerência:</strong> ${escHtml(w.obs_gerencia)}</p>` : ''}
+
+                <!-- Ações da Gerência -->
+                <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1 border-t border-stone-200/80">
+                  <button type="button" onclick="auditSetWorkdayStatus('${w.workday_uid}', 'APROVADO')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] shadow-xs transition">✅ Aprovar KM</button>
+                  <button type="button" onclick="auditAdjustWorkdayKm('${w.workday_uid}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] shadow-xs transition">✏️ Ajustar KM</button>
+                  <button type="button" onclick="auditSetWorkdayStatus('${w.workday_uid}', 'DIVERGENCIA')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-black text-[11px] shadow-xs transition">🚩 Divergência</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 2. Lista de Conferência de Despesas
+      let exsView = [...d.exs].reverse();
+      if (stFilter === 'PENDENTE') exsView = exsView.filter(x => (x.status_aprovacao || 'PENDENTE') === 'PENDENTE');
+      else if (stFilter === 'APROVADO') exsView = exsView.filter(x => x.status_aprovacao === 'APROVADO');
+      else if (stFilter === 'DIVERGENCIA') exsView = exsView.filter(x => x.status_aprovacao === 'REPROVADO');
+
+      const exCntEl = document.getElementById('aud-ponto-exp-count');
+      if (exCntEl) exCntEl.textContent = `${exsView.length} ${exsView.length === 1 ? 'despesa' : 'despesas'}`;
+
+      const exWrap = document.getElementById('aud-ponto-expenses-list');
+      if (exWrap) {
+        if (!exsView.length) {
+          exWrap.innerHTML = '<p class="text-xs text-stone-400 text-center py-5 font-semibold">Nenhuma despesa encontrada para este filtro.</p>';
+        } else {
+          exWrap.innerHTML = exsView.map(e => {
+            const st = e.status_aprovacao || 'PENDENTE';
+            const stCls = st === 'APROVADO' ? 'bg-emerald-100 text-emerald-800' : (st === 'REPROVADO' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900');
+            return `
+              <div class="p-3 rounded-xl bg-white border ${st === 'APROVADO' ? 'border-emerald-300' : (st === 'REPROVADO' ? 'border-red-300' : 'border-stone-200')} flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  ${e.foto_recibo
+                    ? `<img src="${e.foto_recibo}" onclick="openExpenseReceiptLightbox('${e.expense_uid}')" class="w-14 h-14 rounded-lg object-cover border border-stone-300 cursor-pointer shrink-0" title="Ampliar recibo" />`
+                    : `<div class="w-14 h-14 rounded-lg bg-stone-100 border border-dashed border-stone-300 flex items-center justify-center text-[9px] text-stone-400 font-bold shrink-0">S/ foto</div>`}
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded bg-cg_dark text-white text-[9px] font-black">${escHtml(e.categoria)}</span>
+                      <strong class="font-black text-cg_dark">${formatIsoDateBR(e.data_iso)}</strong>
+                      <span class="text-[10px] font-bold text-stone-500">👤 ${escHtml(e.vendedor_nome || e.usuario)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[9px] font-black ${stCls}">${st}</span>
+                    </div>
+                    <p class="text-stone-700 font-semibold break-words">${escHtml(e.descricao)}${e.autorizado_por ? ' • <strong class="text-rose-800">Autoriz.: ' + escHtml(e.autorizado_por) + '</strong>' : ''}</p>
+                    ${e.obs_gerencia ? `<p class="text-[10px] font-bold text-blue-900">💬 ${escHtml(e.obs_gerencia)}</p>` : ''}
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <strong class="text-sm font-black text-cg_dark mr-1">${fmtBRL(e.valor)}</strong>
+                  ${e.foto_recibo ? `<button type="button" onclick="openExpenseReceiptLightbox('${e.expense_uid}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-[10px]">📷 Recibo</button>` : ''}
+                  <button type="button" onclick="auditSetExpenseStatus('${e.expense_uid}', 'APROVADO')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px]">✅ Aprovar</button>
+                  <button type="button" onclick="auditSetExpenseStatus('${e.expense_uid}', 'REPROVADO')" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-black text-[10px]">❌ Reprovar</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    async function auditSetWorkdayStatus(uid, newStatus) {
+      if (!isGerenciaUser()) return;
+      const list = getWorkdayLogs();
+      const idx = list.findIndex(w => w.workday_uid === uid);
+      if (idx < 0) return;
+      const w = { ...list[idx] };
+      if (newStatus === 'DIVERGENCIA') {
+        const motivo = prompt('Informe o motivo da divergência (ex: KM da foto não confere ou desvio não justificado):', w.obs_gerencia || '');
+        if (motivo === null) return;
+        w.obs_gerencia = motivo.trim();
+      }
+      w.status_aprovacao = newStatus;
+      if (newStatus === 'APROVADO' && (w.km_aprovado == null || w.km_aprovado === '')) {
+        w.km_aprovado = w.km_rodado != null ? Number(w.km_rodado) : 0;
+      }
+      w.aprovado_por = currentUser ? (currentUser.nome || currentUser.user) : 'Gerência';
+      list[idx] = w;
+      saveWorkdayLogsLocal(list);
+
+      const pending = getPendingWorkdayQueue().filter(x => x.workday_uid !== uid);
+      pending.push(w);
+      savePendingWorkdayQueue(pending);
+
+      const cfg = (typeof getSupabaseConfig === 'function') ? getSupabaseConfig() : { url: '', anonKey: '' };
+      if (cfg.url && cfg.anonKey) {
+        try {
+          if (await pushSingleWorkdayToSupabase(cfg, w)) {
+            savePendingWorkdayQueue(getPendingWorkdayQueue().filter(x => x.workday_uid !== uid));
+          }
+        } catch (e) {}
+      }
+      renderPontoAuditoria();
+    }
+
+    async function auditAdjustWorkdayKm(uid) {
+      if (!isGerenciaUser()) return;
+      const list = getWorkdayLogs();
+      const idx = list.findIndex(w => w.workday_uid === uid);
+      if (idx < 0) return;
+      const w = { ...list[idx] };
+      const curKm = w.km_aprovado != null ? w.km_aprovado : (w.km_rodado || 0);
+      const novoStr = prompt(`KM digitado pelo vendedor: ${w.km_rodado ?? 0} km.\nDigite o KM APROVADO correto (conforme foto do odômetro):`, String(curKm));
+      if (novoStr === null) return;
+      const novoKm = parseFloat(novoStr.replace(',', '.'));
+      if (isNaN(novoKm) || novoKm < 0) return alert('Valor de KM inválido.');
+      const obs = prompt('Motivo do ajuste (opcional, visível no extrato):', w.obs_gerencia || 'Ajustado conforme foto do odômetro');
+      if (obs === null) return;
+
+      w.km_aprovado = Number(novoKm.toFixed(1));
+      w.obs_gerencia = obs.trim();
+      w.status_aprovacao = 'APROVADO';
+      w.aprovado_por = currentUser ? (currentUser.nome || currentUser.user) : 'Gerência';
+      list[idx] = w;
+      saveWorkdayLogsLocal(list);
+
+      const pending = getPendingWorkdayQueue().filter(x => x.workday_uid !== uid);
+      pending.push(w);
+      savePendingWorkdayQueue(pending);
+
+      const cfg = (typeof getSupabaseConfig === 'function') ? getSupabaseConfig() : { url: '', anonKey: '' };
+      if (cfg.url && cfg.anonKey) {
+        try {
+          if (await pushSingleWorkdayToSupabase(cfg, w)) {
+            savePendingWorkdayQueue(getPendingWorkdayQueue().filter(x => x.workday_uid !== uid));
+          }
+        } catch (e) {}
+      }
+      renderPontoAuditoria();
+    }
+
+    async function auditSetExpenseStatus(uid, newStatus) {
+      if (!isGerenciaUser()) return;
+      const list = getExpenseLogs();
+      const idx = list.findIndex(x => x.expense_uid === uid);
+      if (idx < 0) return;
+      const ex = { ...list[idx] };
+      if (newStatus === 'REPROVADO') {
+        const motivo = prompt('Motivo da reprovação da despesa (ex: sem autorização prévia ou recibo ilegível):', ex.obs_gerencia || '');
+        if (motivo === null) return;
+        ex.obs_gerencia = motivo.trim();
+      }
+      ex.status_aprovacao = newStatus;
+      ex.aprovado_por = currentUser ? (currentUser.nome || currentUser.user) : 'Gerência';
+      list[idx] = ex;
+      saveExpenseLogsLocal(list);
+
+      const pending = getPendingExpenseQueue().filter(x => x.expense_uid !== uid);
+      pending.push(ex);
+      savePendingExpenseQueue(pending);
+
+      const cfg = (typeof getSupabaseConfig === 'function') ? getSupabaseConfig() : { url: '', anonKey: '' };
+      if (cfg.url && cfg.anonKey) {
+        try {
+          if (await pushSingleExpenseToSupabase(cfg, ex)) {
+            savePendingExpenseQueue(getPendingExpenseQueue().filter(x => x.expense_uid !== uid));
+          }
+        } catch (e) {}
+      }
+      renderPontoAuditoria();
+    }
+
+    function exportPontoAuditoriaCSV() {
+      const ym = document.getElementById('aud-ponto-month')?.value || getCurrentYearMonthBR();
+      const vend = document.getElementById('aud-ponto-vend')?.value || 'TODOS';
+      const d = buildMonthlyReimbursementData(ym, vend);
+      const rows = ['Tipo;Data;Colaborador;Detalhe;KM_Digitado;KM_Aprovado;KM_Checkins;Valor_R$;Status;Observacao'];
+      d.wds.forEach(w => {
+        const conf = computeWorkdayConfronto(w);
+        const kmEff = conf.kmEfetivo || 0;
+        rows.push([
+          'PONTO_KM', formatIsoDateBR(w.data_iso), `"${w.vendedor_nome || w.usuario}"`,
+          `"${w.km_inicio ?? ''} -> ${w.km_fim ?? ''} (${w.hora_inicio || ''}-${w.hora_fim || ''})"`,
+          (conf.kmRodado || 0).toFixed(1).replace('.', ','),
+          kmEff.toFixed(1).replace('.', ','),
+          conf.kmEstimado.toFixed(1).replace('.', ','),
+          (kmEff * d.rate).toFixed(2).replace('.', ','),
+          w.status_aprovacao || 'PENDENTE',
+          `"${String(w.obs_gerencia || w.obs_vendedor || '').replace(/"/g, '""')}"`
+        ].join(';'));
+      });
+      d.exs.forEach(e => {
+        rows.push([
+          'DESPESA', formatIsoDateBR(e.data_iso), `"${e.vendedor_nome || e.usuario}"`,
+          `"${e.categoria}: ${String(e.descricao || '').replace(/"/g, '""')}${e.autorizado_por ? ' (Autoriz.: ' + e.autorizado_por + ')' : ''}"`,
+          '', '', '',
+          Number(e.valor || 0).toFixed(2).replace('.', ','),
+          e.status_aprovacao || 'PENDENTE',
+          `"${String(e.obs_gerencia || '').replace(/"/g, '""')}"`
+        ].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Fechamento_Ponto_Despesas_${ym}.csv`;
+      a.click();
+    }
+
+    function copyPontoTablesSQL() {
+      const sql = `create table if not exists public.app_workday_logs (
+  workday_uid text primary key,
+  usuario text not null,
+  vendedor_nome text,
+  data_iso text not null,
+  data_br text,
+  hora_inicio text,
+  km_inicio numeric,
+  gps_inicio_lat double precision,
+  gps_inicio_lng double precision,
+  foto_km_inicio text,
+  hora_fim text,
+  km_fim numeric,
+  gps_fim_lat double precision,
+  gps_fim_lng double precision,
+  foto_km_fim text,
+  km_rodado numeric,
+  km_estimado_checkins numeric default 0,
+  checkins_count integer default 0,
+  divergencia_pct numeric default 0,
+  km_aprovado numeric,
+  tarifa_km numeric default 0.87,
+  status_aprovacao text default 'PENDENTE',
+  obs_vendedor text,
+  obs_gerencia text,
+  aprovado_por text,
+  updated_at timestamptz default now()
+);
+
+create table if not exists public.app_expense_logs (
+  expense_uid text primary key,
+  usuario text not null,
+  vendedor_nome text,
+  data_iso text not null,
+  data_br text,
+  categoria text not null,
+  descricao text,
+  valor numeric not null default 0,
+  autorizado_por text,
+  foto_recibo text,
+  status_aprovacao text default 'PENDENTE',
+  obs_gerencia text,
+  aprovado_por text,
+  updated_at timestamptz default now()
+);
+
+alter table public.app_workday_logs enable row level security;
+alter table public.app_expense_logs enable row level security;
+
+drop policy if exists "Permitir all anon workdays" on public.app_workday_logs;
+create policy "Permitir all anon workdays" on public.app_workday_logs for all to anon using (true) with check (true);
+
+drop policy if exists "Permitir all anon expenses" on public.app_expense_logs;
+create policy "Permitir all anon expenses" on public.app_expense_logs for all to anon using (true) with check (true);
+
+grant select, insert, update, delete on public.app_workday_logs, public.app_expense_logs to anon, authenticated;
+notify pgrst, 'reload schema';`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(sql).then(() => alert('SQL das tabelas app_workday_logs e app_expense_logs copiado! Cole no SQL Editor do Supabase e clique em Run.'));
+      } else {
+        prompt('Copie o SQL abaixo:', sql);
+      }
     }
 
     const ALL_CLIENTS = [{"nome":"ATACAREJO COMERCIAL CARNES","cidade":"Campinas","bairro":"Jardim Londres","endereco":"","telefone":"(19) 8733-3269","curva":"Curva C"},{"nome":"BALAN SUPERMERCADOS","cidade":"Santa Bárbara Doeste","bairro":"Centro","endereco":"","telefone":"(19) 3463-2814","curva":"Curva C"},{"nome":"BERTON SUPERMERCADOS","cidade":"Cosmópolis","bairro":"Parque Residencial Rossetti","endereco":"Avenida da Saudade 1847","telefone":"(11) 2575-1800","curva":"Curva C"},{"nome":"BOM PREÇO LJ 01 - SALTINHO","cidade":"Saltinho","bairro":"Jardim Nova Colina","endereco":"ECIO BIFFE CAVALLARI 50","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 02 - RIO DAS PEDRAS","cidade":"Rio Das Pedras","bairro":"Centro","endereco":"PRUDENTE DE MORAES 235","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 03 - CONCHAS","cidade":"Conchas","bairro":"Centro","endereco":"CEARA 112","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 04 - SOROCABA","cidade":"Sorocaba","bairro":"Jardim Zulmira","endereco":"HUMBERTO DE CAMPOS 871","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 05 - RIO DAS PEDRAS","cidade":"Rio Das Pedras","bairro":"Parque Residencial Cambará","endereco":"Avenida Prefeito Nicolau Marino 1100","telefone":"1930110103","curva":"Curva A"},{"nome":"BOMMIX SUPERMERCADO - LIMEIRA","cidade":"Limeira","bairro":"Jardim Aquarius","endereco":"MARIA THEREZA SILVEIRA DE BARROS CAMARGO 432","telefone":"1934042424","curva":"Curva A"},{"nome":"BOMMIX SUPERMERCADO - SALTO","cidade":"Salto","bairro":"Centro","endereco":"JOSE WEISSOHN 170","telefone":"1934524949","curva":"Curva A"},{"nome":"BOULANGERIE ALECRIM","cidade":"Hortolândia","bairro":"Jardim Interlagos","endereco":"","telefone":"(19) 9853-9413","curva":"Curva C"},{"nome":"CAMARGO CARNES","cidade":"Hortolândia","bairro":"Jardim Amanda","endereco":"","telefone":"(19) 3909-6085","curva":"Curva C"},{"nome":"CASA DE CARNE 3 N - JARDIM INDIANOPOLIS","cidade":"Campinas","bairro":"Jardim Indianopolis","endereco":"WALDEMAR JOSE STRAZACAPPA 360","telefone":"1932770171","curva":"Curva A"},{"nome":"CASA DE CARNE 3 N - JARDIM NOVA EUROPA","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"SAO JOSE DOS CAMPOS 1422","telefone":"1145212993","curva":"Curva B"},{"nome":"COMERCIAL FERREIRA","cidade":"Campinas","bairro":"Jardim Antonio Von Zuben","endereco":"","telefone":"(19) 3253-4840","curva":"Curva C"},{"nome":"D' ROMA FRIOS & ALIMENTOS","cidade":"Americana","bairro":"Parque Residencial Jaguari","endereco":"","telefone":"(19) 3604-1861","curva":"Curva C"},{"nome":"DE CASA LJ 01 - PIRACICABA","cidade":"Piracicaba","bairro":"Santa Terezinha","endereco":"CORCOVADO 70","telefone":"1934532840","curva":"Curva A"},{"nome":"DE CASA LJ 02 - LIMEIRA","cidade":"Limeira","bairro":"Residencial Villa Do Sol","endereco":"DOUTOR LAURO CORREA DA SILVA 5300","telefone":"1934532840","curva":"Curva A"},{"nome":"DELICIA DOS PAES 3","cidade":"Sumaré","bairro":"Jardim Sao Francisco (Nova Veneza)","endereco":"DANIEL MOREIRA 333","telefone":"19987328034","curva":"Curva C"},{"nome":"DELICIAS DOS PAES 1","cidade":"Sumaré","bairro":"Jardim Dos Ipes","endereco":"","telefone":"(19) 98268-1992","curva":"Curva C"},{"nome":"DELICIAS DOS PAES 2","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 3114-1249","curva":"Curva C"},{"nome":"DELLA VILLE PAES E DOCES","cidade":"Hortolândia","bairro":"Loteamento Interlagos","endereco":"RIO ITAPECURUMIRIM 200","telefone":"19987081175","curva":"Curva B"},{"nome":"DINO CARNES","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 9757-1262","curva":"Curva C"},{"nome":"DREAMS COOKIES","cidade":"Hortolândia","bairro":"Jardim Das Figueiras Ii","endereco":"","telefone":"(19) 8901-2028","curva":"Curva C"},{"nome":"EMPORIO 3 MARIAS","cidade":"Campinas","bairro":"Bosque Das Palmeiras","endereco":"CARLOS FRANCA 8","telefone":"1997111788","curva":"Curva A"},{"nome":"EMPORIO JAMBEIRO","cidade":"Campinas","bairro":"Parque Jambeiro","endereco":"PAULO CORREA VIANA 441","telefone":"1998019423","curva":"Curva B"},{"nome":"ESTRELA AZUL SUPERMERCADO","cidade":"Americana","bairro":"Parque Liberdade","endereco":"","telefone":"(19) 3405-6225","curva":"Curva C"},{"nome":"FIFÃO CAMPINAS","cidade":"Campinas","bairro":"Ponte Preta","endereco":"WASHINGTON LUIS 6","telefone":"1330237000","curva":"Curva A"},{"nome":"FRUTARIA BROTTO","cidade":"Campinas","bairro":"Jardim Dos Oliveiras","endereco":"JORGE TIBIRICA 1404","telefone":"19995244292","curva":"Curva B"},{"nome":"HIKITA SUPERMERCADOS","cidade":"Sumaré","bairro":"Jardim Dos Ipes","endereco":"JOAREZ ANTUNES DA SILVA 25","telefone":"1974010805","curva":"Curva B"},{"nome":"KS HORTIFRUTI","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 3233-5877","curva":"Curva C"},{"nome":"LEVE MAIS","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"","telefone":"(19) 9527-0836","curva":"Curva C"},{"nome":"Liderança Max Loja 01 | Aeroporto","cidade":"Limeira","bairro":"Pq Residencial Aeroporto","endereco":"PAULO CEZAR FENGA DE MORAES 63","telefone":"1934461259","curva":"Curva A"},{"nome":"Liderança Max Loja 02 | Morro Branco","cidade":"Limeira","bairro":"Jardim Morro Branco","endereco":"DOUTOR JOSE DE CAMPOS CAMARGO 750","telefone":"1934440919","curva":"Curva A"},{"nome":"Liderança Max Loja 03 | Vista Alegre","cidade":"Limeira","bairro":"Jardim Vista Alegre","endereco":"PEDRO ELIAS 1265","telefone":"1934428720","curva":"Curva A"},{"nome":"LOJAO POPULAR","cidade":"Campinas","bairro":"Jardim Carlos Lourenco","endereco":"","telefone":"(19) 3832-6259","curva":"Curva C"},{"nome":"LOJÃO HORTIFRUT LJ 01","cidade":"Americana","bairro":"Vila Molon","endereco":"Rua Iacanga 1505","telefone":"1934067627","curva":"Curva A"},{"nome":"LOJÃO HORTIFRUTI LJ 03","cidade":"Americana","bairro":"Antônio Zanaga Ii","endereco":"Rua Conselheiro Antônio 400","telefone":"1991986234","curva":"Curva A"},{"nome":"Marcelo Borssato Okazaki Júnior","cidade":"Hortolândia","bairro":"","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MARIA ANGELICA AGUIAR BRAGA","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"","telefone":"(19) 3294-5339","curva":"Curva C"},{"nome":"MECEARIA ELBA","cidade":"Salto","bairro":"Jd Santo Antonio","endereco":"","telefone":"(11) 8528-9613","curva":"Curva C"},{"nome":"MERCADINHO DO MINEIRO","cidade":"Americana","bairro":"Residencial Vale Das Nogueiras","endereco":"","telefone":"(19) 8263-2080","curva":"Curva C"},{"nome":"MERCADINHO DORE LJ 01","cidade":"Santa Bárbara Doeste","bairro":"Vila Mollon Iv","endereco":"DO IRIDIO 944","telefone":"19978297681","curva":"Curva B"},{"nome":"MERCADINHO G G","cidade":"Campinas","bairro":"Jardim Samambaia","endereco":"MONSENHOR BRUNO NARDINI 260","telefone":"19991903024","curva":"Curva A"},{"nome":"MERCADINHO LM","cidade":"Hortolândia","bairro":"Jardim Boa Esperanca","endereco":"","telefone":"(19) 97114-1897","curva":"Curva C"},{"nome":"MERCADINHO LM - JD. AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda Ii","endereco":"","telefone":"(19) 7419-2474","curva":"Curva C"},{"nome":"MERCADINHO VAN VAN","cidade":"Campinas","bairro":"Parque Cidade Campinas","endereco":"","telefone":"(19) 8170-4308","curva":"Curva C"},{"nome":"MERCADO 3N - SWISS PARKS","cidade":"Campinas","bairro":"Swiss Park","endereco":"FRANCISCO ALFREDO JUNIOR 427","telefone":"1932770171","curva":"Curva A"},{"nome":"MERCADO 3W","cidade":"Sumaré","bairro":"Jd.Santa Carolina","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MERCADO ALVES LJ 01 - CAMPO GRANDE","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"ARMANDO MARIO TOZZI 165","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 02 - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Santo Antonio","endereco":"ANTONIO FERNANDES LEITE 87","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 03 - OZIEL","cidade":"Campinas","bairro":"Loteamento Monte Cristo E Parque Oziel","endereco":"ENGENHEIRO SYLVIO ANTONIO ZUFFO GRIECCO 48","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 04 - SUMARE","cidade":"Sumaré","bairro":"Jardim Bom Retiro (Nova Veneza)","endereco":"ENGENHEIRO JAIME PINHEIRO ULHOA CINTRA 1865","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 05 - CENTRO","cidade":"Campinas","bairro":"Centro","endereco":"","telefone":"(19) 3231-2333","curva":"Curva C"},{"nome":"MERCADO ANTUNES - SUMARE","cidade":"Sumaré","bairro":"Jardim Sao Geronimo (Nova Veneza)","endereco":"EMILIO BOSCO 516","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO BALTAZAR","cidade":"Campinas","bairro":"Jardim Proenca I","endereco":"BARRA BONITA 25","telefone":"1989137180","curva":"Curva B"},{"nome":"MERCADO BRASIL","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora De Fatima","endereco":"","telefone":"(19) 7418-4624","curva":"Curva C"},{"nome":"MERCADO CACIMBA LJ 01","cidade":"Campinas","bairro":"Residencial Burato","endereco":"Rua Gilberto Pattaro 201","telefone":"1997935344","curva":"Curva B"},{"nome":"MERCADO CACIMBA LJ 02","cidade":"Campinas","bairro":"Jardim Flamboyant","endereco":"JOSE BONIFACIO 853","telefone":"1932511773","curva":"Curva A"},{"nome":"MERCADO CAMILO´S","cidade":"Sumaré","bairro":"Jardim Denadai (Nova Veneza)","endereco":"Rua Filomeno Gonçalves de Souza 726","telefone":"1982368881","curva":"Curva C"},{"nome":"MERCADO CATEDRAL - CAMPO GRANDE","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"EDSON LUIZ RIGONATTO 1239","telefone":"1996681618","curva":"Curva B"},{"nome":"MERCADO CC","cidade":"Monte Mor","bairro":"Jd Bela Vista","endereco":"","telefone":"(13) 3023-7000","curva":"Curva C"},{"nome":"MERCADO CENTRAL LJ 2 - JD AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"","telefone":"(19) 3237-4294","curva":"Curva C"},{"nome":"MERCADO CONQUISTA","cidade":"Campinas","bairro":"Centro","endereco":"FRANCISCO GLICERIO 878","telefone":"1997492503","curva":"Curva B"},{"nome":"MERCADO EFATA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"","telefone":"(19) 7421-5035","curva":"Curva C"},{"nome":"MERCADO FALCARI LJ 02","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"Avenida das Andorinhas 484","telefone":"19997247113","curva":"Curva B"},{"nome":"MERCADO FLORESTA","cidade":"Campinas","bairro":"","endereco":"","telefone":"","curva":"Curva B"},{"nome":"MERCADO G.J","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"","telefone":"(19) 9740-2485","curva":"Curva C"},{"nome":"MERCADO GLICERIO - CENTRO","cidade":"Campinas","bairro":"Centro","endereco":"","telefone":"(11) 4210-1264","curva":"Curva C"},{"nome":"MERCADO GLICERIO - VILA AEROPORTO","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"","telefone":"(19) 98996-3132","curva":"Curva C"},{"nome":"MERCADO J S","cidade":"Campinas","bairro":"Jardim Itatiaia","endereco":"FLUMINENSE 443","telefone":"1930293526","curva":"Curva B"},{"nome":"MERCADO JONELD","cidade":"Hortolândia","bairro":"Jardim Novo Angulo","endereco":"","telefone":"(19) 3887-5217","curva":"Curva C"},{"nome":"MERCADO MAGALHAES","cidade":"Hortolândia","bairro":"Jardim Santa Fe","endereco":"","telefone":"(19) 3865-4353","curva":"Curva C"},{"nome":"MERCADO MIGRANTES","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 150","telefone":"1938739945","curva":"Curva A"},{"nome":"MERCADO MOREIRA","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"","telefone":"(15) 3227-4974","curva":"Curva C"},{"nome":"MERCADO NOBRE","cidade":"Campinas","bairro":"Recanto Do Sol I","endereco":"","telefone":"(19) 98152-3797","curva":"Curva C"},{"nome":"MERCADO NOVA ALIANCA","cidade":"Hortolândia","bairro":"Parque Orestes Ongaro","endereco":"RIO PARANAPANEMA 145","telefone":"1991926741","curva":"Curva A"},{"nome":"MERCADO SAO JORGE","cidade":"Hortolândia","bairro":"Jardim Sao Jorge","endereco":"","telefone":"(19) 99875-4330","curva":"Curva C"},{"nome":"MERCADO SERAFIM","cidade":"Campinas","bairro":"Jardim Carlos Lourenco","endereco":"JOSE BURGHI 154","telefone":"1989686005","curva":"Curva C"},{"nome":"MERCADO SOUZA","cidade":"Santa Bárbara Doeste","bairro":"Cidade Nova Ii","endereco":"","telefone":"(19) 3458-3393","curva":"Curva C"},{"nome":"MERCADO SUPER VIVA","cidade":"Campinas","bairro":"","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MERCADO SÃO BERNARDO","cidade":"Campinas","bairro":"Sao Bernardo","endereco":"DR.ALVES DO BANHO 695","telefone":"1932035258","curva":"Curva B"},{"nome":"MERCADO TELES","cidade":"Salto","bairro":"Bela Vista","endereco":"EMILIO RIBAS 271","telefone":"1144529812","curva":"Curva B"},{"nome":"MERCADO TUNUSSI","cidade":"Santa Bárbara Doeste","bairro":"Jardim Paulista","endereco":"JOSE ALEXANDRE DE BARROS 39","telefone":"1934634555","curva":"Curva B"},{"nome":"MERCADO VILA PROGRESSO","cidade":"Campinas","bairro":"Vila Progresso","endereco":"","telefone":"(19) 9858-5040","curva":"Curva C"},{"nome":"MERCADO VITORIA","cidade":"Campinas","bairro":"Jardim Flamboyant","endereco":"MOGI GUACU 1632","telefone":"1921216820","curva":"Curva A"},{"nome":"MERCADO WM","cidade":"Hortolândia","bairro":"Jardim Das Colinas","endereco":"ELISA FERREIRA DE MELO RALDI 25","telefone":"1997802650","curva":"Curva B"},{"nome":"MERCEARIA FALCARI LJ 01","cidade":"Campinas","bairro":"Jardim Santa Genebra","endereco":"","telefone":"(19) 99613-1966","curva":"Curva C"},{"nome":"MINI CUSTO - JD AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MINI MERCADO HOPE - AVALON","cidade":"Hortolândia","bairro":"Vila São Francisco","endereco":"","telefone":"(19) 9999-9999","curva":"Curva C"},{"nome":"MINI MERCADO HOPE - OLIVIO FRANCESCHINI","cidade":"Hortolândia","bairro":"Parque Olivio Franceschini","endereco":"KALANCHOE 215","telefone":"1932269800","curva":"Curva A"},{"nome":"MINI MERCADO HOPE - VILA FLORA","cidade":"Hortolândia","bairro":"Jardim Interlagos","endereco":"JOAQUIM MARCELINO LEITE 425","telefone":"1188800000","curva":"Curva A"},{"nome":"MINI MERCADO MACEDO","cidade":"Hortolândia","bairro":"Jardim Stella","endereco":"","telefone":"(19) 3897-1604","curva":"Curva B"},{"nome":"MINI MERCADO SACOLÃO CHEIA","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 9133-1585","curva":"Curva C"},{"nome":"MINI MERCADO T.J.","cidade":"Hortolândia","bairro":"Jd Sao Sebastiao","endereco":"VITORIA REGIA 35","telefone":"1939092333","curva":"Curva A"},{"nome":"MINIMERCADO LM","cidade":"Hortolândia","bairro":"Loteamento Recanto Do Sol","endereco":"","telefone":"(19) 9113-5155","curva":"Curva C"},{"nome":"MK MERCADOS","cidade":"Campinas","bairro":"Vila Boa Vista","endereco":"DAS ACACIAS 888","telefone":"1991118465","curva":"Curva A"},{"nome":"NAKA MIX","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 3281-2036","curva":"Curva C"},{"nome":"Nova Europa Super","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"","telefone":"(61) 9152-1695","curva":"Curva C"},{"nome":"NOVAES MINIMERCADO","cidade":"Hortolândia","bairro":"Jardim Adelaide","endereco":"","telefone":"(19) 8816-0907","curva":"Curva C"},{"nome":"PADARIA ALVORADA","cidade":"Hortolândia","bairro":"Jardim Nova Alvorada","endereco":"","telefone":"(19) 98838-5276","curva":"Curva C"},{"nome":"PADARIA DOCE SABOR","cidade":"Santa Bárbara Doeste","bairro":"Parque Residencial Santa Rosa Ii","endereco":"","telefone":"(19) 8823-4662","curva":"Curva C"},{"nome":"PADARIA TAMOIO","cidade":"Campinas","bairro":"Jardim Tamoio","endereco":"","telefone":"(19) 3877-1578","curva":"Curva C"},{"nome":"PADOKA MIX REFEICOES","cidade":"Vinhedo","bairro":"Capela","endereco":"","telefone":"(19) 3886-8538","curva":"Curva C"},{"nome":"PANIFICADORA BOM DIA","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 300","telefone":"1938094373","curva":"Curva A"},{"nome":"PANIFICADORA ELISA","cidade":"Sumaré","bairro":"Jardim Maria Antonia","endereco":"","telefone":"(19) 3864-1285","curva":"Curva C"},{"nome":"PANIFICADORA Q-LUZ","cidade":"Campinas","bairro":"Pq.Campinas","endereco":"","telefone":"(19) 3243-8325","curva":"Curva C"},{"nome":"PANIFICADORA SANTA RITA","cidade":"Campinas","bairro":"Jardim Antonio Von Zubem","endereco":"ANTONIO MARQUES SERRA 586","telefone":"1932799111","curva":"Curva B"},{"nome":"POGERE FRIOS","cidade":"Hortolândia","bairro":"Jardim Santo Andre","endereco":"","telefone":"(19) 3504-3719","curva":"Curva C"},{"nome":"PRIMAVERA SUPERMERCADO - LEME","cidade":"Leme","bairro":"Vila Joest","endereco":"MAXIMIANO VILLA RIOS 1120","telefone":"1998836868","curva":"Curva A"},{"nome":"QUALIT MAIS SUPERMERCADOS","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"","telefone":"(19) 9711-8084","curva":"Curva C"},{"nome":"QUALITY MAIS","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"","telefone":"(19) 3000-0000","curva":"Curva C"},{"nome":"QUALYMAX - JARDIM AMANDA I","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"ASSIS BRASIL 525","telefone":"1142265175","curva":"Curva A"},{"nome":"QUALYMAX - JD NS SR FATIMA","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora De Fatima","endereco":"EDUARDO JOAO ZANOTTO 45","telefone":"1142265175","curva":"Curva A"},{"nome":"QUINTA DO MARQUES - CAMPINAS","cidade":"Campinas","bairro":"Jardim Eulina","endereco":"ANTONIO TEPEDINO PAGANO 70","telefone":"1146891100","curva":"Curva B"},{"nome":"REDE BRASIL DE SUPERMERCADOS - LJ 01","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"LUIZ PANTANO 391","telefone":"1934422526","curva":"Curva B"},{"nome":"REDE BRASIL DE SUPERMERCADOS - LJ 02","cidade":"Limeira","bairro":"Parque Residencial Santa Eulalia","endereco":"HERBERT JOSE DE SOUZA 235","telefone":"1934422526","curva":"Curva C"},{"nome":"S MERCADO AVENIDA","cidade":"Engenheiro Coelho","bairro":"Jardim Do Lago Ii","endereco":"ANGELO FORNER 394","telefone":"1997361573","curva":"Curva B"},{"nome":"SEMPRE TOP SUPERMERCADOS - CAMPINAS","cidade":"Campinas","bairro":"Conjunto Mauro Marcondes","endereco":"","telefone":"(19) 7401-6601","curva":"Curva C"},{"nome":"SEMPRE TOP SUPERMERCADOS - SUMARE","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"FREI DAMIAO DE BOZZANO 221","telefone":"1974016601","curva":"Curva B"},{"nome":"SK SUPERMERCADOS - JARDIM ITATINGA","cidade":"Campinas","bairro":"Jardim Itatinga","endereco":"ELDORADO 1516","telefone":"1932266600","curva":"Curva A"},{"nome":"SK SUPERMERCADOS - PARQUE UNIVERSITÁRIO","cidade":"Campinas","bairro":"Parque Universitario De Viracopos","endereco":"CAMUCIM 316","telefone":"1932266600","curva":"Curva B"},{"nome":"SUP. GALASSI LJ 01 - ANTONIO F.P. SOUZA","cidade":"Campinas","bairro":"Jd Sao Vicente","endereco":"ENG ANTONIO F P SOUZA 3471","telefone":"1932765461","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 02 - SAUDADE","cidade":"Campinas","bairro":"Ponte Preta","endereco":"DA SAUDADE 960","telefone":"19323192601","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 03 - SULESTE","cidade":"Campinas","bairro":"Jardim Bandeirantes","endereco":"ANTONIO VILELA JUNIOR 33","telefone":"1932121739","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 04 - SOUSAS","cidade":"Campinas","bairro":"Jd Conceicao","endereco":"21 180","telefone":"1932765461","curva":"Curva A"},{"nome":"SUP. ITALIA LJ 02 - SANTA BARBARA","cidade":"Santa Bárbara Doeste","bairro":"Jardim Sao Francisco","endereco":"","telefone":"(19) 3455-5881","curva":"Curva C"},{"nome":"SUPER SETE LJ 01","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"JUPARA 07","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 04","cidade":"Campinas","bairro":"Jardim Planalto De Viracopos","endereco":"MARIO TREVENSOLLI 1336","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 06","cidade":"Campinas","bairro":"Jardim Novo Maracana","endereco":"EDSON LUIZ RIGONATO 877","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 07","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"JACAUNA 410","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPERMERCADO ANDRADE MINI PRECO LJ 02","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora Auxiliadora","endereco":"","telefone":"(19) 3826-2260","curva":"Curva C"},{"nome":"SUPERMERCADO CAMARGO LJ 01","cidade":"Iracemápolis","bairro":"Jardim Herminio Demarchi","endereco":"PADRE ELIAS FADUL 68","telefone":"1934521354","curva":"Curva A"},{"nome":"SUPERMERCADO COMPRE MAIS - COSMOPOLIS","cidade":"Cosmópolis","bairro":"Extinta Estacao Experimental De Sericultura","endereco":"","telefone":"(11) 4384-0761","curva":"Curva C"},{"nome":"SUPERMERCADO DORE LJ02","cidade":"Americana","bairro":"Jardim America","endereco":"PEDRO SANTAROSA 70","telefone":"1981128386","curva":"Curva B"},{"nome":"SUPERMERCADO EULINA","cidade":"Campinas","bairro":"Jardim Eulina","endereco":"PROFESSOR NORBERTO SOUSA PINTO 185","telefone":"1996815162","curva":"Curva A"},{"nome":"SUPERMERCADO FALCARI - JARDIM OLIVEIRAS","cidade":"Campinas","bairro":"Jardim Oliveiras","endereco":"","telefone":"(19) 3276-0611","curva":"Curva C"},{"nome":"SUPERMERCADO FELTRIN","cidade":"Campinas","bairro":"Jd Santana","endereco":"LAFAIETE ARRUDA CAMARGO 116","telefone":"","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO CD - SUMARE","cidade":"Sumaré","bairro":"Parque Yolanda (Nova Veneza)","endereco":"","telefone":"(13) 3023-7000","curva":"Curva C"},{"nome":"SUPERMERCADO GENEROSO LJ 01","cidade":"Campinas","bairro":"Jd Do Lago","endereco":"RUA PASCHOAL CARLOS MAGNO 60","telefone":"1925174001","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 02","cidade":"Campinas","bairro":"Jardim Maracana","endereco":"IZIDORO BOSNARDO 05","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 03","cidade":"Campinas","bairro":"Jardim Campo Belo","endereco":"JERONIMO MENDONCA 349","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO LJ 04","cidade":"Campinas","bairro":"Jardim Campo Belo","endereco":"DOUTOR MATHIAS JOSE DE BARROS PONIKWAR 228","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO LJ 05","cidade":"Campinas","bairro":"Jardim Fernanda - Continuacao","endereco":"LAERCIO DE OLIVEIRA 150","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 06","cidade":"Campinas","bairro":"Vila Paraiso","endereco":"FRANCISCO DE ANGELIS 651","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GUARA LJ 01","cidade":"Campinas","bairro":"Chacara Santa Margarida / Guara","endereco":"Rua Jose Pugliesi Filho 886","telefone":"1932875355","curva":"Curva A"},{"nome":"SUPERMERCADO GUARANY","cidade":"Campinas","bairro":"J Eulina","endereco":"SARG JOAO B SARUBI 96","telefone":"","curva":"Curva A"},{"nome":"SUPERMERCADO HORTOMIXX","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 495","telefone":"1133000000","curva":"Curva B"},{"nome":"SUPERMERCADO JM","cidade":"Sumaré","bairro":"Jardim Santiago","endereco":"PEDRO RODRIGUES DOS SANTOS 115","telefone":"1938651479","curva":"Curva B"},{"nome":"SUPERMERCADO MERCAIRAM LJ 1","cidade":"Campinas","bairro":"Jd. Sao Fernando","endereco":"Rua Serra das Lavas 22","telefone":"1932944429","curva":"Curva B"},{"nome":"SUPERMERCADO MORETE LOJA 1","cidade":"Hortolândia","bairro":"Chacaras Faz Do Coelho","endereco":"JOAO COELHO 361","telefone":"1938873350","curva":"Curva A"},{"nome":"SUPERMERCADO MORETE LOJA 2","cidade":"Sumaré","bairro":"","endereco":"","telefone":"","curva":"Curva C"},{"nome":"SUPERMERCADO MORETE LOJA 3","cidade":"Hortolândia","bairro":"Jardim Das Colinas","endereco":"THEREZA ANA CECON BREDA 1.681","telefone":"1125751800","curva":"Curva A"},{"nome":"SUPERMERCADO MORETE LOJA 4","cidade":"Hortolândia","bairro":"Jardim Villagio Ghiraldelli","endereco":"SEBASTIAO DA SILVA 506","telefone":"1125751800","curva":"Curva A"},{"nome":"SUPERMERCADO NOVO TUPY","cidade":"Campinas","bairro":"Jardim São Gabriel","endereco":"","telefone":"(19) 3251-1773","curva":"Curva C"},{"nome":"SUPERMERCADO PEG MAIS","cidade":"Iracemápolis","bairro":"Jd Carolina Ometto","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO PEROLA LJ 01","cidade":"Santa Bárbara Doeste","bairro":"Jardim Laudissi   Ii","endereco":"PROFETA ESDRAS 495","telefone":"1934551294","curva":"Curva B"},{"nome":"SUPERMERCADO PEROLA LJ 03","cidade":"Americana","bairro":"Cidade Jardim Ii","endereco":"DOS GIRASSOIS 659","telefone":"1934551294","curva":"Curva B"},{"nome":"SUPERMERCADO PEROLA LJ 04","cidade":"Santa Bárbara Doeste","bairro":"Bairro Barrocao","endereco":"","telefone":"(19) 3455-1294","curva":"Curva C"},{"nome":"SUPERMERCADO PIONEIRO","cidade":"Hortolândia","bairro":"Jardim Nova América","endereco":"Rua Maringa 710","telefone":"1938090531","curva":"Curva A"},{"nome":"SUPERMERCADO PONTEL","cidade":"Campinas","bairro":"Parque Dom Pedro Ii","endereco":"ANHANGA 199","telefone":"19993160443","curva":"Curva A"},{"nome":"SUPERMERCADO PRIMAVERA - MONTE MOR","cidade":"Monte Mor","bairro":"Jd Paulista","endereco":"BENEDITO JUSTINO 169","telefone":"1938795850","curva":"Curva A"},{"nome":"SUPERMERCADO PROVERA - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"Rua Santos Dumont 10","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - JD FERNANDA","cidade":"Campinas","bairro":"Jardim Fernanda","endereco":"Avenida Sid Guimarães Leme 275","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - JD JAMBEIRO","cidade":"Campinas","bairro":"Parque Jambeiro","endereco":"Rua Olavo Barbosa de Oliveira 126B","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - PQ FAZENDINHA","cidade":"Campinas","bairro":"Parque Fazendinha","endereco":"","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - PUC","cidade":"Campinas","bairro":"PUC","endereco":"","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO RENDE MAIS","cidade":"Americana","bairro":"Jardim America Ii","endereco":"","telefone":"(19) 3645-0472","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA CAROLINA","cidade":"Sumaré","bairro":"Jardim Santa Carolina (Nova Veneza)","endereco":"TEREZA MARTINS GONCALVES 208","telefone":"1996685729","curva":"Curva A"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 01","cidade":"Sumaré","bairro":"Vila Santa Terezinha","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 02","cidade":"Monte Mor","bairro":"Centro","endereco":"","telefone":"(19) 3873-2918","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 03","cidade":"Sumaré","bairro":"Parque Bandeirantes I (Nova Veneza)","endereco":"","telefone":"(11) 4696-3484","curva":"Curva C"},{"nome":"SUPERMERCADO SANTANA","cidade":"Sumaré","bairro":"Jardim Picerno Ii","endereco":"FUAD ASSEF MALUF 963","telefone":"19997889203","curva":"Curva B"},{"nome":"SUPERMERCADO SECULO 21","cidade":"Piracicaba","bairro":"Vl Industrial","endereco":"LUIZ RALF BENATTI 242","telefone":"1934227277","curva":"Curva B"},{"nome":"SUPERMERCADO SELETO","cidade":"Salto","bairro":"Jardim Das Nacoes","endereco":"FLORIANO PEIXOTO 2708","telefone":"1146021213","curva":"Curva B"},{"nome":"SUPERMERCADO SEMPRE DIA","cidade":"Hortolândia","bairro":"Jardim São Sebastião","endereco":"Rua Gerânio 91","telefone":"1938652393","curva":"Curva A"},{"nome":"SUPERMERCADO SEMPRE DIA - LJ 02","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"Rua Camburiú 230","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO SHIMOZONO","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"RICARDO MORO 247","telefone":"1932387100","curva":"Curva A"},{"nome":"SUPERMERCADO SILVEIRA","cidade":"Campinas","bairro":"Jd Ademar De Barros","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO SILVESTRE","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 8320-4712","curva":"Curva C"},{"nome":"SUPERMERCADO TAQUARAL","cidade":"Campinas","bairro":"Taquaral","endereco":"NOSSA SENHORA DE FATIMA 586","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO ULLIAN","cidade":"Santa Bárbara Doeste","bairro":"Jardim Perola","endereco":"DO ALGODAO 585","telefone":"1934063866","curva":"Curva B"},{"nome":"SUPERMERCADO UNIÃO WENG - COSMOPOLIS","cidade":"Cosmópolis","bairro":"Chacara Horizonte","endereco":"DA SAUDADE 32","telefone":"1142265175","curva":"Curva B"},{"nome":"SUPERMERCADO VIA NORTE","cidade":"Campinas","bairro":"Parque Via Norte","endereco":"MARIA EDNA VILAGELIN ZAKIA 515","telefone":"1941414059","curva":"Curva A"},{"nome":"SUPERMERCADO WENG","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"ARMANDO MARIO TOZZI 19","telefone":"1138383815","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 1","cidade":"Campinas","bairro":"Jardim Yeda","endereco":"DOUTORA JOANA ZANAGA ABOIM GOMES 697","telefone":"1932237460","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 2","cidade":"Campinas","bairro":"Pq. Eldorado","endereco":"CYNIRA APARECIDA TANGE MATTOS 412","telefone":"1938541903","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 3","cidade":"Campinas","bairro":"Dic Ii (Conj Habitacional Doutor Antonio Mendonca","endereco":"MOYSES STRACHMAN 295","telefone":"1921210622","curva":"Curva B"},{"nome":"SUPERMERCADO ZARGON LJ 01","cidade":"Limeira","bairro":"Jardim Santa Eulalia","endereco":"SALVADOR SILVA CASTRO 235","telefone":"1934414305","curva":"Curva A"},{"nome":"SUPERMERCADO ZARGON LJ 02","cidade":"Limeira","bairro":"Jardim Ouro Branco","endereco":"JULIO BAGNATO 349","telefone":"1934955064","curva":"Curva B"},{"nome":"SUPERMERCADO ZARGON LJ 03","cidade":"Limeira","bairro":"Jardim Nova Suica","endereco":"MOACYR CAMARGO SILVEIRA 310","telefone":"1934539105","curva":"Curva A"},{"nome":"SUPERMERCADO ZARGON LJ 04","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"LUIZ PANTANO 946","telefone":"1934422526","curva":"Curva A"},{"nome":"SUPERMERCADOS ANDRADE MINI PRECO LJ 01","cidade":"Sumaré","bairro":"Jardim Campo Belo","endereco":"","telefone":"(19) 3883-8530","curva":"Curva C"},{"nome":"SUPERMERCADOS SAO CAMILO","cidade":"Santa Bárbara Doeste","bairro":"Jardim Dona Regina","endereco":"","telefone":"(19) 99797-3035","curva":"Curva C"},{"nome":"VAREJAO BELA VISTA","cidade":"Salto","bairro":"Bela Vista","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"VEST CASA ATACADAO - PIRACICABA","cidade":"Piracicaba","bairro":"Água Branca","endereco":"Rua Carlos Alberto Piffer Morato 61","telefone":"","curva":"Curva B"},{"nome":"VILA  SUPERMERCADO LJ 01","cidade":"Campinas","bairro":"Vila Industrial","endereco":"DOUTOR SALES DE OLIVEIRA 2051","telefone":"1932429976","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 02","cidade":"Campinas","bairro":"Vila Padre Manoel De Nobrega","endereco":"PERIQUITO 32","telefone":"1932429976","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 03","cidade":"Campinas","bairro":"Vila Costa E Silva","endereco":"DOS IMARES 317","telefone":"1932090289","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 04","cidade":"Campinas","bairro":"Vila Teixeira","endereco":"RUA JOSE MARIA LISBOA 33","telefone":"1922080141","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 01","cidade":"Campinas","bairro":"VILA INDUSTRIAL","endereco":"DOUTOR SALES DE OLIVEIRA 2051","telefone":"(19) 3242-9976","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 02","cidade":"Campinas","bairro":"VILA PADRE MANOEL DE NOBREGA","endereco":"PERIQUITO 32","telefone":"(19) 3242-9976","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 03","cidade":"Campinas","bairro":"VILA COSTA E SILVA","endereco":"DOS IMARES 317","telefone":"(19) 3209-0289","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 04","cidade":"Campinas","bairro":"VILA TEIXEIRA","endereco":"RUA JOSE MARIA LISBOA 33","telefone":"(19) 2208-0141","curva":"Curva A"},{"nome":"VIVA MAIS MERCADO","cidade":"Cosmópolis","bairro":"Centro","endereco":"","telefone":"(19) 9965-6366","curva":"Curva C"},{"nome":"VIZINHO LJ 01 - SANTA BARBARA","cidade":"Santa Bárbara Doeste","bairro":"Jardim Paulista","endereco":"TUPIS 638","telefone":"1934422526","curva":"Curva A"},{"nome":"VIZINHO LJ 02 - ARTUR NOGUEIRA","cidade":"Artur Nogueira","bairro":"Centro","endereco":"1º DE JANEIRO 1516","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 03 - IRACEMAPOLIS","cidade":"Iracemápolis","bairro":"Jardim Carolina Ometto Pavan","endereco":"JERONYMO OMETTO 361","telefone":"1934422526","curva":"Curva A"},{"nome":"VIZINHO LJ 04 - LEME","cidade":"Leme","bairro":"Jardim Santa Rita","endereco":"FERNAO DIAS PAES LEME 202","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 05 - LIMEIRA","cidade":"Limeira","bairro":"Jardim Residencial Victorio Lucato","endereco":"NELSON APARECIDO NASCIMENTO 1246","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 06 - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Sumarezinho","endereco":"ALBERTO MUNIZ DA SILVA SN","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 07 - SANTO ANTONIO DE POSSE","cidade":"Santo Antônio De Posse","bairro":"São Judas Tadeu","endereco":"Rua Cynira Marques Cezar 100","telefone":"","curva":"Curva B"},{"nome":"VIZINHO LJ 08 - PEDREIRA","cidade":"Pedreira","bairro":"Vila São José","endereco":"","telefone":"Sem telefone","curva":"Curva B"},{"nome":"VIZINHO LJ 09 - VINHEDO","cidade":"Vinhedo","bairro":"Nova Vinhedo","endereco":"","telefone":"Sem telefone","curva":"Curva B"},{"nome":"VIZINHO LJ 10 - PORTO FERREIRA","cidade":"Porto Ferreira","bairro":"Jardim Primavera","endereco":"Rua Indalécio Rezende 734","telefone":"(19) 3453-2840","curva":"Curva C"}];
