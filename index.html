@@ -353,6 +353,17 @@
           </div>
         </button>
 
+        <!-- Card: Tabela de Preços (Consulta Rápida & PDF) -->
+        <button onclick="openMenu('tabela')" class="text-left card p-5 flex flex-col justify-between hover:shadow-lg transition group border-l-4 border-l-teal-600 bg-teal-50/20">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-teal-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0 group-hover:scale-105 transition">📄</div>
+            <div>
+              <h3 class="text-base font-black text-cg_dark">Tabela de Preços</h3>
+              <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">Consulta rápida dos 52 SKUs por canal (Varejo, Supermercado e Redes), envio no WhatsApp e exportação em PDF.</p>
+            </div>
+          </div>
+        </button>
+
         <!-- Card: Rota de Vendas -->
         <button onclick="openMenu('rota')" class="text-left card p-5 flex flex-col justify-between hover:shadow-lg transition group border-l-4 border-l-cg_gold">
           <div class="flex items-start gap-4">
@@ -480,7 +491,7 @@
       <div class="mt-8 pt-4 border-t border-stone-200 flex items-center justify-between text-stone-400 text-[10px]">
         <div>
           <p class="font-bold">Sobre o aplicativo</p>
-          <p id="app-version-label">Versão 73</p>
+          <p id="app-version-label">Versão 74</p>
         </div>
         <button id="btn-check-updates" onclick="checkForUpdates()" class="p-2.5 rounded-full border border-stone-200 hover:bg-stone-100 text-cg_dark shadow-sm flex items-center gap-1 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -3599,6 +3610,80 @@
       </div>
     </section>
 
+    <!-- =========================================================================
+         MÓDULO: CONSULTA RÁPIDA DA TABELA DE PREÇOS & EXPORTAÇÃO PDF (v74)
+    ========================================================================== -->
+    <section id="sec-tabela" class="hidden space-y-4">
+      <!-- Cabeçalho Executivo da Tabela de Preços -->
+      <div class="card p-4 md:p-5 border-l-4 border-l-teal-500 bg-gradient-to-r from-stone-900 via-cg_dark to-teal-950 text-white space-y-3.5 shadow-md">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm md:text-base font-black uppercase tracking-wide">📄 Tabela de Preços Oficial — Distribuidora Casagrande</h2>
+              <span id="tab-total-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-100 text-teal-950">52 SKUs</span>
+            </div>
+            <p class="text-[11px] text-stone-300 mt-0.5">Consulta rápida de preços em campo (sem exibir custos internos — seguro para mostrar ao comprador) com exportação direta para PDF e WhatsApp.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <button type="button" onclick="exportTabelaPrecoPDF()" class="px-3.5 py-2 sm:py-1.5 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-xs shadow-sm transition text-center">
+              📄 Exportar PDF
+            </button>
+            <button type="button" onclick="shareTabelaPrecoWhatsApp()" class="px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition text-center">
+              📲 WhatsApp
+            </button>
+            <button type="button" onclick="openMenu('sim')" class="col-span-2 sm:col-span-1 px-3 py-2 sm:py-1.5 rounded-xl bg-stone-700 hover:bg-stone-600 text-white font-bold text-xs transition text-center">
+              🛒 Painel de Pedidos
+            </button>
+          </div>
+        </div>
+
+        <!-- Seletor Rápido de Canal de Preço -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-black/30 p-1 rounded-xl border border-white/10">
+          <button type="button" id="tab-canal-super" onclick="setTabelaCanal('super')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-black bg-teal-500 text-slate-950 shadow transition">
+            🛒 Supermercado
+          </button>
+          <button type="button" id="tab-canal-varejo" onclick="setTabelaCanal('varejo')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
+            🏪 Varejo
+          </button>
+          <button type="button" id="tab-canal-redes" onclick="setTabelaCanal('redes')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
+            🏢 Grandes Redes
+          </button>
+          <button type="button" id="tab-canal-todos" onclick="setTabelaCanal('todos')" class="py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition">
+            📊 Todos os 3 Canais
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Busca, Chips de Categoria e Campo Opcional para Cabeçalho do PDF -->
+      <div class="card p-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs">
+          <div class="md:col-span-7">
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Buscar Produto, Código SKU ou Marca:</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="tab-inp-busca" oninput="renderTabelaPreco()" placeholder="Ex: manteiga, ralado, pão de alho, bolacha, codorna, 108..." class="flex-1 min-w-0 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white" />
+              <button type="button" onclick="clearTabelaFilters()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-cg_dark font-bold text-xs shrink-0">Limpar</button>
+            </div>
+          </div>
+          <div class="md:col-span-5">
+            <label class="block text-[10px] font-bold uppercase text-stone-500 mb-1">Nome do Cliente no PDF (Opcional):</label>
+            <input type="text" id="tab-inp-pdf-cliente" placeholder="Ex: Supermercado Pioneiro (aparece no topo do PDF)" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold bg-stone-50/70" />
+          </div>
+        </div>
+
+        <!-- Chips Clicáveis de Categoria (1 toque) -->
+        <div id="tab-cat-chips" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
+
+        <!-- Resumo do Filtro Ativo -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100 text-[11px]">
+          <span id="tab-status-summary" class="font-bold text-stone-600">Mostrando 52 de 52 produtos • Canal: Supermercado</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-black">🔒 Modo Cliente (sem custo/margem)</span>
+        </div>
+      </div>
+
+      <!-- Listagem Limpa Agrupada por Categoria (Responsiva: Tabela no PC / Cards no Celular) -->
+      <div id="tab-products-container" class="space-y-4"></div>
+    </section>
+
   </main>
 
   <!-- =========================================================================
@@ -4247,7 +4332,7 @@
     // Nova Lógica de Navegação em Cards
     function goHome() {
       // Oculta todas as seções internas
-      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv', 'ponto'].forEach(t => {
+      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv', 'ponto', 'tabela'].forEach(t => {
         const el = document.getElementById('sec-' + t);
         if (el) el.classList.add('hidden');
       });
@@ -4262,7 +4347,7 @@
     function openMenu(tab) {
       // Oculta a Home e todas as outras seções
       document.getElementById('sec-home').classList.add('hidden');
-      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv', 'ponto'].forEach(t => {
+      ['dash', 'rota', 'sim', 'curvac', 'metas', 'admin', 'auditoria', 'positivacao', 'pricing', 'rfv', 'ponto', 'tabela'].forEach(t => {
         const el = document.getElementById('sec-' + t);
         if (el) el.classList.add('hidden');
       });
@@ -4290,6 +4375,9 @@
       }
       if (tab === 'ponto') {
         openPontoModule();
+      }
+      if (tab === 'tabela') {
+        openTabelaPrecoModule();
       }
       if (tab === 'admin') {
         if (!isGerenciaUser()) { goHome(); return; }
@@ -4319,7 +4407,7 @@
     let chartABCInstance = null;
     let chartCatInstance = null;
 
-    const APP_VERSION = '73';
+    const APP_VERSION = '74';
 
     async function checkForUpdates() {
       const btnText = document.getElementById('btn-check-updates-text');
@@ -12152,6 +12240,414 @@ notify pgrst, 'reload schema';`;
       } else {
         prompt('Copie o SQL abaixo:', sql);
       }
+    }
+
+    // =========================================================================
+    // MÓDULO: CONSULTA RÁPIDA DA TABELA DE PREÇOS & EXPORTAÇÃO PDF (v74)
+    // =========================================================================
+    let activeTabelaCanal = 'super'; // 'super' | 'varejo' | 'redes' | 'todos'
+    let activeTabelaCat = 'TODAS';
+
+    const TABELA_CANAL_META = {
+      super:  { label: 'Supermercado', short: 'Supermercado', desc: 'Tabela Padrão Supermercado' },
+      varejo: { label: 'Varejo', short: 'Varejo', desc: 'Tabela Varejo / Mercados Menores' },
+      redes:  { label: 'Grandes Redes', short: 'Grandes Redes', desc: 'Tabela Atacado / Grandes Redes' },
+      todos:  { label: 'Todos os 3 Canais', short: '3 Canais (Varejo / Super / Redes)', desc: 'Tabela Comparativa — Varejo, Supermercado e Grandes Redes' }
+    };
+
+    const TABELA_CAT_SHORT = {
+      'Pão de Alho Reserva One': '🥖 Pão de Alho',
+      'TEIXEIRA - Queijo Ralado': '🧀 Queijo Ralado',
+      'TEIXEIRA - Queijos': '🧀 Queijos',
+      'TEIXEIRA - Manteiga': '🧈 Manteiga',
+      'DELICIA NORDESTINA - Biscoitos': '🍪 Biscoitos',
+      'CODORNA - Ovos Conserva': '🥚 Ovos Codorna'
+    };
+
+    function openTabelaPrecoModule() {
+      renderTabelaCategoryChips();
+      setTabelaCanal(activeTabelaCanal || 'super');
+    }
+
+    function setTabelaCanal(canal) {
+      activeTabelaCanal = canal || 'super';
+      ['super', 'varejo', 'redes', 'todos'].forEach(k => {
+        const btn = document.getElementById('tab-canal-' + k);
+        if (!btn) return;
+        btn.className = (k === activeTabelaCanal)
+          ? 'py-2 px-2 rounded-lg text-[11px] md:text-xs font-black bg-teal-500 text-slate-950 shadow transition'
+          : 'py-2 px-2 rounded-lg text-[11px] md:text-xs font-bold text-stone-300 hover:text-white transition';
+      });
+      renderTabelaPreco();
+    }
+
+    function selectTabelaCategory(cat) {
+      activeTabelaCat = cat || 'TODAS';
+      renderTabelaCategoryChips();
+      renderTabelaPreco();
+    }
+
+    function clearTabelaFilters() {
+      activeTabelaCat = 'TODAS';
+      const inp = document.getElementById('tab-inp-busca');
+      if (inp) inp.value = '';
+      renderTabelaCategoryChips();
+      renderTabelaPreco();
+    }
+
+    function getTabelaCategoriesOrdered() {
+      const cats = [];
+      (typeof PRODUTOS !== 'undefined' && Array.isArray(PRODUTOS) ? PRODUTOS : []).forEach(p => {
+        if (p.cat && !cats.includes(p.cat)) cats.push(p.cat);
+      });
+      return cats;
+    }
+
+    function renderTabelaCategoryChips() {
+      const wrap = document.getElementById('tab-cat-chips');
+      if (!wrap) return;
+      const allProds = (typeof PRODUTOS !== 'undefined' && Array.isArray(PRODUTOS)) ? PRODUTOS : [];
+      const cats = getTabelaCategoriesOrdered();
+
+      const chips = [{ id: 'TODAS', label: `Todas (${allProds.length})` }].concat(
+        cats.map(c => {
+          const cnt = allProds.filter(p => p.cat === c).length;
+          return { id: c, label: `${TABELA_CAT_SHORT[c] || c} (${cnt})` };
+        })
+      );
+
+      wrap.innerHTML = chips.map(ch => {
+        const isSel = activeTabelaCat === ch.id;
+        const safeCat = ch.id.replace(/'/g, "\\'");
+        return `<button type="button" onclick="selectTabelaCategory('${safeCat}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black transition ${isSel ? 'bg-teal-600 text-white shadow-xs' : 'bg-stone-100 hover:bg-stone-200 text-cg_dark'}">${escHtml(ch.label)}</button>`;
+      }).join('');
+    }
+
+    function getFilteredTabelaProducts() {
+      const allProds = (typeof PRODUTOS !== 'undefined' && Array.isArray(PRODUTOS)) ? PRODUTOS : [];
+      const q = (document.getElementById('tab-inp-busca')?.value || '').trim().toLowerCase();
+      return allProds.filter(p => {
+        if (activeTabelaCat !== 'TODAS' && p.cat !== activeTabelaCat) return false;
+        if (q) {
+          const hay = `${p.sku} ${p.nome} ${p.cat} ${p.un}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTabelaPreco() {
+      const allProds = (typeof PRODUTOS !== 'undefined' && Array.isArray(PRODUTOS)) ? PRODUTOS : [];
+      const filtered = getFilteredTabelaProducts();
+      const meta = TABELA_CANAL_META[activeTabelaCanal] || TABELA_CANAL_META.super;
+
+      const badgeEl = document.getElementById('tab-total-badge');
+      if (badgeEl) badgeEl.textContent = `${filtered.length} SKUs`;
+
+      const sumEl = document.getElementById('tab-status-summary');
+      if (sumEl) {
+        sumEl.textContent = `Exibindo ${filtered.length} de ${allProds.length} produtos • ${meta.desc}${activeTabelaCat !== 'TODAS' ? ' • ' + activeTabelaCat : ''}`;
+      }
+
+      const container = document.getElementById('tab-products-container');
+      if (!container) return;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="card p-6 text-center text-xs text-stone-400 font-semibold">Nenhum produto encontrado na tabela para esse filtro.</div>';
+        return;
+      }
+
+      // Agrupa por categoria preservando a ordem oficial
+      const groups = new Map();
+      filtered.forEach(p => {
+        if (!groups.has(p.cat)) groups.set(p.cat, []);
+        groups.get(p.cat).push(p);
+      });
+
+      const showAll3 = activeTabelaCanal === 'todos';
+
+      container.innerHTML = Array.from(groups.entries()).map(([catName, items]) => {
+        const desktopRows = items.map(p => {
+          const priceCells = showAll3
+            ? `
+              <td class="p-2.5 text-right font-black text-cg_dark whitespace-nowrap">${fmtBRL(p.varejo)}</td>
+              <td class="p-2.5 text-right font-black text-teal-800 bg-teal-50/40 whitespace-nowrap">${fmtBRL(p.super)}</td>
+              <td class="p-2.5 text-right font-black text-cg_rust whitespace-nowrap">${fmtBRL(p.redes)}</td>
+            `
+            : `<td class="p-2.5 text-right font-black text-sm text-teal-900 whitespace-nowrap">${fmtBRL(p[activeTabelaCanal])}</td>`;
+
+          return `
+            <tr class="hover:bg-teal-50/30 transition">
+              <td class="p-2.5 font-mono text-[11px] font-bold text-stone-500 whitespace-nowrap">${escHtml(p.sku)}</td>
+              <td class="p-2.5 font-bold text-cg_dark text-xs">${escHtml(p.nome)}</td>
+              <td class="p-2.5 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 font-bold text-[10px]">${escHtml(p.un)}</span></td>
+              ${priceCells}
+              <td class="p-2.5 text-center whitespace-nowrap">
+                <button type="button" onclick="openSimWithProductFromTabela(${p.id})" class="px-2.5 py-1 rounded-lg bg-cg_rust hover:opacity-95 text-white font-black text-[10px] shadow-xs transition">🛒 Pedir</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const mobileCards = items.map(p => {
+          const priceBlock = showAll3
+            ? `
+              <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-stone-100 text-center">
+                <div class="p-1.5 rounded-lg bg-stone-50 border border-stone-200">
+                  <span class="block text-[9px] font-bold uppercase text-stone-500">Varejo</span>
+                  <strong class="text-xs font-black text-cg_dark">${fmtBRL(p.varejo)}</strong>
+                </div>
+                <div class="p-1.5 rounded-lg bg-teal-50 border border-teal-200">
+                  <span class="block text-[9px] font-bold uppercase text-teal-800">Super</span>
+                  <strong class="text-xs font-black text-teal-900">${fmtBRL(p.super)}</strong>
+                </div>
+                <div class="p-1.5 rounded-lg bg-amber-50 border border-amber-200">
+                  <span class="block text-[9px] font-bold uppercase text-amber-900">Redes</span>
+                  <strong class="text-xs font-black text-cg_rust">${fmtBRL(p.redes)}</strong>
+                </div>
+              </div>
+            `
+            : `
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
+                <div>
+                  <span class="block text-[9px] font-bold uppercase text-stone-400">Preço ${escHtml(meta.short)}</span>
+                  <strong class="text-base font-black text-teal-900">${fmtBRL(p[activeTabelaCanal])}</strong>
+                </div>
+                <button type="button" onclick="openSimWithProductFromTabela(${p.id})" class="px-3 py-1.5 rounded-xl bg-cg_rust hover:opacity-95 text-white font-black text-[11px] shadow-xs transition">🛒 Pedir</button>
+              </div>
+            `;
+
+          return `
+            <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                    <span class="px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 font-mono text-[10px] font-black">SKU ${escHtml(p.sku)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 text-[10px] font-bold">${escHtml(p.un)}</span>
+                  </div>
+                  <p class="text-xs font-black text-cg_dark leading-snug break-words">${escHtml(p.nome)}</p>
+                </div>
+                ${showAll3 ? `<button type="button" onclick="openSimWithProductFromTabela(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-cg_rust text-white font-black text-[10px] shrink-0">🛒 Pedir</button>` : ''}
+              </div>
+              ${priceBlock}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card overflow-hidden">
+            <div class="bg-stone-100/90 px-4 py-2.5 border-b border-stone-200 flex items-center justify-between gap-2">
+              <h3 class="text-xs font-black uppercase text-cg_dark tracking-wide">${escHtml(TABELA_CAT_SHORT[catName] || catName)} <span class="text-stone-400 font-bold normal-case">— ${escHtml(catName)}</span></h3>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-stone-200 text-[10px] font-black text-stone-600">${items.length} ${items.length === 1 ? 'item' : 'itens'}</span>
+            </div>
+
+            <!-- Visão Desktop/Tablet -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-stone-50 text-[10px] uppercase font-black text-stone-500 border-b border-stone-200">
+                  <tr>
+                    <th class="p-2.5 w-24">SKU</th>
+                    <th class="p-2.5">Produto</th>
+                    <th class="p-2.5 text-center w-28">Emb. / Un.</th>
+                    ${showAll3
+                      ? '<th class="p-2.5 text-right w-24">Varejo</th><th class="p-2.5 text-right w-28 bg-teal-50/50 text-teal-900">Supermercado</th><th class="p-2.5 text-right w-28">Grandes Redes</th>'
+                      : `<th class="p-2.5 text-right w-32 text-teal-900">Preço (${escHtml(meta.short)})</th>`}
+                    <th class="p-2.5 text-center w-24">Ação</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 bg-white">${desktopRows}</tbody>
+              </table>
+            </div>
+
+            <!-- Visão Mobile -->
+            <div class="md:hidden p-3 space-y-2.5 bg-stone-50/50">${mobileCards}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSimWithProductFromTabela(prodId) {
+      openMenu('sim');
+      if (activeTabelaCanal && activeTabelaCanal !== 'todos' && typeof setCanal === 'function') {
+        setCanal(activeTabelaCanal);
+      }
+      if (typeof resetProdSearch === 'function') resetProdSearch();
+      const sel = document.getElementById('sim-prod');
+      if (sel) {
+        sel.value = String(prodId);
+        if (typeof onProdChange === 'function') onProdChange();
+      }
+      const qtdEl = document.getElementById('sim-qtd');
+      if (qtdEl) {
+        qtdEl.focus();
+        qtdEl.select();
+      }
+    }
+
+    function shareTabelaPrecoWhatsApp() {
+      const filtered = getFilteredTabelaProducts();
+      if (!filtered.length) return alert('Nenhum produto listado para enviar.');
+      const meta = TABELA_CANAL_META[activeTabelaCanal] || TABELA_CANAL_META.super;
+      const cliNome = (document.getElementById('tab-inp-pdf-cliente')?.value || '').trim();
+      const vend = currentUser ? (currentUser.nome || currentUser.user) : 'Raul Marcovich';
+      const showAll3 = activeTabelaCanal === 'todos';
+
+      const lines = [
+        `*📄 TABELA DE PREÇOS — DISTRIBUIDORA CASAGRANDE*`,
+        `📋 *Canal:* ${meta.short}${cliNome ? ' | 🏪 *Cliente:* ' + cliNome : ''}`,
+        `📅 *Data:* ${formatIsoDateBR(getTodayIsoBR())} | 👤 *Atendimento:* ${vend}`,
+        '────────────────────'
+      ];
+
+      const groups = new Map();
+      filtered.forEach(p => {
+        if (!groups.has(p.cat)) groups.set(p.cat, []);
+        groups.get(p.cat).push(p);
+      });
+
+      groups.forEach((items, cat) => {
+        lines.push('');
+        lines.push(`*${cat.toUpperCase()}*`);
+        items.forEach(p => {
+          if (showAll3) {
+            lines.push(`• [${p.sku}] ${p.nome} (${p.un}) — Var: ${fmtBRL(p.varejo)} | Sup: ${fmtBRL(p.super)} | Redes: ${fmtBRL(p.redes)}`);
+          } else {
+            lines.push(`• [${p.sku}] ${p.nome} (${p.un}) — *${fmtBRL(p[activeTabelaCanal])}*`);
+          }
+        });
+      });
+
+      lines.push('');
+      lines.push('_Preços sujeitos a alteração sem aviso prévio. Solicite seu pedido!_');
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    }
+
+    function exportTabelaPrecoPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('Biblioteca de PDF ainda carregando. Verifique sua conexão e tente novamente.');
+        return;
+      }
+      const filtered = getFilteredTabelaProducts();
+      if (!filtered.length) {
+        alert('Nenhum produto filtrado para exportar no PDF.');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const meta = TABELA_CANAL_META[activeTabelaCanal] || TABELA_CANAL_META.super;
+      const showAll3 = activeTabelaCanal === 'todos';
+      const cliNome = (document.getElementById('tab-inp-pdf-cliente')?.value || '').trim();
+      const vend = currentUser ? (currentUser.nome || currentUser.user) : 'Raul Marcovich';
+      const dataHoje = formatIsoDateBR(getTodayIsoBR());
+
+      // Faixa superior escura da Distribuidora Casagrande
+      doc.setFillColor(62, 62, 63);
+      doc.rect(0, 0, 210, 29, 'F');
+      doc.setFillColor(176, 74, 45);
+      doc.rect(0, 29, 210, 1.8, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('DISTRIBUIDORA CASAGRANDE LTDA', 105, 11, { align: 'center' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text('Rua das Acacias, 360 - Jardim Boa Vista - Hortolandia/SP - CEP: 13187-042', 105, 16.5, { align: 'center' });
+      doc.text('CNPJ: 01.277.472/0001-59   |   IE: 748359149119   |   (19) 2218-4528   |   vendasovoscasagrande@gmail.com', 105, 21.5, { align: 'center' });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(230, 161, 37);
+      doc.text(`TABELA DE PRECOS OFICIAL — ${meta.short.toUpperCase()}`, 105, 26.8, { align: 'center' });
+
+      // Metadados abaixo do cabeçalho
+      doc.setTextColor(62, 62, 63);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text(`Emissao: ${dataHoje}   |   Itens listados: ${filtered.length} SKUs${activeTabelaCat !== 'TODAS' ? '   |   Linha: ' + activeTabelaCat : ''}`, 14, 36.5);
+      doc.text(`Atendimento: ${vend}`, 196, 36.5, { align: 'right' });
+
+      let startY = 40;
+      if (cliNome) {
+        doc.setFont('helvetica', 'bold');
+        doc.text(`Cliente: ${cliNome}`, 14, 41.5);
+        startY = 45;
+      }
+
+      // Monta linhas agrupadas por categoria (sem nunca expor custo ou margem!)
+      const groups = new Map();
+      filtered.forEach(p => {
+        if (!groups.has(p.cat)) groups.set(p.cat, []);
+        groups.get(p.cat).push(p);
+      });
+
+      const bodyRows = [];
+      const catRowIndices = new Set();
+      const colCount = showAll3 ? 6 : 4;
+
+      groups.forEach((items, catName) => {
+        catRowIndices.add(bodyRows.length);
+        bodyRows.push([{ content: `${catName.toUpperCase()} (${items.length} itens)`, colSpan: colCount }]);
+        items.forEach(p => {
+          if (showAll3) {
+            bodyRows.push([p.sku, p.nome, p.un, fmtBRL(p.varejo), fmtBRL(p.super), fmtBRL(p.redes)]);
+          } else {
+            bodyRows.push([p.sku, p.nome, p.un, fmtBRL(p[activeTabelaCanal])]);
+          }
+        });
+      });
+
+      const headCols = showAll3
+        ? [['SKU', 'Produto / Descricao', 'Emb./Un.', 'Varejo', 'Supermerc.', 'Redes']]
+        : [['SKU', 'Produto / Descricao', 'Emb./Un.', `Preco (${meta.short})`]];
+
+      const colStyles = showAll3
+        ? {
+            0: { cellWidth: 18, fontStyle: 'bold', halign: 'center' },
+            1: { cellWidth: 'auto' },
+            2: { cellWidth: 22, halign: 'center' },
+            3: { cellWidth: 21, halign: 'right', fontStyle: 'bold' },
+            4: { cellWidth: 22, halign: 'right', fontStyle: 'bold', textColor: [15, 118, 110] },
+            5: { cellWidth: 21, halign: 'right', fontStyle: 'bold', textColor: [176, 74, 45] }
+          }
+        : {
+            0: { cellWidth: 22, fontStyle: 'bold', halign: 'center' },
+            1: { cellWidth: 'auto' },
+            2: { cellWidth: 28, halign: 'center' },
+            3: { cellWidth: 30, halign: 'right', fontStyle: 'bold', textColor: [15, 118, 110] }
+          };
+
+      doc.autoTable({
+        startY,
+        head: headCols,
+        body: bodyRows,
+        theme: 'grid',
+        margin: { left: 12, right: 12, bottom: 18 },
+        styles: { fontSize: 7.8, cellPadding: 2.1, lineColor: [228, 224, 218], lineWidth: 0.2, textColor: [55, 55, 56] },
+        headStyles: { fillColor: [15, 118, 110], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+        columnStyles: colStyles,
+        alternateRowStyles: { fillColor: [250, 249, 247] },
+        didParseCell: (data) => {
+          if (data.section === 'body' && catRowIndices.has(data.row.index)) {
+            data.cell.styles.fillColor = [235, 232, 226];
+            data.cell.styles.textColor = [62, 62, 63];
+            data.cell.styles.fontStyle = 'bold';
+            data.cell.styles.fontSize = 8.2;
+          }
+        },
+        didDrawPage: (data) => {
+          const pageCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(7.5);
+          doc.setTextColor(120, 113, 108);
+          doc.text('Tabela sujeita a alteracao sem aviso previo • Distribuidora Casagrande', 12, 290);
+          doc.text(`Pagina ${data.pageNumber} de ${pageCount}`, 198, 290, { align: 'right' });
+        }
+      });
+
+      const slugCanal = activeTabelaCanal.toUpperCase();
+      doc.save(`Tabela_Precos_Casagrande_${slugCanal}_${getTodayIsoBR()}.pdf`);
     }
 
     const ALL_CLIENTS = [{"nome":"ATACAREJO COMERCIAL CARNES","cidade":"Campinas","bairro":"Jardim Londres","endereco":"","telefone":"(19) 8733-3269","curva":"Curva C"},{"nome":"BALAN SUPERMERCADOS","cidade":"Santa Bárbara Doeste","bairro":"Centro","endereco":"","telefone":"(19) 3463-2814","curva":"Curva C"},{"nome":"BERTON SUPERMERCADOS","cidade":"Cosmópolis","bairro":"Parque Residencial Rossetti","endereco":"Avenida da Saudade 1847","telefone":"(11) 2575-1800","curva":"Curva C"},{"nome":"BOM PREÇO LJ 01 - SALTINHO","cidade":"Saltinho","bairro":"Jardim Nova Colina","endereco":"ECIO BIFFE CAVALLARI 50","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 02 - RIO DAS PEDRAS","cidade":"Rio Das Pedras","bairro":"Centro","endereco":"PRUDENTE DE MORAES 235","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 03 - CONCHAS","cidade":"Conchas","bairro":"Centro","endereco":"CEARA 112","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 04 - SOROCABA","cidade":"Sorocaba","bairro":"Jardim Zulmira","endereco":"HUMBERTO DE CAMPOS 871","telefone":"1930110103","curva":"Curva A"},{"nome":"BOM PREÇO LJ 05 - RIO DAS PEDRAS","cidade":"Rio Das Pedras","bairro":"Parque Residencial Cambará","endereco":"Avenida Prefeito Nicolau Marino 1100","telefone":"1930110103","curva":"Curva A"},{"nome":"BOMMIX SUPERMERCADO - LIMEIRA","cidade":"Limeira","bairro":"Jardim Aquarius","endereco":"MARIA THEREZA SILVEIRA DE BARROS CAMARGO 432","telefone":"1934042424","curva":"Curva A"},{"nome":"BOMMIX SUPERMERCADO - SALTO","cidade":"Salto","bairro":"Centro","endereco":"JOSE WEISSOHN 170","telefone":"1934524949","curva":"Curva A"},{"nome":"BOULANGERIE ALECRIM","cidade":"Hortolândia","bairro":"Jardim Interlagos","endereco":"","telefone":"(19) 9853-9413","curva":"Curva C"},{"nome":"CAMARGO CARNES","cidade":"Hortolândia","bairro":"Jardim Amanda","endereco":"","telefone":"(19) 3909-6085","curva":"Curva C"},{"nome":"CASA DE CARNE 3 N - JARDIM INDIANOPOLIS","cidade":"Campinas","bairro":"Jardim Indianopolis","endereco":"WALDEMAR JOSE STRAZACAPPA 360","telefone":"1932770171","curva":"Curva A"},{"nome":"CASA DE CARNE 3 N - JARDIM NOVA EUROPA","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"SAO JOSE DOS CAMPOS 1422","telefone":"1145212993","curva":"Curva B"},{"nome":"COMERCIAL FERREIRA","cidade":"Campinas","bairro":"Jardim Antonio Von Zuben","endereco":"","telefone":"(19) 3253-4840","curva":"Curva C"},{"nome":"D' ROMA FRIOS & ALIMENTOS","cidade":"Americana","bairro":"Parque Residencial Jaguari","endereco":"","telefone":"(19) 3604-1861","curva":"Curva C"},{"nome":"DE CASA LJ 01 - PIRACICABA","cidade":"Piracicaba","bairro":"Santa Terezinha","endereco":"CORCOVADO 70","telefone":"1934532840","curva":"Curva A"},{"nome":"DE CASA LJ 02 - LIMEIRA","cidade":"Limeira","bairro":"Residencial Villa Do Sol","endereco":"DOUTOR LAURO CORREA DA SILVA 5300","telefone":"1934532840","curva":"Curva A"},{"nome":"DELICIA DOS PAES 3","cidade":"Sumaré","bairro":"Jardim Sao Francisco (Nova Veneza)","endereco":"DANIEL MOREIRA 333","telefone":"19987328034","curva":"Curva C"},{"nome":"DELICIAS DOS PAES 1","cidade":"Sumaré","bairro":"Jardim Dos Ipes","endereco":"","telefone":"(19) 98268-1992","curva":"Curva C"},{"nome":"DELICIAS DOS PAES 2","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 3114-1249","curva":"Curva C"},{"nome":"DELLA VILLE PAES E DOCES","cidade":"Hortolândia","bairro":"Loteamento Interlagos","endereco":"RIO ITAPECURUMIRIM 200","telefone":"19987081175","curva":"Curva B"},{"nome":"DINO CARNES","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 9757-1262","curva":"Curva C"},{"nome":"DREAMS COOKIES","cidade":"Hortolândia","bairro":"Jardim Das Figueiras Ii","endereco":"","telefone":"(19) 8901-2028","curva":"Curva C"},{"nome":"EMPORIO 3 MARIAS","cidade":"Campinas","bairro":"Bosque Das Palmeiras","endereco":"CARLOS FRANCA 8","telefone":"1997111788","curva":"Curva A"},{"nome":"EMPORIO JAMBEIRO","cidade":"Campinas","bairro":"Parque Jambeiro","endereco":"PAULO CORREA VIANA 441","telefone":"1998019423","curva":"Curva B"},{"nome":"ESTRELA AZUL SUPERMERCADO","cidade":"Americana","bairro":"Parque Liberdade","endereco":"","telefone":"(19) 3405-6225","curva":"Curva C"},{"nome":"FIFÃO CAMPINAS","cidade":"Campinas","bairro":"Ponte Preta","endereco":"WASHINGTON LUIS 6","telefone":"1330237000","curva":"Curva A"},{"nome":"FRUTARIA BROTTO","cidade":"Campinas","bairro":"Jardim Dos Oliveiras","endereco":"JORGE TIBIRICA 1404","telefone":"19995244292","curva":"Curva B"},{"nome":"HIKITA SUPERMERCADOS","cidade":"Sumaré","bairro":"Jardim Dos Ipes","endereco":"JOAREZ ANTUNES DA SILVA 25","telefone":"1974010805","curva":"Curva B"},{"nome":"KS HORTIFRUTI","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 3233-5877","curva":"Curva C"},{"nome":"LEVE MAIS","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"","telefone":"(19) 9527-0836","curva":"Curva C"},{"nome":"Liderança Max Loja 01 | Aeroporto","cidade":"Limeira","bairro":"Pq Residencial Aeroporto","endereco":"PAULO CEZAR FENGA DE MORAES 63","telefone":"1934461259","curva":"Curva A"},{"nome":"Liderança Max Loja 02 | Morro Branco","cidade":"Limeira","bairro":"Jardim Morro Branco","endereco":"DOUTOR JOSE DE CAMPOS CAMARGO 750","telefone":"1934440919","curva":"Curva A"},{"nome":"Liderança Max Loja 03 | Vista Alegre","cidade":"Limeira","bairro":"Jardim Vista Alegre","endereco":"PEDRO ELIAS 1265","telefone":"1934428720","curva":"Curva A"},{"nome":"LOJAO POPULAR","cidade":"Campinas","bairro":"Jardim Carlos Lourenco","endereco":"","telefone":"(19) 3832-6259","curva":"Curva C"},{"nome":"LOJÃO HORTIFRUT LJ 01","cidade":"Americana","bairro":"Vila Molon","endereco":"Rua Iacanga 1505","telefone":"1934067627","curva":"Curva A"},{"nome":"LOJÃO HORTIFRUTI LJ 03","cidade":"Americana","bairro":"Antônio Zanaga Ii","endereco":"Rua Conselheiro Antônio 400","telefone":"1991986234","curva":"Curva A"},{"nome":"Marcelo Borssato Okazaki Júnior","cidade":"Hortolândia","bairro":"","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MARIA ANGELICA AGUIAR BRAGA","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"","telefone":"(19) 3294-5339","curva":"Curva C"},{"nome":"MECEARIA ELBA","cidade":"Salto","bairro":"Jd Santo Antonio","endereco":"","telefone":"(11) 8528-9613","curva":"Curva C"},{"nome":"MERCADINHO DO MINEIRO","cidade":"Americana","bairro":"Residencial Vale Das Nogueiras","endereco":"","telefone":"(19) 8263-2080","curva":"Curva C"},{"nome":"MERCADINHO DORE LJ 01","cidade":"Santa Bárbara Doeste","bairro":"Vila Mollon Iv","endereco":"DO IRIDIO 944","telefone":"19978297681","curva":"Curva B"},{"nome":"MERCADINHO G G","cidade":"Campinas","bairro":"Jardim Samambaia","endereco":"MONSENHOR BRUNO NARDINI 260","telefone":"19991903024","curva":"Curva A"},{"nome":"MERCADINHO LM","cidade":"Hortolândia","bairro":"Jardim Boa Esperanca","endereco":"","telefone":"(19) 97114-1897","curva":"Curva C"},{"nome":"MERCADINHO LM - JD. AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda Ii","endereco":"","telefone":"(19) 7419-2474","curva":"Curva C"},{"nome":"MERCADINHO VAN VAN","cidade":"Campinas","bairro":"Parque Cidade Campinas","endereco":"","telefone":"(19) 8170-4308","curva":"Curva C"},{"nome":"MERCADO 3N - SWISS PARKS","cidade":"Campinas","bairro":"Swiss Park","endereco":"FRANCISCO ALFREDO JUNIOR 427","telefone":"1932770171","curva":"Curva A"},{"nome":"MERCADO 3W","cidade":"Sumaré","bairro":"Jd.Santa Carolina","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MERCADO ALVES LJ 01 - CAMPO GRANDE","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"ARMANDO MARIO TOZZI 165","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 02 - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Santo Antonio","endereco":"ANTONIO FERNANDES LEITE 87","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 03 - OZIEL","cidade":"Campinas","bairro":"Loteamento Monte Cristo E Parque Oziel","endereco":"ENGENHEIRO SYLVIO ANTONIO ZUFFO GRIECCO 48","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 04 - SUMARE","cidade":"Sumaré","bairro":"Jardim Bom Retiro (Nova Veneza)","endereco":"ENGENHEIRO JAIME PINHEIRO ULHOA CINTRA 1865","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO ALVES LJ 05 - CENTRO","cidade":"Campinas","bairro":"Centro","endereco":"","telefone":"(19) 3231-2333","curva":"Curva C"},{"nome":"MERCADO ANTUNES - SUMARE","cidade":"Sumaré","bairro":"Jardim Sao Geronimo (Nova Veneza)","endereco":"EMILIO BOSCO 516","telefone":"1932312333","curva":"Curva B"},{"nome":"MERCADO BALTAZAR","cidade":"Campinas","bairro":"Jardim Proenca I","endereco":"BARRA BONITA 25","telefone":"1989137180","curva":"Curva B"},{"nome":"MERCADO BRASIL","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora De Fatima","endereco":"","telefone":"(19) 7418-4624","curva":"Curva C"},{"nome":"MERCADO CACIMBA LJ 01","cidade":"Campinas","bairro":"Residencial Burato","endereco":"Rua Gilberto Pattaro 201","telefone":"1997935344","curva":"Curva B"},{"nome":"MERCADO CACIMBA LJ 02","cidade":"Campinas","bairro":"Jardim Flamboyant","endereco":"JOSE BONIFACIO 853","telefone":"1932511773","curva":"Curva A"},{"nome":"MERCADO CAMILO´S","cidade":"Sumaré","bairro":"Jardim Denadai (Nova Veneza)","endereco":"Rua Filomeno Gonçalves de Souza 726","telefone":"1982368881","curva":"Curva C"},{"nome":"MERCADO CATEDRAL - CAMPO GRANDE","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"EDSON LUIZ RIGONATTO 1239","telefone":"1996681618","curva":"Curva B"},{"nome":"MERCADO CC","cidade":"Monte Mor","bairro":"Jd Bela Vista","endereco":"","telefone":"(13) 3023-7000","curva":"Curva C"},{"nome":"MERCADO CENTRAL LJ 2 - JD AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"","telefone":"(19) 3237-4294","curva":"Curva C"},{"nome":"MERCADO CONQUISTA","cidade":"Campinas","bairro":"Centro","endereco":"FRANCISCO GLICERIO 878","telefone":"1997492503","curva":"Curva B"},{"nome":"MERCADO EFATA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"","telefone":"(19) 7421-5035","curva":"Curva C"},{"nome":"MERCADO FALCARI LJ 02","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"Avenida das Andorinhas 484","telefone":"19997247113","curva":"Curva B"},{"nome":"MERCADO FLORESTA","cidade":"Campinas","bairro":"","endereco":"","telefone":"","curva":"Curva B"},{"nome":"MERCADO G.J","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"","telefone":"(19) 9740-2485","curva":"Curva C"},{"nome":"MERCADO GLICERIO - CENTRO","cidade":"Campinas","bairro":"Centro","endereco":"","telefone":"(11) 4210-1264","curva":"Curva C"},{"nome":"MERCADO GLICERIO - VILA AEROPORTO","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"","telefone":"(19) 98996-3132","curva":"Curva C"},{"nome":"MERCADO J S","cidade":"Campinas","bairro":"Jardim Itatiaia","endereco":"FLUMINENSE 443","telefone":"1930293526","curva":"Curva B"},{"nome":"MERCADO JONELD","cidade":"Hortolândia","bairro":"Jardim Novo Angulo","endereco":"","telefone":"(19) 3887-5217","curva":"Curva C"},{"nome":"MERCADO MAGALHAES","cidade":"Hortolândia","bairro":"Jardim Santa Fe","endereco":"","telefone":"(19) 3865-4353","curva":"Curva C"},{"nome":"MERCADO MIGRANTES","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 150","telefone":"1938739945","curva":"Curva A"},{"nome":"MERCADO MOREIRA","cidade":"Campinas","bairro":"Jardim Andorinhas","endereco":"","telefone":"(15) 3227-4974","curva":"Curva C"},{"nome":"MERCADO NOBRE","cidade":"Campinas","bairro":"Recanto Do Sol I","endereco":"","telefone":"(19) 98152-3797","curva":"Curva C"},{"nome":"MERCADO NOVA ALIANCA","cidade":"Hortolândia","bairro":"Parque Orestes Ongaro","endereco":"RIO PARANAPANEMA 145","telefone":"1991926741","curva":"Curva A"},{"nome":"MERCADO SAO JORGE","cidade":"Hortolândia","bairro":"Jardim Sao Jorge","endereco":"","telefone":"(19) 99875-4330","curva":"Curva C"},{"nome":"MERCADO SERAFIM","cidade":"Campinas","bairro":"Jardim Carlos Lourenco","endereco":"JOSE BURGHI 154","telefone":"1989686005","curva":"Curva C"},{"nome":"MERCADO SOUZA","cidade":"Santa Bárbara Doeste","bairro":"Cidade Nova Ii","endereco":"","telefone":"(19) 3458-3393","curva":"Curva C"},{"nome":"MERCADO SUPER VIVA","cidade":"Campinas","bairro":"","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MERCADO SÃO BERNARDO","cidade":"Campinas","bairro":"Sao Bernardo","endereco":"DR.ALVES DO BANHO 695","telefone":"1932035258","curva":"Curva B"},{"nome":"MERCADO TELES","cidade":"Salto","bairro":"Bela Vista","endereco":"EMILIO RIBAS 271","telefone":"1144529812","curva":"Curva B"},{"nome":"MERCADO TUNUSSI","cidade":"Santa Bárbara Doeste","bairro":"Jardim Paulista","endereco":"JOSE ALEXANDRE DE BARROS 39","telefone":"1934634555","curva":"Curva B"},{"nome":"MERCADO VILA PROGRESSO","cidade":"Campinas","bairro":"Vila Progresso","endereco":"","telefone":"(19) 9858-5040","curva":"Curva C"},{"nome":"MERCADO VITORIA","cidade":"Campinas","bairro":"Jardim Flamboyant","endereco":"MOGI GUACU 1632","telefone":"1921216820","curva":"Curva A"},{"nome":"MERCADO WM","cidade":"Hortolândia","bairro":"Jardim Das Colinas","endereco":"ELISA FERREIRA DE MELO RALDI 25","telefone":"1997802650","curva":"Curva B"},{"nome":"MERCEARIA FALCARI LJ 01","cidade":"Campinas","bairro":"Jardim Santa Genebra","endereco":"","telefone":"(19) 99613-1966","curva":"Curva C"},{"nome":"MINI CUSTO - JD AMANDA","cidade":"Hortolândia","bairro":"Jardim Amanda","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"MINI MERCADO HOPE - AVALON","cidade":"Hortolândia","bairro":"Vila São Francisco","endereco":"","telefone":"(19) 9999-9999","curva":"Curva C"},{"nome":"MINI MERCADO HOPE - OLIVIO FRANCESCHINI","cidade":"Hortolândia","bairro":"Parque Olivio Franceschini","endereco":"KALANCHOE 215","telefone":"1932269800","curva":"Curva A"},{"nome":"MINI MERCADO HOPE - VILA FLORA","cidade":"Hortolândia","bairro":"Jardim Interlagos","endereco":"JOAQUIM MARCELINO LEITE 425","telefone":"1188800000","curva":"Curva A"},{"nome":"MINI MERCADO MACEDO","cidade":"Hortolândia","bairro":"Jardim Stella","endereco":"","telefone":"(19) 3897-1604","curva":"Curva B"},{"nome":"MINI MERCADO SACOLÃO CHEIA","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 9133-1585","curva":"Curva C"},{"nome":"MINI MERCADO T.J.","cidade":"Hortolândia","bairro":"Jd Sao Sebastiao","endereco":"VITORIA REGIA 35","telefone":"1939092333","curva":"Curva A"},{"nome":"MINIMERCADO LM","cidade":"Hortolândia","bairro":"Loteamento Recanto Do Sol","endereco":"","telefone":"(19) 9113-5155","curva":"Curva C"},{"nome":"MK MERCADOS","cidade":"Campinas","bairro":"Vila Boa Vista","endereco":"DAS ACACIAS 888","telefone":"1991118465","curva":"Curva A"},{"nome":"NAKA MIX","cidade":"Campinas","bairro":"Conjunto Habitacional Padre Anchieta","endereco":"","telefone":"(19) 3281-2036","curva":"Curva C"},{"nome":"Nova Europa Super","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"","telefone":"(61) 9152-1695","curva":"Curva C"},{"nome":"NOVAES MINIMERCADO","cidade":"Hortolândia","bairro":"Jardim Adelaide","endereco":"","telefone":"(19) 8816-0907","curva":"Curva C"},{"nome":"PADARIA ALVORADA","cidade":"Hortolândia","bairro":"Jardim Nova Alvorada","endereco":"","telefone":"(19) 98838-5276","curva":"Curva C"},{"nome":"PADARIA DOCE SABOR","cidade":"Santa Bárbara Doeste","bairro":"Parque Residencial Santa Rosa Ii","endereco":"","telefone":"(19) 8823-4662","curva":"Curva C"},{"nome":"PADARIA TAMOIO","cidade":"Campinas","bairro":"Jardim Tamoio","endereco":"","telefone":"(19) 3877-1578","curva":"Curva C"},{"nome":"PADOKA MIX REFEICOES","cidade":"Vinhedo","bairro":"Capela","endereco":"","telefone":"(19) 3886-8538","curva":"Curva C"},{"nome":"PANIFICADORA BOM DIA","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 300","telefone":"1938094373","curva":"Curva A"},{"nome":"PANIFICADORA ELISA","cidade":"Sumaré","bairro":"Jardim Maria Antonia","endereco":"","telefone":"(19) 3864-1285","curva":"Curva C"},{"nome":"PANIFICADORA Q-LUZ","cidade":"Campinas","bairro":"Pq.Campinas","endereco":"","telefone":"(19) 3243-8325","curva":"Curva C"},{"nome":"PANIFICADORA SANTA RITA","cidade":"Campinas","bairro":"Jardim Antonio Von Zubem","endereco":"ANTONIO MARQUES SERRA 586","telefone":"1932799111","curva":"Curva B"},{"nome":"POGERE FRIOS","cidade":"Hortolândia","bairro":"Jardim Santo Andre","endereco":"","telefone":"(19) 3504-3719","curva":"Curva C"},{"nome":"PRIMAVERA SUPERMERCADO - LEME","cidade":"Leme","bairro":"Vila Joest","endereco":"MAXIMIANO VILLA RIOS 1120","telefone":"1998836868","curva":"Curva A"},{"nome":"QUALIT MAIS SUPERMERCADOS","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"","telefone":"(19) 9711-8084","curva":"Curva C"},{"nome":"QUALITY MAIS","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"","telefone":"(19) 3000-0000","curva":"Curva C"},{"nome":"QUALYMAX - JARDIM AMANDA I","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"ASSIS BRASIL 525","telefone":"1142265175","curva":"Curva A"},{"nome":"QUALYMAX - JD NS SR FATIMA","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora De Fatima","endereco":"EDUARDO JOAO ZANOTTO 45","telefone":"1142265175","curva":"Curva A"},{"nome":"QUINTA DO MARQUES - CAMPINAS","cidade":"Campinas","bairro":"Jardim Eulina","endereco":"ANTONIO TEPEDINO PAGANO 70","telefone":"1146891100","curva":"Curva B"},{"nome":"REDE BRASIL DE SUPERMERCADOS - LJ 01","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"LUIZ PANTANO 391","telefone":"1934422526","curva":"Curva B"},{"nome":"REDE BRASIL DE SUPERMERCADOS - LJ 02","cidade":"Limeira","bairro":"Parque Residencial Santa Eulalia","endereco":"HERBERT JOSE DE SOUZA 235","telefone":"1934422526","curva":"Curva C"},{"nome":"S MERCADO AVENIDA","cidade":"Engenheiro Coelho","bairro":"Jardim Do Lago Ii","endereco":"ANGELO FORNER 394","telefone":"1997361573","curva":"Curva B"},{"nome":"SEMPRE TOP SUPERMERCADOS - CAMPINAS","cidade":"Campinas","bairro":"Conjunto Mauro Marcondes","endereco":"","telefone":"(19) 7401-6601","curva":"Curva C"},{"nome":"SEMPRE TOP SUPERMERCADOS - SUMARE","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"FREI DAMIAO DE BOZZANO 221","telefone":"1974016601","curva":"Curva B"},{"nome":"SK SUPERMERCADOS - JARDIM ITATINGA","cidade":"Campinas","bairro":"Jardim Itatinga","endereco":"ELDORADO 1516","telefone":"1932266600","curva":"Curva A"},{"nome":"SK SUPERMERCADOS - PARQUE UNIVERSITÁRIO","cidade":"Campinas","bairro":"Parque Universitario De Viracopos","endereco":"CAMUCIM 316","telefone":"1932266600","curva":"Curva B"},{"nome":"SUP. GALASSI LJ 01 - ANTONIO F.P. SOUZA","cidade":"Campinas","bairro":"Jd Sao Vicente","endereco":"ENG ANTONIO F P SOUZA 3471","telefone":"1932765461","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 02 - SAUDADE","cidade":"Campinas","bairro":"Ponte Preta","endereco":"DA SAUDADE 960","telefone":"19323192601","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 03 - SULESTE","cidade":"Campinas","bairro":"Jardim Bandeirantes","endereco":"ANTONIO VILELA JUNIOR 33","telefone":"1932121739","curva":"Curva A"},{"nome":"SUP. GALASSI LJ 04 - SOUSAS","cidade":"Campinas","bairro":"Jd Conceicao","endereco":"21 180","telefone":"1932765461","curva":"Curva A"},{"nome":"SUP. ITALIA LJ 02 - SANTA BARBARA","cidade":"Santa Bárbara Doeste","bairro":"Jardim Sao Francisco","endereco":"","telefone":"(19) 3455-5881","curva":"Curva C"},{"nome":"SUPER SETE LJ 01","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"JUPARA 07","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 04","cidade":"Campinas","bairro":"Jardim Planalto De Viracopos","endereco":"MARIO TREVENSOLLI 1336","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 06","cidade":"Campinas","bairro":"Jardim Novo Maracana","endereco":"EDSON LUIZ RIGONATO 877","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPER SETE LJ 07","cidade":"Campinas","bairro":"Vila Aeroporto","endereco":"JACAUNA 410","telefone":"1930320809","curva":"Curva A"},{"nome":"SUPERMERCADO ANDRADE MINI PRECO LJ 02","cidade":"Hortolândia","bairro":"Jardim Nossa Senhora Auxiliadora","endereco":"","telefone":"(19) 3826-2260","curva":"Curva C"},{"nome":"SUPERMERCADO CAMARGO LJ 01","cidade":"Iracemápolis","bairro":"Jardim Herminio Demarchi","endereco":"PADRE ELIAS FADUL 68","telefone":"1934521354","curva":"Curva A"},{"nome":"SUPERMERCADO COMPRE MAIS - COSMOPOLIS","cidade":"Cosmópolis","bairro":"Extinta Estacao Experimental De Sericultura","endereco":"","telefone":"(11) 4384-0761","curva":"Curva C"},{"nome":"SUPERMERCADO DORE LJ02","cidade":"Americana","bairro":"Jardim America","endereco":"PEDRO SANTAROSA 70","telefone":"1981128386","curva":"Curva B"},{"nome":"SUPERMERCADO EULINA","cidade":"Campinas","bairro":"Jardim Eulina","endereco":"PROFESSOR NORBERTO SOUSA PINTO 185","telefone":"1996815162","curva":"Curva A"},{"nome":"SUPERMERCADO FALCARI - JARDIM OLIVEIRAS","cidade":"Campinas","bairro":"Jardim Oliveiras","endereco":"","telefone":"(19) 3276-0611","curva":"Curva C"},{"nome":"SUPERMERCADO FELTRIN","cidade":"Campinas","bairro":"Jd Santana","endereco":"LAFAIETE ARRUDA CAMARGO 116","telefone":"","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO CD - SUMARE","cidade":"Sumaré","bairro":"Parque Yolanda (Nova Veneza)","endereco":"","telefone":"(13) 3023-7000","curva":"Curva C"},{"nome":"SUPERMERCADO GENEROSO LJ 01","cidade":"Campinas","bairro":"Jd Do Lago","endereco":"RUA PASCHOAL CARLOS MAGNO 60","telefone":"1925174001","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 02","cidade":"Campinas","bairro":"Jardim Maracana","endereco":"IZIDORO BOSNARDO 05","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 03","cidade":"Campinas","bairro":"Jardim Campo Belo","endereco":"JERONIMO MENDONCA 349","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO LJ 04","cidade":"Campinas","bairro":"Jardim Campo Belo","endereco":"DOUTOR MATHIAS JOSE DE BARROS PONIKWAR 228","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO GENEROSO LJ 05","cidade":"Campinas","bairro":"Jardim Fernanda - Continuacao","endereco":"LAERCIO DE OLIVEIRA 150","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GENEROSO LJ 06","cidade":"Campinas","bairro":"Vila Paraiso","endereco":"FRANCISCO DE ANGELIS 651","telefone":"1330237000","curva":"Curva B"},{"nome":"SUPERMERCADO GUARA LJ 01","cidade":"Campinas","bairro":"Chacara Santa Margarida / Guara","endereco":"Rua Jose Pugliesi Filho 886","telefone":"1932875355","curva":"Curva A"},{"nome":"SUPERMERCADO GUARANY","cidade":"Campinas","bairro":"J Eulina","endereco":"SARG JOAO B SARUBI 96","telefone":"","curva":"Curva A"},{"nome":"SUPERMERCADO HORTOMIXX","cidade":"Hortolândia","bairro":"Jardim Nova America","endereco":"ANTONIO DA COSTA SANTOS 495","telefone":"1133000000","curva":"Curva B"},{"nome":"SUPERMERCADO JM","cidade":"Sumaré","bairro":"Jardim Santiago","endereco":"PEDRO RODRIGUES DOS SANTOS 115","telefone":"1938651479","curva":"Curva B"},{"nome":"SUPERMERCADO MERCAIRAM LJ 1","cidade":"Campinas","bairro":"Jd. Sao Fernando","endereco":"Rua Serra das Lavas 22","telefone":"1932944429","curva":"Curva B"},{"nome":"SUPERMERCADO MORETE LOJA 1","cidade":"Hortolândia","bairro":"Chacaras Faz Do Coelho","endereco":"JOAO COELHO 361","telefone":"1938873350","curva":"Curva A"},{"nome":"SUPERMERCADO MORETE LOJA 2","cidade":"Sumaré","bairro":"","endereco":"","telefone":"","curva":"Curva C"},{"nome":"SUPERMERCADO MORETE LOJA 3","cidade":"Hortolândia","bairro":"Jardim Das Colinas","endereco":"THEREZA ANA CECON BREDA 1.681","telefone":"1125751800","curva":"Curva A"},{"nome":"SUPERMERCADO MORETE LOJA 4","cidade":"Hortolândia","bairro":"Jardim Villagio Ghiraldelli","endereco":"SEBASTIAO DA SILVA 506","telefone":"1125751800","curva":"Curva A"},{"nome":"SUPERMERCADO NOVO TUPY","cidade":"Campinas","bairro":"Jardim São Gabriel","endereco":"","telefone":"(19) 3251-1773","curva":"Curva C"},{"nome":"SUPERMERCADO PEG MAIS","cidade":"Iracemápolis","bairro":"Jd Carolina Ometto","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO PEROLA LJ 01","cidade":"Santa Bárbara Doeste","bairro":"Jardim Laudissi   Ii","endereco":"PROFETA ESDRAS 495","telefone":"1934551294","curva":"Curva B"},{"nome":"SUPERMERCADO PEROLA LJ 03","cidade":"Americana","bairro":"Cidade Jardim Ii","endereco":"DOS GIRASSOIS 659","telefone":"1934551294","curva":"Curva B"},{"nome":"SUPERMERCADO PEROLA LJ 04","cidade":"Santa Bárbara Doeste","bairro":"Bairro Barrocao","endereco":"","telefone":"(19) 3455-1294","curva":"Curva C"},{"nome":"SUPERMERCADO PIONEIRO","cidade":"Hortolândia","bairro":"Jardim Nova América","endereco":"Rua Maringa 710","telefone":"1938090531","curva":"Curva A"},{"nome":"SUPERMERCADO PONTEL","cidade":"Campinas","bairro":"Parque Dom Pedro Ii","endereco":"ANHANGA 199","telefone":"19993160443","curva":"Curva A"},{"nome":"SUPERMERCADO PRIMAVERA - MONTE MOR","cidade":"Monte Mor","bairro":"Jd Paulista","endereco":"BENEDITO JUSTINO 169","telefone":"1938795850","curva":"Curva A"},{"nome":"SUPERMERCADO PROVERA - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Amanda I","endereco":"Rua Santos Dumont 10","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - JD FERNANDA","cidade":"Campinas","bairro":"Jardim Fernanda","endereco":"Avenida Sid Guimarães Leme 275","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - JD JAMBEIRO","cidade":"Campinas","bairro":"Parque Jambeiro","endereco":"Rua Olavo Barbosa de Oliveira 126B","telefone":"(19) 9970-5571","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - PQ FAZENDINHA","cidade":"Campinas","bairro":"Parque Fazendinha","endereco":"","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO PROVERA - PUC","cidade":"Campinas","bairro":"PUC","endereco":"","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO RENDE MAIS","cidade":"Americana","bairro":"Jardim America Ii","endereco":"","telefone":"(19) 3645-0472","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA CAROLINA","cidade":"Sumaré","bairro":"Jardim Santa Carolina (Nova Veneza)","endereco":"TEREZA MARTINS GONCALVES 208","telefone":"1996685729","curva":"Curva A"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 01","cidade":"Sumaré","bairro":"Vila Santa Terezinha","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 02","cidade":"Monte Mor","bairro":"Centro","endereco":"","telefone":"(19) 3873-2918","curva":"Curva C"},{"nome":"SUPERMERCADO SANTA TEREZINHA LJ 03","cidade":"Sumaré","bairro":"Parque Bandeirantes I (Nova Veneza)","endereco":"","telefone":"(11) 4696-3484","curva":"Curva C"},{"nome":"SUPERMERCADO SANTANA","cidade":"Sumaré","bairro":"Jardim Picerno Ii","endereco":"FUAD ASSEF MALUF 963","telefone":"19997889203","curva":"Curva B"},{"nome":"SUPERMERCADO SECULO 21","cidade":"Piracicaba","bairro":"Vl Industrial","endereco":"LUIZ RALF BENATTI 242","telefone":"1934227277","curva":"Curva B"},{"nome":"SUPERMERCADO SELETO","cidade":"Salto","bairro":"Jardim Das Nacoes","endereco":"FLORIANO PEIXOTO 2708","telefone":"1146021213","curva":"Curva B"},{"nome":"SUPERMERCADO SEMPRE DIA","cidade":"Hortolândia","bairro":"Jardim São Sebastião","endereco":"Rua Gerânio 91","telefone":"1938652393","curva":"Curva A"},{"nome":"SUPERMERCADO SEMPRE DIA - LJ 02","cidade":"Hortolândia","bairro":"Jardim Nova Europa","endereco":"Rua Camburiú 230","telefone":"","curva":"Curva B"},{"nome":"SUPERMERCADO SHIMOZONO","cidade":"Campinas","bairro":"Jardim Nova Europa","endereco":"RICARDO MORO 247","telefone":"1932387100","curva":"Curva A"},{"nome":"SUPERMERCADO SILVEIRA","cidade":"Campinas","bairro":"Jd Ademar De Barros","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"SUPERMERCADO SILVESTRE","cidade":"Sumaré","bairro":"Jardim Maria Antonia (Nova Veneza)","endereco":"","telefone":"(19) 8320-4712","curva":"Curva C"},{"nome":"SUPERMERCADO TAQUARAL","cidade":"Campinas","bairro":"Taquaral","endereco":"NOSSA SENHORA DE FATIMA 586","telefone":"1330237000","curva":"Curva A"},{"nome":"SUPERMERCADO ULLIAN","cidade":"Santa Bárbara Doeste","bairro":"Jardim Perola","endereco":"DO ALGODAO 585","telefone":"1934063866","curva":"Curva B"},{"nome":"SUPERMERCADO UNIÃO WENG - COSMOPOLIS","cidade":"Cosmópolis","bairro":"Chacara Horizonte","endereco":"DA SAUDADE 32","telefone":"1142265175","curva":"Curva B"},{"nome":"SUPERMERCADO VIA NORTE","cidade":"Campinas","bairro":"Parque Via Norte","endereco":"MARIA EDNA VILAGELIN ZAKIA 515","telefone":"1941414059","curva":"Curva A"},{"nome":"SUPERMERCADO WENG","cidade":"Campinas","bairro":"Jardim Metonopolis","endereco":"ARMANDO MARIO TOZZI 19","telefone":"1138383815","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 1","cidade":"Campinas","bairro":"Jardim Yeda","endereco":"DOUTORA JOANA ZANAGA ABOIM GOMES 697","telefone":"1932237460","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 2","cidade":"Campinas","bairro":"Pq. Eldorado","endereco":"CYNIRA APARECIDA TANGE MATTOS 412","telefone":"1938541903","curva":"Curva A"},{"nome":"SUPERMERCADO YEDA LJ 3","cidade":"Campinas","bairro":"Dic Ii (Conj Habitacional Doutor Antonio Mendonca","endereco":"MOYSES STRACHMAN 295","telefone":"1921210622","curva":"Curva B"},{"nome":"SUPERMERCADO ZARGON LJ 01","cidade":"Limeira","bairro":"Jardim Santa Eulalia","endereco":"SALVADOR SILVA CASTRO 235","telefone":"1934414305","curva":"Curva A"},{"nome":"SUPERMERCADO ZARGON LJ 02","cidade":"Limeira","bairro":"Jardim Ouro Branco","endereco":"JULIO BAGNATO 349","telefone":"1934955064","curva":"Curva B"},{"nome":"SUPERMERCADO ZARGON LJ 03","cidade":"Limeira","bairro":"Jardim Nova Suica","endereco":"MOACYR CAMARGO SILVEIRA 310","telefone":"1934539105","curva":"Curva A"},{"nome":"SUPERMERCADO ZARGON LJ 04","cidade":"Limeira","bairro":"Jardim Parque Novo Mundo","endereco":"LUIZ PANTANO 946","telefone":"1934422526","curva":"Curva A"},{"nome":"SUPERMERCADOS ANDRADE MINI PRECO LJ 01","cidade":"Sumaré","bairro":"Jardim Campo Belo","endereco":"","telefone":"(19) 3883-8530","curva":"Curva C"},{"nome":"SUPERMERCADOS SAO CAMILO","cidade":"Santa Bárbara Doeste","bairro":"Jardim Dona Regina","endereco":"","telefone":"(19) 99797-3035","curva":"Curva C"},{"nome":"VAREJAO BELA VISTA","cidade":"Salto","bairro":"Bela Vista","endereco":"","telefone":"Sem telefone","curva":"Curva C"},{"nome":"VEST CASA ATACADAO - PIRACICABA","cidade":"Piracicaba","bairro":"Água Branca","endereco":"Rua Carlos Alberto Piffer Morato 61","telefone":"","curva":"Curva B"},{"nome":"VILA  SUPERMERCADO LJ 01","cidade":"Campinas","bairro":"Vila Industrial","endereco":"DOUTOR SALES DE OLIVEIRA 2051","telefone":"1932429976","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 02","cidade":"Campinas","bairro":"Vila Padre Manoel De Nobrega","endereco":"PERIQUITO 32","telefone":"1932429976","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 03","cidade":"Campinas","bairro":"Vila Costa E Silva","endereco":"DOS IMARES 317","telefone":"1932090289","curva":"Curva A"},{"nome":"VILA  SUPERMERCADO LJ 04","cidade":"Campinas","bairro":"Vila Teixeira","endereco":"RUA JOSE MARIA LISBOA 33","telefone":"1922080141","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 01","cidade":"Campinas","bairro":"VILA INDUSTRIAL","endereco":"DOUTOR SALES DE OLIVEIRA 2051","telefone":"(19) 3242-9976","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 02","cidade":"Campinas","bairro":"VILA PADRE MANOEL DE NOBREGA","endereco":"PERIQUITO 32","telefone":"(19) 3242-9976","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 03","cidade":"Campinas","bairro":"VILA COSTA E SILVA","endereco":"DOS IMARES 317","telefone":"(19) 3209-0289","curva":"Curva A"},{"nome":"VILA SUPERMERCADO LJ 04","cidade":"Campinas","bairro":"VILA TEIXEIRA","endereco":"RUA JOSE MARIA LISBOA 33","telefone":"(19) 2208-0141","curva":"Curva A"},{"nome":"VIVA MAIS MERCADO","cidade":"Cosmópolis","bairro":"Centro","endereco":"","telefone":"(19) 9965-6366","curva":"Curva C"},{"nome":"VIZINHO LJ 01 - SANTA BARBARA","cidade":"Santa Bárbara Doeste","bairro":"Jardim Paulista","endereco":"TUPIS 638","telefone":"1934422526","curva":"Curva A"},{"nome":"VIZINHO LJ 02 - ARTUR NOGUEIRA","cidade":"Artur Nogueira","bairro":"Centro","endereco":"1º DE JANEIRO 1516","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 03 - IRACEMAPOLIS","cidade":"Iracemápolis","bairro":"Jardim Carolina Ometto Pavan","endereco":"JERONYMO OMETTO 361","telefone":"1934422526","curva":"Curva A"},{"nome":"VIZINHO LJ 04 - LEME","cidade":"Leme","bairro":"Jardim Santa Rita","endereco":"FERNAO DIAS PAES LEME 202","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 05 - LIMEIRA","cidade":"Limeira","bairro":"Jardim Residencial Victorio Lucato","endereco":"NELSON APARECIDO NASCIMENTO 1246","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 06 - HORTOLANDIA","cidade":"Hortolândia","bairro":"Jardim Sumarezinho","endereco":"ALBERTO MUNIZ DA SILVA SN","telefone":"1940422354","curva":"Curva A"},{"nome":"VIZINHO LJ 07 - SANTO ANTONIO DE POSSE","cidade":"Santo Antônio De Posse","bairro":"São Judas Tadeu","endereco":"Rua Cynira Marques Cezar 100","telefone":"","curva":"Curva B"},{"nome":"VIZINHO LJ 08 - PEDREIRA","cidade":"Pedreira","bairro":"Vila São José","endereco":"","telefone":"Sem telefone","curva":"Curva B"},{"nome":"VIZINHO LJ 09 - VINHEDO","cidade":"Vinhedo","bairro":"Nova Vinhedo","endereco":"","telefone":"Sem telefone","curva":"Curva B"},{"nome":"VIZINHO LJ 10 - PORTO FERREIRA","cidade":"Porto Ferreira","bairro":"Jardim Primavera","endereco":"Rua Indalécio Rezende 734","telefone":"(19) 3453-2840","curva":"Curva C"}];
